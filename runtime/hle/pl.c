@@ -24,6 +24,9 @@
 //     UDPGothic lacks many of its characters (issue #131: 查, 阱, 哪 showed the box on a Steam Deck). Simplified
 //     Chinese is the same with Noto Sans SC (third_party/fonts/NotoSansSC, SIL OFL): BIZ UDPGothic lacks a third of
 //     its common characters, and Android's own Noto Sans CJK is CFF too (issue #259).
+//     Korean is the same with Noto Sans KR (third_party/fonts/NotoSansKR, SIL OFL), a TrueType subset of every Hangul
+//     syllable and jamo and Korean's symbols (no Hanja): Android's own Korean font is CFF and iOS can't read the
+//     system's, so without it Korean text drew only boxes there (LAS Recomp issue #1099).
 //  5. Standard only: DejaVu Sans shipped with the app (third_party/fonts/DejaVu, free license), for systems with none
 //     of the above (Bazzite / Fedora Atomic have no DejaVu - issue #37).
 // On those same platforms a substitute (anything but the console's own files) gets the console font's OS/2 Windows
@@ -49,6 +52,7 @@
 #define BUNDLED_GOTHIC "BIZUDPGothic-Regular.ttf"
 #define BUNDLED_ZH_TW "NotoSansTC-Regular.ttf"
 #define BUNDLED_ZH_CN "NotoSansSC-Regular.ttf"
+#define BUNDLED_KO "NotoSansKR-Regular-Subset.ttf"
 
 // Windows 10's Yu Gothic (YuGothR / YuGothM.ttc, before build 22000) can't be used by the game's font engine
 // (nn::fontll, Monotype's): it lists "□" (U+25A1) in its cmap, so font_usable passes it, yet the engine's
@@ -439,8 +443,8 @@ static int load_one_ex(const char *path, Font *ft, bool check, bool narrow) {
     return 1;
 }
 
-// the bundled Noto Sans TC / SC, once: Standard and that language's type share it when both use it (7 / 10 MB)
-static Font g_zh_tw_bundled, g_zh_cn_bundled;
+// the bundled Noto Sans TC / SC / KR, once: Standard and that language's type share it when both use it (7 / 10 / 3 MB)
+static Font g_zh_tw_bundled, g_zh_cn_bundled, g_ko_bundled;
 static bool load_bundled(Font *bundled, const char *name, const char *dev_path, Font *ft) {
     char p[1100];
     if (!bundled->addr && !(rt_resource(name, dev_path, p, sizeof p) && load_one_checked(p, bundled, true))) return false;
@@ -453,6 +457,9 @@ static bool load_bundled_zh_tw(Font *ft) {
 static bool load_bundled_zh_cn(Font *ft) {
     return load_bundled(&g_zh_cn_bundled, BUNDLED_ZH_CN, "third_party/fonts/NotoSansSC/" BUNDLED_ZH_CN, ft);
 }
+static bool load_bundled_ko(Font *ft) {
+    return load_bundled(&g_ko_bundled, BUNDLED_KO, "third_party/fonts/NotoSansKR/" BUNDLED_KO, ft);
+}
 
 static int g_fonts_loaded;
 RT_ON_RESET(pl_reset) {  // (they were in the HLE heap)
@@ -460,6 +467,7 @@ RT_ON_RESET(pl_reset) {  // (they were in the HLE heap)
     memset(fonts, 0, sizeof fonts);
     memset(&g_zh_tw_bundled, 0, sizeof g_zh_tw_bundled);
     memset(&g_zh_cn_bundled, 0, sizeof g_zh_cn_bundled);
+    memset(&g_ko_bundled, 0, sizeof g_ko_bundled);
 }
 
 static void load_fonts(void) {
@@ -523,7 +531,7 @@ static void load_fonts(void) {
     const char *no_os_env = getenv("LARECOMP_NO_OS_FONTS");
     bool no_os_fonts = no_os_env && *no_os_env && strcmp(no_os_env, "0");
     bool no_yu_gothic = yu_gothic_unusable(), bundled_first = !OS_FONTS_KNOWN || no_yu_gothic || no_os_fonts;
-    bool bundled_zh_first = !OS_FONTS_KNOWN || no_os_fonts;  // (macOS / Windows: their own Chinese fonts)
+    bool bundled_zh_first = !OS_FONTS_KNOWN || no_os_fonts;  // (macOS / Windows: their own Chinese / Korean fonts)
     const char *const *std_native = !strcmp(lang, "zh-Hans") ? std_zh_cn
                                     : !strcmp(lang, "zh-Hant") ? std_zh_tw
                                     : !strcmp(lang, "ko")      ? std_ko
@@ -553,13 +561,15 @@ static void load_fonts(void) {
             if (t == F_STD && std_native && first_substitute) {
                 if (std_native == std_zh_tw && bundled_zh_first) load_bundled_zh_tw(&fonts[t]);
                 if (std_native == std_zh_cn && bundled_zh_first) load_bundled_zh_cn(&fonts[t]);
+                if (std_native == std_ko && bundled_zh_first) load_bundled_ko(&fonts[t]);
                 for (size_t k = 0; !fonts[t].addr && !no_os_fonts && std_native[k]; k++)
                     load_one_checked(std_native[k], &fonts[t], true);
                 if (fonts[t].addr) break;
             }
-            // Chinese, before the OS's fonts where none is known: the bundled Noto Sans TC / SC
+            // Chinese / Korean, before the OS's fonts where none is known: the bundled Noto Sans TC / SC / KR
             if (t == F_ZH_TW && bundled_zh_first && first_substitute && load_bundled_zh_tw(&fonts[t])) break;
             if (t == F_ZH_CN && bundled_zh_first && first_substitute && load_bundled_zh_cn(&fonts[t])) break;
+            if (t == F_KO && bundled_zh_first && first_substitute && load_bundled_ko(&fonts[t])) break;
             // Standard, before the OS's fonts where none is known (or none the game can use: Windows 10): the
             // bundled BIZ UDPGothic (a Japanese gothic too: not for Russian)
             if (bundled_first && t == F_STD && first_substitute && !cyrillic &&

@@ -92,6 +92,8 @@ cp third_party/fonts/NotoSansTC/NotoSansTC-Regular.ttf "$APP/"
 cp third_party/fonts/NotoSansTC/OFL.txt "$APP/NotoSansTC-OFL.txt"
 cp third_party/fonts/NotoSansSC/NotoSansSC-Regular.ttf "$APP/"
 cp third_party/fonts/NotoSansSC/OFL.txt "$APP/NotoSansSC-OFL.txt"
+cp third_party/fonts/NotoSansKR/NotoSansKR-Regular-Subset.ttf "$APP/"
+cp third_party/fonts/NotoSansKR/OFL.txt "$APP/NotoSansKR-OFL.txt"
 cp third_party/fonts/DejaVu/DejaVuSans.ttf third_party/fonts/DejaVu/DejaVuSans-Bold.ttf "$APP/"
 cp third_party/fonts/DejaVu/LICENSE "$APP/DejaVu-LICENSE.txt"
 # LICENSES/: the texts of what the app links or embeds, unlike the desktops' dynamic libraries and separate

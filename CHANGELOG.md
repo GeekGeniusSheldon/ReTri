@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Fixed
+- Android, iPhone, iPad and Linux: Korean text no longer shows boxes or question marks when no Switch font was
+  imported, in the game and in the menus. ReTri now ships a Korean font for them. On Android the menus in
+  Chinese also no longer show question marks.
 - Windows: no more short dropouts in the game's sound. Tiny gaps of silence, about 35 a second, made it sound
   rough on some PCs.
 - Audio Output set to 5.1 no longer makes the game much quieter on stereo speakers and headphones: a device with
