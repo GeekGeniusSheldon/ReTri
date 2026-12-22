@@ -73,6 +73,12 @@ void plat_os_write(uint64_t addr, uint64_t size);
 // protects nothing until plat_os_write_end
 void plat_os_write_begin(uint64_t addr, uint64_t size);
 void plat_os_write_end(void);
+#elif defined(_WIN32)
+// Windows: the guest window is committed lazily (first touch, windows.c), and the OS or a kernel driver writing to a
+// page that isn't committed yet fails instead of faulting, so these commit the range first.
+void plat_os_write(uint64_t addr, uint64_t size);
+void plat_os_write_begin(uint64_t addr, uint64_t size);
+static inline void plat_os_write_end(void) {}
 #else
 static inline void plat_os_write(uint64_t addr, uint64_t size) { (void)addr, (void)size; }
 static inline void plat_os_write_begin(uint64_t addr, uint64_t size) { (void)addr, (void)size; }
@@ -98,6 +104,22 @@ static inline void plat_cache_op(uint64_t addr, uint64_t size, bool invalidate) 
 }
 enum { PLAT_PROT_NONE = 0, PLAT_PROT_READ = 1, PLAT_PROT_RW = 3 };
 int plat_protect(uint64_t addr, uint64_t size, int prot);  // 0 on success
+typedef struct { uint64_t process, process_peak, system, system_limit, guest, guest_heap; } PlatCommitStats;
+#ifdef _WIN32
+// [addr, addr+size) inside the guest window no longer holds anything (the game unmapped it): its commit is given back
+// (the range stays reserved; touched again it comes back zeroed). Elsewhere a no-op.
+void plat_decommit(uint64_t addr, uint64_t size);
+// Commit stats for the log's memory lines (issue #244: the system's commit limit ran out with 9 GB of it ours): this
+// process's commit charge and its peak, the system's commit and limit, and the guest window's committed bytes (all of
+// it, and [heap_lo, heap_hi)). False elsewhere.
+bool plat_commit_stats(PlatCommitStats *s, uint64_t heap_lo, uint64_t heap_hi);
+#else
+static inline void plat_decommit(uint64_t addr, uint64_t size) { (void)addr, (void)size; }
+static inline bool plat_commit_stats(PlatCommitStats *s, uint64_t heap_lo, uint64_t heap_hi) {
+    (void)s, (void)heap_lo, (void)heap_hi;
+    return false;
+}
+#endif
 #define PLAT_PAGE 0x4000ull  // largest page size we deal with (macOS 16K; multiple of Windows' 4K)
 
 // ---- time
