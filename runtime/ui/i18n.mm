@@ -293,31 +293,43 @@ const FontPick k_hans[] = {{"/System/Library/Fonts/Hiragino Sans GB.ttc", 0}, {"
                            {"/usr/share/fonts/noto-cjk/NotoSansCJK-Medium.ttc", 2},
                            {"/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 2},
                            {"/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", 2},
+                           {"/system/fonts/NotoSansCJK-Regular.ttc", 2},  // (Android)
                            {"/usr/share/fonts/truetype/wqy/wqy-microhei.ttc", 0},
-                           {"/usr/share/fonts/wenquanyi/wqy-microhei/wqy-microhei.ttc", 0}, {}};
+                           {"/usr/share/fonts/wenquanyi/wqy-microhei/wqy-microhei.ttc", 0},
+                           {"@NotoSansSC-Regular.ttf", 0}, {}};
 const FontPick k_hant[] = {{"/System/Library/Fonts/STHeiti Medium.ttc", 0}, {"/System/Library/Fonts/Hiragino Sans GB.ttc", 0},
                            {"C:/Windows/Fonts/msjh.ttc", 0},
                            {"/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc", 3},
                            {"/usr/share/fonts/noto-cjk/NotoSansCJK-Medium.ttc", 3},
                            {"/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 3},
                            {"/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", 3},
+                           {"/system/fonts/NotoSansCJK-Regular.ttc", 3},  // (Android)
                            {"/usr/share/fonts/truetype/wqy/wqy-microhei.ttc", 0},
-                           {"/usr/share/fonts/wenquanyi/wqy-microhei/wqy-microhei.ttc", 0}, {}};
+                           {"/usr/share/fonts/wenquanyi/wqy-microhei/wqy-microhei.ttc", 0},
+                           {"@NotoSansTC-Regular.ttf", 0}, {}};
 const FontPick k_korean[] = {{"/System/Library/Fonts/AppleSDGothicNeo.ttc", 4},  // (SemiBold)
                              {"C:/Windows/Fonts/malgunbd.ttf", 0}, {"C:/Windows/Fonts/malgun.ttf", 0},
                              {"/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf", 0},
                              {"/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc", 1},
                              {"/usr/share/fonts/noto-cjk/NotoSansCJK-Medium.ttc", 1},
                              {"/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 1},
-                             {"/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", 1}, {}};
+                             {"/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", 1},
+                             {"/system/fonts/NotoSansCJK-Regular.ttc", 1},  // (Android)
+                             {"@NotoSansKR-Regular-Subset.ttf", 0}, {}};
 
 bool pick(const FontPick *list, FontFile *out, int *face) {
     for (const FontPick *f = list; f->path; f++) {
         const char *path = f->path;
         char res[1100];
         if (path[0] == '@') {  // shipped with the app (third_party/fonts)
-            const char *dev = !strcmp(path + 1, "DejaVuSans.ttf") ? "third_party/fonts/DejaVu/DejaVuSans.ttf"
-                                                                   : "third_party/fonts/BIZUDPGothic/BIZUDPGothic-Regular.ttf";
+            // the folder: DejaVu, BIZUDPGothic, or NotoSansSC / TC / KR (the file name's first 10 letters: iOS's
+            // only Chinese and Korean fonts, Android's when it has none, LAS Recomp issue #1099)
+            const char *name = path + 1;
+            char dir[16], dev[200];
+            bool noto = !strncmp(name, "NotoSans", 8);
+            snprintf(dir, sizeof dir, "%s", !strcmp(name, "DejaVuSans.ttf") ? "DejaVu" : noto ? name : "BIZUDPGothic");
+            if (noto) dir[10] = 0;
+            snprintf(dev, sizeof dev, "third_party/fonts/%s/%s", dir, name);
             if (!rt_resource(path + 1, dev, res, sizeof res)) continue;
             path = res;
         }
