@@ -1331,12 +1331,14 @@ static void update_notes_draw(float sc) {
     }
     ImGui::PopTextWrapPos();
 }
+static bool data_move_active(void);
 static void update_dialog(float s) {
     float sc = s * 720.0f / 1080.0f;
     pthread_mutex_lock(&g_update_lock);
     std::string tag = g_update_tag;
     pthread_mutex_unlock(&g_update_lock);
-    if (g_update_open && !ImGui::IsPopupOpen("##update")) ImGui::OpenPopup("##update");
+    // (not while the data folder is being moved: an update's restart would cut the move off)
+    if (g_update_open && !ImGui::IsPopupOpen("##update") && !data_move_active()) ImGui::OpenPopup("##update");
     ImVec2 ds = ImGui::GetIO().DisplaySize;
     ImGui::SetNextWindowPos(ImVec2(ds.x * 0.5f, ds.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
     ImGui::SetNextWindowSize(ImVec2(fminf(ds.x * 0.9f, 1300 * sc), 0));
@@ -1360,11 +1362,17 @@ static void update_dialog(float s) {
     ImGui::Spacing();
     bool updater = update_button_shown(tag), sparkle = updater && sparkle_available();
     const char *why = NULL;
-    bool can = updater && (sparkle || update_available(&why));
+    // (asked only while no update runs here: it reads the journal the update thread is writing)
+    bool idle = st == UPDATE_IDLE || st == UPDATE_FAILED;
+    bool can = updater && (sparkle || (idle && update_available(&why))) && !data_move_active();
     if (updater && !can && st == UPDATE_IDLE) {
         static std::string logged;
         if (logged != tag) logged = tag, fprintf(stderr, "[launcher] Update off here: %s\n", why ? why : "?");
-        ImGui::TextColored(plastic_col(th.text_dim), "%s", L("Update can't change the app's files here. Use Download."));
+        if (why == update_why_undo)
+            ImGui::TextColored(plastic_col(th.warn), "%s", L("An update didn't finish. Start the game again to undo it."));
+        else if (why == update_why_busy)
+            ImGui::TextColored(plastic_col(th.text_dim), "%s", L("Another copy of the game is finishing an update. Try again soon."));
+        else ImGui::TextColored(plastic_col(th.text_dim), "%s", L("Update can't change the app's files here. Use Download."));
     }
     if (running) {
         ImGui::TextUnformatted(st == UPDATE_DONE ? L("Restarting...") : L(msg));
@@ -2158,12 +2166,28 @@ static void draw_busy_overlay(ImVec2 ds, const std::string &job, bool test_busy,
 
 // ------------------------------------------------------------------ the data folder (runtime/paths.h): another one
 // picked (Settings > Prelaunch, the System window), the data moved there or a fresh start, then a restart there
-enum { DF_NONE, DF_ASK, DF_MOVING, DF_FAILED, DF_RESTART };
+enum { DF_NONE, DF_ASK, DF_MOVING, DF_FAILED, DF_RESTART, DF_SPARKLE };  // (DF_SPARKLE: Sparkle restarts the app)
 static int g_df;                  // (main thread)
 static std::string g_df_pick;     // the folder picked (g_lock: the dialog calls back on any thread)
+static bool data_move_active(void) { return g_df != DF_NONE; }  // (asked, moving, or about to restart)
+// A quit during a move (the window closed, Cmd-Q, Sparkle quitting the app to install an update) doesn't cut it off
+// half-way: while it copies or checks, the move is cancelled (the copy removed, the data stays where it was); once the
+// switch is made, its last step (removing the old copy) finishes. Then the app quits. A second quit (a move stuck on a
+// drive that went away) quits at once: the move's notes finish or undo it at the next start (paths.c).
+static bool g_quit_after_move;
+static uint64_t g_quit_after_move_at;  // (when that quit came: SDL_GetTicks)
+static uint64_t g_df_sparkle_at;  // (when Sparkle was asked to restart the app: SDL_GetTicks)
 static RtDataTarget g_df_t;
 static const char *g_df_cloud;    // the folder picked is synced to a cloud drive too (its name; NULL: not)
 static std::atomic<int> g_df_step{0}, g_df_result{0};  // result: 0 running, 1 moved, -1 failed
+// The quit that waited goes on once the move is done or undone. Checked every loop, drawn or not (a minimised window
+// draws no frames)
+static void quit_if_move_ended(void) {
+    if (!g_quit_after_move || g_df_result == 0) return;
+    fprintf(stderr, "[launcher] the data folder move ended: quitting\n");
+    fflush(stderr);
+    exit(0);
+}
 static std::atomic<float> g_df_frac{0};
 static char g_df_err[600];
 static bool g_df_auto_move, g_df_auto_fresh;  // (test: LARECOMP_LAUNCHER_DATA_PICK=<folder>:move / :fresh)
@@ -2209,6 +2233,11 @@ static void df_restart(void) {
 #if PLAT_IOS
     g_df = DF_RESTART;  // (no exec on iOS: the app ends on OK, the player opens it again)
 #else
+    if (sparkle_hold_relaunch(false)) {  // (an update was waiting: its relaunch is the restart)
+        g_df = DF_SPARKLE, g_df_sparkle_at = SDL_GetTicks();
+        return;
+    }
+    update_release_lock();  // (Windows: this process waits for the new one, which must find the update lock free)
     rt_paths_restart();
     snprintf(g_df_err, sizeof g_df_err, "%s", LN("Couldn't restart ReTri. Start it again to use the new folder."));
     g_df = DF_FAILED;
@@ -2230,9 +2259,12 @@ static bool android_on_sd(const char *p) {
 // The question / the move's progress, in front of everything (called at the start screen's top level)
 static void data_folder_popup(float s) {
     float sc = s * 720.0f / 1080.0f;
+    if (g_df != DF_SPARKLE) sparkle_hold_relaunch(data_move_active());  // (macOS: Sparkle's relaunch waits for a move)
+    int ust = update_status(NULL, NULL, 0);
+    bool updating = ust == UPDATE_RUNNING || ust == UPDATE_DONE;  // (its restart would cut a move off: the pick waits)
     pthread_mutex_lock(&g_lock);
     std::string pick;
-    pick.swap(g_df_pick);
+    if (!updating) pick.swap(g_df_pick);
     bool busy = g_busy;
     pthread_mutex_unlock(&g_lock);
     if (!pick.empty() && g_df == DF_NONE && !busy) {
@@ -2325,11 +2357,14 @@ static void data_folder_popup(float s) {
             if (ImGui::Button(L("Cancel"), bw) || (esc && !g_df_cancelling)) g_df_cancelling = true, rt_data_move_cancel();
             ImGui::EndDisabled();
         }
+        if (r != 0) quit_if_move_ended();
         if (r == 1) df_restart();
         else if (r == -1 && g_df_cancelling) close = true;  // (cancelled: nothing to report)
         else if (r == -1) g_df = DF_FAILED;
         if (r != 0) g_df_cancelling = false;
-    } else if (g_df == DF_RESTART) {
+    } else if (g_df == DF_SPARKLE && SDL_GetTicks() - g_df_sparkle_at < 15000) {
+        ImGui::TextUnformatted(L("Restarting..."));
+    } else if (g_df == DF_RESTART || g_df == DF_SPARKLE) {  // (DF_SPARKLE: Sparkle didn't quit the app - its error, say)
         ImGui::TextUnformatted(L("ReTri needs to restart to use the new folder. It closes now; open it again."));
         ImGui::Spacing();
         if (ImGui::Button(L("OK"), bw)) { fflush(stderr); exit(0); }
@@ -3033,8 +3068,25 @@ extern "C" void launcher_run(const char *root) {
             }
 #endif
             if (!launcher_pad_event(e)) ImGui_ImplSDL3_ProcessEvent(&e);
-            if (e.type == SDL_EVENT_QUIT) exit(0);
+            if (e.type == SDL_EVENT_QUIT) {
+                if (g_df != DF_MOVING) exit(0);
+                if (g_quit_after_move && SDL_GetTicks() - g_quit_after_move_at > 500) {
+                    fprintf(stderr, "[launcher] second quit during the data folder move: quitting now, the next start "
+                                    "finishes or undoes it\n");
+                    fflush(stderr);
+                    exit(0);
+                }
+                if (!g_quit_after_move) {
+                    g_quit_after_move_at = SDL_GetTicks();
+                    bool undo = g_df_step < 2 && g_df_result == 0;
+                    fprintf(stderr, "[launcher] quit during the data folder move: %s first\n",
+                            undo ? "cancelling it" : "finishing it");
+                    if (undo && !g_df_cancelling) g_df_cancelling = true, rt_data_move_cancel();
+                }
+                g_quit_after_move = true;
+            }
         }
+        quit_if_move_ended();
         if (ui_in_background()) { SDL_Delay(50); continue; }  // (iOS: a Metal drawable there is an error)
         // extraction finished: re-check, load the background
         pthread_mutex_lock(&g_lock);

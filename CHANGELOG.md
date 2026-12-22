@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Fixed
+- Audio Output set to 5.1 no longer makes the game much quieter on stereo speakers and headphones: a device with
+  fewer than six channels now gets the same mix as Stereo.
+- Windows, Linux and Android: the game no longer stops with "out of memory" on devices with 8 GB of RAM when a
+  place with many new textures loads, such as at some statues (#274).
 - Dark bands no longer cross the picture in some lit rooms when the game draws at a low resolution, such as in a
   very small window.
 - Less stutter the first time some places and effects show: 509 more shader variants are prepared on the start
@@ -20,6 +24,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Windows (Intel and AMD graphics): the game uses up to about 1.7 GB less memory. It no longer reserves memory for
   all of its heap at once, which on PCs with a small page file could run Windows out of memory after a few hours
   and stop the game with a "device lost" error (#244).
+- Update is safer: a second copy of ReTri started during an update leaves it alone, an update stopped part-way is
+  finished or undone at the next start, Update stays off until then, and on macOS an update waits for a data folder
+  move. Quitting during a data folder move waits for it, and a second quit exits at once.
 
 ## [0.2.2] - 2026-12-11
 

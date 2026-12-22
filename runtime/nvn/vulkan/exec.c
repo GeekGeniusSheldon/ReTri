@@ -95,6 +95,7 @@ static uint64_t submit_seq;  // last handed to the recorder (= submitted, with t
 static pthread_mutex_t seq_lock = PTHREAD_MUTEX_INITIALIZER;
 static bool in_pass;
 static int passes_in_sub;  // render passes in the submission being recorded (LARECOMP_CHUNK_PASSES, begin_pass)
+static bool ring_split_due;  // the submission being recorded holds RING_SPLIT_CHUNKS of the transient ring (ring_split)
 
 // CPU / GPU overlap (as renderer.m: the Metal backend, metal-overlap). The game's frame loop submits a frame, presents
 // it, and at once waits on that frame's fence (every SyncWait is on the newest submission), so it builds frame N+1
@@ -632,6 +633,7 @@ void vk_submit_extra(VkSemaphore wait, VkSemaphore signal, VkCommandBuffer extra
     pthread_mutex_unlock(&seq_lock);
     if (g_vk.cb_early_reset) cb_early_reset(s);
     passes_in_sub = 0;
+    ring_split_due = false;
     stat_flushes++;
     cum_submits++;
     gmir_writeback();  // (the readbacks already done)
@@ -801,12 +803,31 @@ VkDescriptorSet vk_alloc_set(VkDescriptorSetLayout layout) {
 // submission that allocated from it has completed. Without resizable BAR the device-local host-visible memory is a
 // small window (256 MB on a GTX 1060): once it's full, later chunks go to system memory (issue #45: it stopped the
 // game with "out of device memory").
-#define CHUNK_SIZE (64ull << 20)
+// LARECOMP_VK_RING_CHUNK_MB=<MB> (test, with LARECOMP_VK_RING_CHUNKS): smaller chunks, so a scene's ordinary uploads
+// fill a capped ring as a big upload burst fills a PC's whole memory (issue #274)
+static uint64_t ring_chunk_size(void) {
+    static uint64_t size;
+    if (!size) { const char *e = getenv("LARECOMP_VK_RING_CHUNK_MB"); size = (uint64_t)(e && atoi(e) > 0 ? atoi(e) : 64) << 20; }
+    return size;
+}
+#define CHUNK_SIZE ring_chunk_size()
+// A chunk comes free only once every submission that used it is done, so one submission may not hold more of the ring
+// than the ring can ever have. Issue #274 (GTX 950M, 7.8 GB of RAM, Windows): the 3.3 GB heap import left room for 7
+// chunks in all, and at a statue one submission's draws uploaded textures the game had just loaded (vk_tex, as each was
+// first bound) until they filled all 7; nothing could come free, and the game stopped with "out of memory".
+// A submission that has taken this many chunks ends at the next draw, dispatch or upload (ring_split), so it holds at
+// most these plus what one draw adds, and its chunks come free once the GPU has run it. Whenever uploads cross into a
+// second chunk within one submission it splits: about once per chunk's worth of uploads (a few times a second in busy
+// scenes), with no frame time cost measured (RTX 3080 Ti, Windows).
+#define RING_SPLIT_CHUNKS 2
 typedef struct { VkBuffer buf; VmaAllocation mem; uint8_t *ptr; uint64_t size, used, seq; } Chunk;
 static Chunk *chunks;
 static int nchunks, active = -1;
 
 static int new_chunk(uint64_t size) {
+    static int cap = -1;  // LARECOMP_VK_RING_CHUNKS=<n> (test): no more than n chunks, as on a PC whose memory holds no more
+    if (cap < 0) { const char *e = getenv("LARECOMP_VK_RING_CHUNKS"); cap = e ? atoi(e) : 0; }
+    if (cap > 0 && nchunks >= cap) return -1;
     chunks = realloc(chunks, (nchunks + 1) * sizeof *chunks);
     Chunk *c = &chunks[nchunks];
     memset(c, 0, sizeof *c);
@@ -854,8 +875,11 @@ static int new_chunk(uint64_t size) {
         r = vmaCreateBuffer(g_vk.vma, &bi, &ai, &c->buf, &c->mem, &info);
     }
     if (r != VK_SUCCESS) {  // (system memory too: vk_transient waits for a chunk to come free instead - issue #45)
-        LOG("[vk] transient ring: no memory for chunk %d (%llu MB, error %d)\n", nchunks, (unsigned long long)(size >> 20), r);
-        vk_log_memory("ring chunk failed");
+        static int nlog;
+        if (nlog++ < 3) {
+            LOG("[vk] transient ring: no memory for chunk %d (%llu MB, error %d)\n", nchunks, (unsigned long long)(size >> 20), r);
+            vk_log_memory("ring chunk failed");
+        }
         return -1;
     }
     c->ptr = info.pMappedData;
@@ -890,22 +914,32 @@ VkSpan vk_transient(uint64_t size, uint64_t align) {
     int pick = -1;
     for (int i = 0; i < nchunks; i++)
         if (i != active && chunks[i].seq <= done && chunks[i].size >= size) { pick = i; break; }
-    if (pick < 0) pick = new_chunk(size > CHUNK_SIZE ? size : CHUNK_SIZE);
-    if (pick < 0) {  // no memory for another chunk (a GTX 1060 with 6 GB: issue #45): wait for the work already submitted,
-        // which frees the chunks only it used, and take one of those (the recording in progress keeps its own)
-        vk_wait_seq(submit_seq);
-        done = vk_completed_seq();
+    static bool ring_full;  // (a chunk couldn't be made: from then on a submitted one is waited for first)
+    if (pick < 0 && !ring_full && (pick = new_chunk(size > CHUNK_SIZE ? size : CHUNK_SIZE)) < 0) ring_full = true;
+    if (pick < 0) {  // no memory for another chunk (a GTX 1060 with 6 GB: issue #45): wait for the oldest submitted
+        // chunk to come free and take it (the recording in progress keeps its own: ring_split hands them over in time)
+        uint64_t oldest = 0;
         for (int i = 0; i < nchunks; i++)
-            if (i != active && chunks[i].seq <= done && chunks[i].size >= size) { pick = i; break; }
-        if (pick < 0) FATAL("the graphics card ran out of memory for uploads (%llu MB needed, %d chunks in use)\n",
-                            (unsigned long long)(size >> 20), nchunks);
-        static int nlog;
-        if (nlog++ < 5) LOG("[vk] transient ring: reused chunk %d after waiting for the GPU\n", pick);
+            if (i != active && chunks[i].seq < pending && chunks[i].size >= size && (pick < 0 || chunks[i].seq < oldest))
+                pick = i, oldest = chunks[i].seq;
+        if (pick >= 0) {
+            wait_why = "transient ring full";
+            vk_wait_seq(oldest);
+            static int nlog;
+            if (nlog++ < 5) LOG("[vk] transient ring: reused chunk %d after waiting for the GPU\n", pick);
+        } else if ((pick = new_chunk(size > CHUNK_SIZE ? size : CHUNK_SIZE)) < 0) {  // (none submitted: memory may have come free)
+            FATAL("the graphics card ran out of memory for uploads (%llu MB needed, %d chunks in use)\n",
+                  (unsigned long long)(size >> 20), nchunks);
+        }
     }
     active = pick;
     chunks[pick].used = size;
     chunks[pick].seq = pending;
     stat_upload_bytes += size;
+    int held = 0;  // (the chunks this submission holds now: ring_split, at the next draw, dispatch or upload)
+    for (int i = 0; i < nchunks; i++)
+        if (chunks[i].seq == pending) held++;
+    if (held >= RING_SPLIT_CHUNKS) ring_split_due = true;
     return (VkSpan){chunks[pick].buf, 0, chunks[pick].ptr};
 }
 
@@ -952,6 +986,20 @@ static void gwc_carry(uint64_t from) {
         for (int i = 0; i < nchunks; i++)
             if (chunks[i].buf == gwc[j].buf && chunks[i].seq < to) chunks[i].seq = to;
     }
+}
+
+// (ring split) The submission being recorded holds RING_SPLIT_CHUNKS of the transient ring: submitted here, before
+// anything of the next draw, dispatch or upload is recorded, as begin_pass's chunk submit (a pass in progress ends, and
+// the draw opens it again).
+static void ring_split(void) {
+    if (!ring_split_due) return;
+    uint64_t was = vk_pending_seq();
+    renderer_submit();
+    if (vk_pending_seq() == was) return;  // (nothing recorded yet: no submission; the next one clears the flag)
+    gwc_carry(was);
+    static int nlog;
+    if (nlog++ < 5) LOG("[vk] transient ring: submission %llu holds %d chunks: submitted early\n", (unsigned long long)was,
+                        RING_SPLIT_CHUNKS);
 }
 
 // Per-draw constants that usually repeat the previous draw's (scale table, tint, driver constants): reuse that copy
@@ -7215,6 +7263,7 @@ static void dispatch_compute(uint32_t gx, uint32_t gy, uint32_t gz) {
             LOG("\n");
         }
     }
+    ring_split();
     gwp_wait(5, cp->si);  // (before anything of this dispatch is recorded: the wait submits)
     st_cs_stores = cp->si->uses_gmem_store;
     snap_apply(5, 0xFFFF, st_cs_stores);  // (overlap) every bound slot: the probe / copy decision per range, before gfast and the sets read the table
@@ -7735,6 +7784,7 @@ static void draw_(CmdRec *r, bool indexed) {
         pr = get_program(st.program, &vkey, &fkey);
         if (!pr || atomic_load(&pr->state) != 1) { SKIP(!pr ? SK_NO_STAGES : atomic_load(&pr->state) == 2 ? SK_PROG_FAILED : SK_PROG_BUILDING); return; }
     }
+    ring_split();  // (before anything of this draw is recorded, as the waits)
     gwp_wait(0, pr->vi), gwp_wait(1, pr->fi);  // (before anything of this draw is recorded: the wait submits)
     g_mirror_w = 0;
     extern float renderer_ao_blur_scale(NvnTexture *t);
@@ -8381,6 +8431,7 @@ static void copy_buffer_to_texture(uint64_t src, const TexRefRec *dst) {
     if (!t || !src) return;
     alias_before_write(t, 0, "upload");
     vk_end_pass();
+    ring_split();
     const FormatInfo *fi;
     int32_t rg[6];
     int level;
@@ -8591,6 +8642,7 @@ static void copy_texture(const TexRefRec *src, const TexRefRec *dst, uint64_t fl
     NvnTexture *st_ = (NvnTexture *)(uintptr_t)src->tex, *dt = (NvnTexture *)(uintptr_t)dst->tex;
     if (!st_ || !dt) return;
     vk_end_pass();
+    ring_split();  // (the source may upload through the ring: a list of copies alone can fill it)
     if (dl_on == 2) renderer_flush();  // (LARECOMP_VK_DEVLOST_TRACE=2: each copy its own submission, waited on)
     gp_mark(vk_cmd(), "copy texture %ux%u -> %ux%u", st_->width, st_->height, dt->width, dt->height);
     dl_note("copy texture %ux%u f%#x -> %ux%u f%#x (%p -> %p)", st_->width, st_->height, st_->format, dt->width, dt->height,
