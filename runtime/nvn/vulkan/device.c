@@ -327,12 +327,15 @@ void vk_log_memory(const char *why) {
     // (issue #244: the limit ran out after hours of play, then the desktop compositor crashed and the GPU timed out)
     extern uint64_t kernel_heap_size(void);
     PlatCommitStats c;
+    uint64_t t0 = plat_now_ns();
     if (plat_commit_stats(&c, HEAP_BASE, HEAP_BASE + HEAP_MAX))
-        LOG("[mem] commit (%s): ours %llu MB (peak %llu), guest memory %llu MB of it (heap %llu of %llu MB), system %llu "
-            "of %llu MB\n", why, (unsigned long long)(c.process >> 20), (unsigned long long)(c.process_peak >> 20),
+        LOG("[mem] commit (%s): ours %llu MB (peak %llu), guest memory %llu MB of it (heap range %llu MB; the game's heap "
+            "is %llu MB), system %llu of %llu MB, first-touch commits refused %llu (error %llu) (%.1f ms)\n", why,
+            (unsigned long long)(c.process >> 20), (unsigned long long)(c.process_peak >> 20),
             (unsigned long long)(c.guest >> 20), (unsigned long long)(c.guest_heap >> 20),
             (unsigned long long)(kernel_heap_size() >> 20), (unsigned long long)(c.system >> 20),
-            (unsigned long long)(c.system_limit >> 20));
+            (unsigned long long)(c.system_limit >> 20), (unsigned long long)c.failed, (unsigned long long)c.failed_error,
+            (plat_now_ns() - t0) / 1e6);
 }
 
 // ---- pipeline cache file

@@ -35,6 +35,7 @@ void rt_crash_explain(char *out, size_t n, const char *log_path);  // runtime/cr
 // desktop compositor then failed to allocate, crashed, and the GPU timed out (device lost). Its pages are committed
 // in 64 KB chunks as they are first touched, like the rest of the window.
 static uint64_t g_lo, g_hi;
+static uint64_t g_commit_failed, g_commit_error;  // (first-touch commits refused, and the last error: plat_commit_stats)
 #define COMMIT_CHUNK 0x10000ull
 
 static bool lazy_commit(uint64_t a) {
@@ -47,7 +48,11 @@ static bool lazy_commit(uint64_t a) {
     if (mi.State == MEM_COMMIT) return (mi.Protect & 0xFF) == PAGE_READWRITE && !(mi.Protect & PAGE_GUARD);
     if (mi.State != MEM_RESERVE) return false;
     uint64_t base = a & ~(COMMIT_CHUNK - 1);
-    return VirtualAlloc((void *)(uintptr_t)base, COMMIT_CHUNK, MEM_COMMIT, PAGE_READWRITE) != NULL;
+    if (VirtualAlloc((void *)(uintptr_t)base, COMMIT_CHUNK, MEM_COMMIT, PAGE_READWRITE)) return true;
+    // (out of commit, most likely: counted for the log's commit line - nothing that can block in an exception handler)
+    g_commit_error = GetLastError();
+    __atomic_fetch_add(&g_commit_failed, 1, __ATOMIC_RELAXED);
+    return false;
 }
 
 static bool g_report_crashes;
@@ -145,8 +150,26 @@ void plat_decommit(uint64_t addr, uint64_t size) {
                 GetLastError());
 }
 
+uint64_t plat_backed_run(uint64_t a, uint64_t e, uint64_t *run_end) {
+    *run_end = e;
+    if (a >= e || a >= g_hi || e <= g_lo) return a;
+    MEMORY_BASIC_INFORMATION mi;
+    while (a < e && VirtualQuery((void *)(uintptr_t)a, &mi, sizeof mi)) {
+        uint64_t end = (uint64_t)(uintptr_t)mi.BaseAddress + mi.RegionSize;
+        if (end <= a) break;
+        if (mi.State == MEM_COMMIT) {
+            if (end < e) *run_end = end;
+            return a;
+        }
+        a = end;
+    }
+    return a < e ? a : e;
+}
+
 bool plat_commit_stats(PlatCommitStats *s, uint64_t heap_lo, uint64_t heap_hi) {
     memset(s, 0, sizeof *s);
+    s->failed = __atomic_load_n(&g_commit_failed, __ATOMIC_RELAXED);
+    s->failed_error = g_commit_error;
     PROCESS_MEMORY_COUNTERS_EX pm = {.cb = sizeof pm};
     if (K32GetProcessMemoryInfo(GetCurrentProcess(), (PROCESS_MEMORY_COUNTERS *)&pm, sizeof pm)) {
         s->process = pm.PrivateUsage;  // (the process's commit charge)

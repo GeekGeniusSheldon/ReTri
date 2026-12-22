@@ -46,7 +46,14 @@ static uint64_t find_live(void) {
     uint64_t heap = kernel_heap_size();
     if (heap < 0x100000) return 0;
     const uint8_t *h = (const uint8_t *)(uintptr_t)HEAP_BASE, *end = h + heap - 0x40000;
+    uint64_t run = (uint64_t)(uintptr_t)h;
     for (const uint8_t *q = h; q < end; q += 16) {
+        if ((uint64_t)(uintptr_t)q >= run) {  // (backed runs only: #244)
+            uint64_t a = plat_backed_run((uint64_t)(uintptr_t)q, (uint64_t)(uintptr_t)end, &run);
+            if (a >= (uint64_t)(uintptr_t)end) break;
+            q = h + ((a - (uint64_t)(uintptr_t)h + 15) & ~15ull);
+            if (q >= end) break;
+        }
         if (!is_image(q)) continue;
         uint32_t size = u32_at(q + 8);
         const uint8_t *b = q + size + TAIL, *c = b + size + TAIL;

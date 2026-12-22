@@ -104,16 +104,22 @@ static inline void plat_cache_op(uint64_t addr, uint64_t size, bool invalidate) 
 }
 enum { PLAT_PROT_NONE = 0, PLAT_PROT_READ = 1, PLAT_PROT_RW = 3 };
 int plat_protect(uint64_t addr, uint64_t size, int prot);  // 0 on success
-typedef struct { uint64_t process, process_peak, system, system_limit, guest, guest_heap; } PlatCommitStats;
+typedef struct { uint64_t process, process_peak, system, system_limit, guest, guest_heap, failed, failed_error; } PlatCommitStats;
 #ifdef _WIN32
+// The first backed part of [a, e) inside the guest window: its start (e: none) and, in *run_end, its end. Host scans of
+// guest memory skip what the game never touched: on Windows reading it would commit it (issue #244). Outside the
+// window, and elsewhere, all of [a, e).
+uint64_t plat_backed_run(uint64_t a, uint64_t e, uint64_t *run_end);
 // [addr, addr+size) inside the guest window no longer holds anything (the game unmapped it): its commit is given back
 // (the range stays reserved; touched again it comes back zeroed). Elsewhere a no-op.
 void plat_decommit(uint64_t addr, uint64_t size);
 // Commit stats for the log's memory lines (issue #244: the system's commit limit ran out with 9 GB of it ours): this
 // process's commit charge and its peak, the system's commit and limit, and the guest window's committed bytes (all of
-// it, and [heap_lo, heap_hi)). False elsewhere.
+// it, and [heap_lo, heap_hi)), and first-touch commits that failed (the limit reached: the access then crashes as an
+// ordinary access violation) with the last error. False elsewhere.
 bool plat_commit_stats(PlatCommitStats *s, uint64_t heap_lo, uint64_t heap_hi);
 #else
+static inline uint64_t plat_backed_run(uint64_t a, uint64_t e, uint64_t *run_end) { *run_end = e; return a; }
 static inline void plat_decommit(uint64_t addr, uint64_t size) { (void)addr, (void)size; }
 static inline bool plat_commit_stats(PlatCommitStats *s, uint64_t heap_lo, uint64_t heap_hi) {
     (void)s, (void)heap_lo, (void)heap_hi;
