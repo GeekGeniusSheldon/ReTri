@@ -17,9 +17,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   hung the GPU less often. The first launch rebuilds some shaders once.
 - macOS and Linux: Audio > Output 5.1 now plays in 5.1. The menu sounds opened the audio device in stereo first,
   so the game's 5.1 sound was folded down to two channels.
-- Windows: the game uses about 1.7 GB less memory. It no longer reserves memory for all of its heap at once, which
-  on PCs with a small page file could run Windows out of memory after a few hours and stop the game with a
-  "device lost" error (#244).
+- Windows (Intel and AMD graphics): the game uses up to about 1.7 GB less memory. It no longer reserves memory for
+  all of its heap at once, which on PCs with a small page file could run Windows out of memory after a few hours
+  and stop the game with a "device lost" error (#244).
 
 ## [0.2.2] - 2026-12-11
 
