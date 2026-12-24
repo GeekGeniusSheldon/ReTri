@@ -931,6 +931,33 @@ int main(int argc, char **argv) {
         assert(vgw[1].addr == RO && vgw_hit(RO, 2048));  // (noted again: to the front)
         nvgw = 0;
     }
+    // 8p. a copy bound before a level change gets no write-back when it is evicted: the game may have freed the range
+    // with the level and put other data there (LASRecomp #1137; the same corruption as test build 5's crash, #152)
+    {
+        frame++, gpu_idle();
+        uint64_t P = HEAP_BASE + (6ull << 20) + 65536 + 20480, Q = P + 4096;
+        uint8_t *pm = heap_mem + (P - HEAP_BASE);
+        memset(pm, 3, 256);
+        assert(snap_storage(P, 256, true) != P);  // (the probe's copy)
+        int pk = rs_find(P, 256);
+        assert(pk >= 0);
+        frame++, gpu_idle();
+        pm[100] = 9;
+        uint64_t pc = snap_storage(P, 256, true);  // (the CPU wrote it: a copy with its pristine image)
+        assert(pc != P && rs_tab[pk].mode == RS_COPY && rs_tab[pk].pristine);
+        memset((void *)(uintptr_t)pc, 0x5a, 4);  // the GPU writes word 0 of the copy
+        gpu_idle();
+        const char *was = level;
+        frame++;
+        level = "Castle";  // a new level
+        for (int i = 0; i < nrs; i++) rs_tab[i].frame = frame - 1;
+        rs_tab[pk].frame = frame - 5;  // (bound longest ago: the victim)
+        waited = 0;
+        assert(nrs == RS_MAX && snap_storage(Q, 256, true) != Q && rs_tab[pk].addr == Q);
+        assert(pm[0] == 3 && pm[3] == 3 && pm[100] == 9);  // (evicted without its GPU word written back)
+        level = was;
+        frame++, gpu_idle();
+    }
     // 8m. the hash index finds every entry where it is, through evictions and dropped entries: a full table churned
     // by ranges at changing addresses (the per-object ranges at the castle, #152)
     {
@@ -959,7 +986,7 @@ int main(int argc, char **argv) {
     assert(!snap_on() && snap_state == -1);
     heap_size = 8ull << 20;
     assert(snap_on() && snap_base == (8ull << 20) && commits == 2 && nrs == 0);
-    puts("PASS: snapshots - probe / in place / copy, level and idle re-probes, exclusions, the two halves and their waits, per-frame pool reads without entries, GPU writes kept across a remake, eviction (never this frame's, the GPU's bytes written back first), the release not written back, a full ring (the old copy remade where it is, one storage per frame), a first copy after the dispatch's writes, a CPU reset of a GPU-changed byte, a remake after the GPU is done with the old copy, the merge by words, a full table keeping copied ranges, EoW's GPU-written ranges in place (a copy's GPU bytes back first, overlaps too, the most recent kept), the hash index through churn, heap growth, reboot");
+    puts("PASS: snapshots - probe / in place / copy, level and idle re-probes, exclusions, the two halves and their waits, per-frame pool reads without entries, GPU writes kept across a remake, eviction (never this frame's, the GPU's bytes written back first, none across a level change), the release not written back, a full ring (the old copy remade where it is, one storage per frame), a first copy after the dispatch's writes, a CPU reset of a GPU-changed byte, a remake after the GPU is done with the old copy, the merge by words, a full table keeping copied ranges, EoW's GPU-written ranges in place (a copy's GPU bytes back first, overlaps too, the most recent kept), the hash index through churn, heap growth, reboot");
 }
 '''
 # gmap_build: the fast-copy table and the store report's bit mapping. A store's report bit is the TABLE ENTRY it lands
