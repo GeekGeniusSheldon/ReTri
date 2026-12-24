@@ -3639,10 +3639,13 @@ static uint64_t rs_copy_make(RangeState *e, uint64_t h) {
     uint8_t *dst = (uint8_t *)(uintptr_t)at;
     const uint8_t *src = (const uint8_t *)(uintptr_t)e->addr;
     memcpy(dst, src, e->size);
+    // (one read of the original: the pristine image is taken from the copy, not from the original again. Read twice, a
+    // store the game made in between left the copy's old word looking like the GPU's, and a later write-back put it over
+    // the CPU's newer one - the review of LASRecomp #1137)
+    if (keep) memcpy(dst + e->size, dst, e->size);
     heap_clean(at, e->size);
     e->copy = at;
-    if (keep) { e->pristine = at + e->size; memcpy((void *)(uintptr_t)e->pristine, src, e->size); }
-    else e->pristine = 0;
+    e->pristine = keep ? at + e->size : 0;
     e->hash = h, e->gen = snap_gen;
     stat_snap_bytes += e->size;
     stat_snap_copies++;
@@ -3670,8 +3673,9 @@ static bool rs_write_back(RangeState *e, bool wait, const char *why, uint64_t f)
     // GPU's words went in wherever the new data matched the old pristine image (zeros, mostly), and a long play
     // corrupted the game's memory - a draw read its indices from outside the game's address space (#152, test build 5,
     // RTX 4060, after 30 minutes). A range in use is bound within 600 frames; one coming back after that starts again
-    // from its original.
-    if (f - e->frame > 600) return true;
+    // from its original. Bound before a level change: dropped too, the game may have freed the range with the level
+    // (LASRecomp #1137).
+    if (f - e->frame > 600 || e->level != rs_level_gen) return true;
     if (heap_noncoherent()) plat_cache_op(e->copy, e->size * 2, true);  // (the GPU's writes, not stale CPU lines)
     uint8_t *o = (uint8_t *)(uintptr_t)e->addr;
     const uint8_t *c = (const uint8_t *)(uintptr_t)e->copy, *p = (const uint8_t *)(uintptr_t)e->pristine;
@@ -3730,7 +3734,7 @@ static uint64_t rs_remake(RangeState *e, uint64_t h, uint64_t last, uint64_t f) 
     if (heap_noncoherent()) plat_cache_op(e->copy, span, true);  // (the GPU's writes, not stale CPU lines)
     if (e->pristine && rs_merge_gpu(e, e->copy, e->pristine)) h = range_hash(e->addr, e->size);
     memcpy((void *)(uintptr_t)e->copy, (const void *)(uintptr_t)e->addr, e->size);
-    if (e->pristine) memcpy((void *)(uintptr_t)e->pristine, (const void *)(uintptr_t)e->addr, e->size);
+    if (e->pristine) memcpy((void *)(uintptr_t)e->pristine, (const void *)(uintptr_t)e->copy, e->size);  // (one read: rs_copy_make)
     heap_clean(e->copy, span);
     e->hash = h, e->gen = snap_gen;
     static int logged;
@@ -3996,6 +4000,7 @@ static bool vgw_hit(uint64_t addr, uint64_t size) {
 static bool rs_write_back(RangeState *e, bool wait, const char *why, uint64_t f);
 static uint64_t snap_storage(uint64_t addr, uint64_t size, bool cs_slot) {
     if (!snap_on() || !addr || !size || addr < HEAP_BASE || addr - HEAP_BASE + size > snap_base) return addr;
+    rs_level_tick();  // (before the write-back below: its level guard needs the new level's generation)
     if (vgw_on() && vgw_hit(addr, size)) {
         int k = rs_find(addr, size);
         if (k >= 0 && rs_tab[k].copy) {  // (copied before its writer was seen: the GPU's bytes back, then in place)
@@ -4023,7 +4028,6 @@ static uint64_t snap_storage(uint64_t addr, uint64_t size, bool cs_slot) {
     extern int nvn_pool_flags_at(uint64_t addr);
     int pf = nvn_pool_flags_at(addr);
     if (pf < 0 || (pf & 1)) return addr;  // (CPU_NO_ACCESS: static data, nothing to race with)
-    rs_level_tick();
     extern uint64_t renderer_exec_frame(void);
     uint64_t f = renderer_exec_frame();
     rs_release_unused(f);
