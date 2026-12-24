@@ -954,7 +954,26 @@ int main(int argc, char **argv) {
         rs_tab[pk].frame = frame - 5;  // (bound longest ago: the victim)
         waited = 0;
         assert(nrs == RS_MAX && snap_storage(Q, 256, true) != Q && rs_tab[pk].addr == Q);
-        assert(pm[0] == 3 && pm[3] == 3 && pm[100] == 9);  // (evicted without its GPU word written back)
+        assert(pm[0] == 3 && pm[3] == 3 && pm[100] == 9 && !waited);  // (evicted without its GPU word written back)
+        // nor when the first bind after the level change is a range a storing dispatch was seen on (the GPU-written
+        // write-back, which returns before the rest of snap_storage)
+        frame++, gpu_idle();
+        uint64_t R = Q + 4096;
+        uint8_t *rm = heap_mem + (R - HEAP_BASE);
+        memset(rm, 4, 256);
+        assert(snap_storage(R, 256, true) != R);  // (the probe's copy)
+        frame++, gpu_idle();
+        rm[100] = 9;
+        uint64_t rc = snap_storage(R, 256, true);
+        int rk = rs_find(R, 256);
+        assert(rc != R && rk >= 0 && rs_tab[rk].mode == RS_COPY && rs_tab[rk].pristine);
+        memset((void *)(uintptr_t)rc, 0x5a, 4);  // the GPU writes word 0 of the copy
+        vgw_note(R, 256);
+        frame++, gpu_idle();
+        level = "Castle 2";  // a new level, and this range's bind the first after it
+        assert(snap_storage(R, 256, true) == R && !rs_tab[rk].copy);
+        assert(rm[0] == 4 && rm[3] == 4 && rm[100] == 9);  // (in place without its GPU word written back)
+        nvgw = 0;
         level = was;
         frame++, gpu_idle();
     }

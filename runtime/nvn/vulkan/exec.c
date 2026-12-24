@@ -4000,6 +4000,7 @@ static bool vgw_hit(uint64_t addr, uint64_t size) {
 static bool rs_write_back(RangeState *e, bool wait, const char *why, uint64_t f);
 static uint64_t snap_storage(uint64_t addr, uint64_t size, bool cs_slot) {
     if (!snap_on() || !addr || !size || addr < HEAP_BASE || addr - HEAP_BASE + size > snap_base) return addr;
+    rs_level_tick();  // (before the write-back below: its level guard needs the new level's generation)
     if (vgw_on() && vgw_hit(addr, size)) {
         int k = rs_find(addr, size);
         if (k >= 0 && rs_tab[k].copy) {  // (copied before its writer was seen: the GPU's bytes back, then in place)
@@ -4027,7 +4028,6 @@ static uint64_t snap_storage(uint64_t addr, uint64_t size, bool cs_slot) {
     extern int nvn_pool_flags_at(uint64_t addr);
     int pf = nvn_pool_flags_at(addr);
     if (pf < 0 || (pf & 1)) return addr;  // (CPU_NO_ACCESS: static data, nothing to race with)
-    rs_level_tick();
     extern uint64_t renderer_exec_frame(void);
     uint64_t f = renderer_exec_frame();
     rs_release_unused(f);
