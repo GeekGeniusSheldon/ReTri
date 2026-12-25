@@ -528,7 +528,7 @@ void warp_other_game_tick(Cpu *c) {
 // An arrival point is an actor of kind 0x43e9426f; its name - the locator a level jump takes - is its first non-empty
 // reference (the next ones are how the player arrives: "AreaStartCommon:WalkIn").
 #include <ctype.h>
-#include <dirent.h>
+#include "../platform/dirent_compat.h"  // (not <dirent.h>: long names on Windows)
 
 #define ELO_ACTOR 0x7c
 #define ELO_KIND_ARRIVAL 0x43e9426fu

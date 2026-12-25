@@ -12,7 +12,7 @@
 // The images are found by a scan of the heap (their header, size, Ba and Pl chunks), again whenever the one kept is
 // no longer one (another save loaded, the object freed). Both main.bin sizes (0x9d70 in 1.0.x, 0xad80 in 1.1.0: a
 // bigger Ui chunk) lay them out so, with Pl at the same place.
-#include <dirent.h>
+#include "../platform/dirent_compat.h"  // (not <dirent.h>: long names on Windows)
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>

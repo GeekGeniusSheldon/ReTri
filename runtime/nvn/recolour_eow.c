@@ -5,7 +5,7 @@
 // the rows' files are read), the areas' own models (map/Field_*.bfres) and the objects' (trees, lawns, fences, houses:
 // map/ and actor/).
 // The names are the same in 1.0.0, 1.0.1, 1.0.2 and 1.1.0; the hashes come from the player's own files.
-#include <dirent.h>
+#include "../platform/dirent_compat.h"  // (not <dirent.h>: long names on Windows)
 #include <stdio.h>
 #include <string.h>
 

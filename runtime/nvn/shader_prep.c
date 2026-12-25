@@ -1,6 +1,6 @@
 // Shader variant records, the recorder and first-visit counts (see shader_prep.h).
 #include "../game_addresses.h"
-#include <dirent.h>
+#include "../platform/dirent_compat.h"  // (not <dirent.h>: long names on Windows)
 #include <inttypes.h>
 #include <pthread.h>
 #include <stdatomic.h>

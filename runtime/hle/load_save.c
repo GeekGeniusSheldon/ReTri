@@ -21,7 +21,7 @@
 // and slot01 (File 2), each with up to six data folders file00-file05 (main.bin, maps.bin, thumb.bin). main.bin:
 // "S4" + u16 1, u32 size at +8 (the file's size), u32 CRC-32 (zlib's) of bytes 0x10.. at +0xC, the save time (Unix
 // seconds) at +0x28.
-#include <dirent.h>
+#include "../platform/dirent_compat.h"  // (not <dirent.h>: long names on Windows)
 #include <errno.h>
 #include <stdint.h>
 #include <stdio.h>

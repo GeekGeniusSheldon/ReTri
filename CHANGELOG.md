@@ -32,6 +32,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Update is safer: a second copy of ReTri started during an update leaves it alone, an update stopped part-way is
   finished or undone at the next start, Update stays off until then, and on macOS an update waits for a data folder
   move. Quitting during a data folder move waits for it, and a second quit exits at once.
+- Windows: ReTri no longer closes by itself when a folder it reads holds a file or folder with a very long name in
+  Japanese, Chinese or Korean (about 87 characters or more), such as the folder picked for the game files.
 
 ## [0.2.2] - 2026-12-11
 
