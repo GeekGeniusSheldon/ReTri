@@ -66,7 +66,7 @@ jobs:
 
               original = (package / "EOWA-cheats.patch").read_text(encoding="utf-8")
               marker = f"diff --git a/runtime/ui/lang/{name} "
-              block = original.split(marker, 1)[1].split("\\ndiff --git ", 1)[0]
+              block = original.split(marker, 1)[1].split("\ndiff --git ", 1)[0]
               additions = [
                   line[1:] for line in block.splitlines()
                   if line.startswith("+") and not line.startswith("+++")
@@ -74,7 +74,7 @@ jobs:
 
               ice = (package / "EOWA-screenshot-ice-toggle.patch").read_text(encoding="utf-8")
               marker = f"--- a/runtime/ui/lang/{name}"
-              block = ice.split(marker, 1)[1].split("\\n--- a/", 1)[0]
+              block = ice.split(marker, 1)[1].split("\n--- a/", 1)[0]
               additions += [
                   line[1:] for line in block.splitlines()
                   if line.startswith("+") and not line.startswith("+++")
@@ -82,7 +82,7 @@ jobs:
 
               missing = [line for line in additions if line not in current]
               if missing:
-                  target.write_text(current.rstrip() + "\\n" + "\\n".join(missing) + "\\n", encoding="utf-8")
+                  target.write_text(current.rstrip() + "\n" + "\n".join(missing) + "\n", encoding="utf-8")
 
           # The post-review source file is supplied separately in the package.
           # After the base patch, follow-up fixes and ice-toggle update it must match exactly.
@@ -136,7 +136,7 @@ jobs:
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
-          location: C:\\ci-msys2
+          location: C:/ci-msys2
           update: true
           install: make git python curl tar xz unzip
           pacboy: clang:p lld:p binutils:p python:p sdl3:p ffmpeg:p curl:p vulkan-devel:p shaderc:p spirv-tools:p pkgconf:p vulkan-memory-allocator:p cmake:p ninja:p uasm:p
