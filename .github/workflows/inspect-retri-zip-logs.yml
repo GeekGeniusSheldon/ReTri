@@ -1,0 +1,39 @@
+name: Inspect uploaded ReTri logs
+on:
+  push:
+    branches:
+      - diagnostics/inspect-retri-zip-logs
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and inspect logs
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import zipfile, re
+          from pathlib import Path
+          p = Path("ReTri.zip")
+          with zipfile.ZipFile(p) as z:
+              for name in z.namelist():
+                  raw = z.read(name)
+                  text = raw.decode("utf-8", errors="replace")
+                  lines = text.splitlines()
+                  print(f"\\n===== {name} ({len(raw)} bytes, {len(lines)} lines) =====")
+                  hits = [i for i,line in enumerate(lines) if re.search(r"error|fatal|failed|exception|traceback|undefined reference|cannot find|not found|\bFAIL\b|\bFAILED\b", line, re.I)]
+                  shown = set()
+                  for i in hits:
+                      lo, hi = max(0,i-3), min(len(lines),i+5)
+                      if any(j in shown for j in range(lo,hi)): continue
+                      print(f"--- lines {lo+1}-{hi} ---")
+                      for j in range(lo,hi):
+                          print(f"{j+1}: {lines[j]}")
+                          shown.add(j)
+                  if not hits:
+                      print("No common error keywords; last 80 lines:")
+                      for j,line in enumerate(lines[-80:], max(1,len(lines)-79)):
+                          print(f"{j}: {line}")
+          PY
