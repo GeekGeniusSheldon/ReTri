@@ -31,16 +31,24 @@ int16_t g_bind_pad[BIND_PAD_COUNT] = DEF_PAD, g_bind_key[BIND_KEY_COUNT] = DEF_K
 #define DEF_MENU {{SDL_GAMEPAD_BUTTON_GUIDE, -1}, {SDL_GAMEPAD_BUTTON_BACK, SDL_GAMEPAD_BUTTON_START}}
 static const int8_t k_def_menu[BIND_MENU_COUNT][2] = DEF_MENU;
 int8_t g_bind_menu[BIND_MENU_COUNT][2] = DEF_MENU;
+// the Cheats page shortcut: LB + RB on a controller, F3 on the keyboard
+#define DEF_CHEAT_PAD {SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER}
+#define DEF_CHEAT_KEY SDL_SCANCODE_F3
+static const int8_t k_def_cheat_pad[2] = DEF_CHEAT_PAD;
+int8_t g_bind_cheat_pad[2] = DEF_CHEAT_PAD;
+int16_t g_bind_cheat_key = DEF_CHEAT_KEY;
 
 static const char *const k_ini[BIND_SLOT_COUNT] = {
     "a", "b", "x", "y", "lstick", "rstick", "l", "r", "zl", "zr", "plus", "minus", "left", "up", "right", "down",
     "ls_up", "ls_down", "ls_left", "ls_right", "rs_up", "rs_down", "rs_left", "rs_right", "menu1", "menu2",
+    "cheat", "cheat_key",
 };
 static const char *const k_names[BIND_SLOT_COUNT] = {
     "A", "B", "X", "Y", LN("Left stick press"), LN("Right stick press"), "L", "R", "ZL", "ZR", LN("Plus"),
     LN("Minus"), LN("D-pad Left"), LN("D-pad Up"), LN("D-pad Right"), LN("D-pad Down"), LN("Left stick Up"),
     LN("Left stick Down"), LN("Left stick Left"), LN("Left stick Right"), LN("Right stick Up"),
     LN("Right stick Down"), LN("Right stick Left"), LN("Right stick Right"), LN("Open menu"), LN("Open menu"),
+    LN("Open cheats page"), LN("Open cheats page"),
 };
 // controller buttons by position (larecomp.ini)
 static const char *const k_pad_ini[PADB_HOST_COUNT] = {
@@ -109,19 +117,25 @@ int bind_label_family(void) {
 static void result(int kind, int dev, int slot, int other);
 
 void bind_reset(int dev) {
-    if (dev == BIND_DEV_PAD) memcpy(g_bind_pad, k_def_pad, sizeof g_bind_pad), memcpy(g_bind_menu, k_def_menu, sizeof g_bind_menu);
-    else memcpy(g_bind_key, k_def_key, sizeof g_bind_key);
+    if (dev == BIND_DEV_PAD)
+        memcpy(g_bind_pad, k_def_pad, sizeof g_bind_pad), memcpy(g_bind_menu, k_def_menu, sizeof g_bind_menu),
+            memcpy(g_bind_cheat_pad, k_def_cheat_pad, sizeof g_bind_cheat_pad);
+    else memcpy(g_bind_key, k_def_key, sizeof g_bind_key), g_bind_cheat_key = DEF_CHEAT_KEY;
     LOG("[input] %s bindings reset to the defaults\n", dev == BIND_DEV_PAD ? "controller" : "keyboard");
     result(5, dev, -1, -1);
 }
 
 bool bind_is_default(int dev) {
-    return dev == BIND_DEV_PAD ? !memcmp(g_bind_pad, k_def_pad, sizeof g_bind_pad) && !memcmp(g_bind_menu, k_def_menu, sizeof g_bind_menu)
-                               : !memcmp(g_bind_key, k_def_key, sizeof g_bind_key);
+    return dev == BIND_DEV_PAD ? !memcmp(g_bind_pad, k_def_pad, sizeof g_bind_pad) && !memcmp(g_bind_menu, k_def_menu, sizeof g_bind_menu) &&
+                                     !memcmp(g_bind_cheat_pad, k_def_cheat_pad, sizeof g_bind_cheat_pad)
+                               : !memcmp(g_bind_key, k_def_key, sizeof g_bind_key) && g_bind_cheat_key == DEF_CHEAT_KEY;
 }
 
 bool bind_is_default_slot(int dev, int slot) {
-    if (slot >= BIND_MENU_1) return !memcmp(g_bind_menu[slot - BIND_MENU_1], k_def_menu[slot - BIND_MENU_1], 2);
+    if (slot == BIND_CHEAT_PAD) return !memcmp(g_bind_cheat_pad, k_def_cheat_pad, sizeof g_bind_cheat_pad);
+    if (slot == BIND_CHEAT_KEY) return g_bind_cheat_key == DEF_CHEAT_KEY;
+    if (slot >= BIND_MENU_1 && slot < BIND_MENU_1 + BIND_MENU_COUNT)
+        return !memcmp(g_bind_menu[slot - BIND_MENU_1], k_def_menu[slot - BIND_MENU_1], 2);
     return dev == BIND_DEV_PAD ? g_bind_pad[slot] == k_def_pad[slot] : g_bind_key[slot] == k_def_key[slot];
 }
 
@@ -183,6 +197,37 @@ bool bind_menu_clear(int i) {
     LOG("[input] controller Open menu %d cleared\n", i + 1);
     result(8, BIND_DEV_PAD, BIND_MENU_1 + i, -1);
     return true;
+}
+
+// ------------------------------------------------------------------ the Cheats page shortcut
+bool bind_cheat_pad_pressed(int button, uint32_t held) {
+    int a = g_bind_cheat_pad[0], b = g_bind_cheat_pad[1];
+    if (a < 0) return false;
+    if (b < 0) return button == a;
+    return (button == a && (held >> b & 1)) || (button == b && (held >> a & 1));
+}
+
+void bind_cheat_clear(int keyboard) {
+    if (keyboard) {
+        if (g_bind_cheat_key == SDL_SCANCODE_UNKNOWN) return;
+        g_bind_cheat_key = SDL_SCANCODE_UNKNOWN;
+        LOG("[input] Open cheats page (keyboard) cleared\n");
+        result(8, BIND_DEV_KEY, BIND_CHEAT_KEY, -1);
+    } else {
+        if (g_bind_cheat_pad[0] < 0) return;
+        g_bind_cheat_pad[0] = g_bind_cheat_pad[1] = -1;
+        LOG("[input] Open cheats page (controller) cleared\n");
+        result(8, BIND_DEV_PAD, BIND_CHEAT_PAD, -1);
+    }
+}
+
+static void cheat_pad_assign(int a, int b) {
+    if (b >= 0 && b < a) { int t = a; a = b, b = t; }  // (one order: LB + RB and RB + LB are the same)
+    for (int i = 0; i < BIND_MENU_COUNT; i++)
+        if (g_bind_menu[i][0] == a && g_bind_menu[i][1] == b) { result(10, BIND_DEV_PAD, BIND_CHEAT_PAD, -1); return; }
+    g_bind_cheat_pad[0] = (int8_t)a, g_bind_cheat_pad[1] = (int8_t)b;
+    LOG("[input] Open cheats page (controller) -> %s%s%s\n", k_pad_ini[a], b >= 0 ? "+" : "", b >= 0 ? k_pad_ini[b] : "");
+    result(1, BIND_DEV_PAD, BIND_CHEAT_PAD, -1);
 }
 
 
@@ -256,8 +301,9 @@ static void result(int kind, int dev, int slot, int other) {
 
 void bind_capture_begin(int dev, int slot) {
     bool menu = dev == BIND_DEV_PAD && (slot == BIND_MENU_1 || slot == BIND_MENU_2);
+    bool cheat = (dev == BIND_DEV_PAD && slot == BIND_CHEAT_PAD) || (dev == BIND_DEV_KEY && slot == BIND_CHEAT_KEY);
     bool ui = dev == BIND_DEV_PAD && slot >= BIND_UI_CONFIRM && slot < BIND_UI_END;
-    if (!menu && !ui && (slot < 0 || slot >= (dev == BIND_DEV_PAD ? BIND_PAD_COUNT : BIND_KEY_COUNT))) return;
+    if (!menu && !cheat && !ui && (slot < 0 || slot >= (dev == BIND_DEV_PAD ? BIND_PAD_COUNT : BIND_KEY_COUNT))) return;
     cap_first = -1;
     cap_deadline = SDL_GetTicks() + BIND_CAPTURE_MS;
     cap_slot = slot;
@@ -318,11 +364,24 @@ bool bind_capture_event(const SDL_Event *e) {
         if (dev != BIND_DEV_KEY || e->key.scancode == SDL_SCANCODE_F1 || e->key.scancode == SDL_SCANCODE_F9 ||
             e->key.scancode == SDL_SCANCODE_F11 || e->key.scancode >= SDL_SCANCODE_COUNT) return true;
         cap_dev = -1;
+        if (dev == BIND_DEV_KEY && cap_slot == BIND_CHEAT_KEY) {
+            g_bind_cheat_key = (int16_t)e->key.scancode;
+            LOG("[input] Open cheats page (keyboard) -> %s\n", bind_key_label(e->key.scancode));
+            result(1, dev, cap_slot, -1);
+            return true;
+        }
         assign(dev, cap_slot, e->key.scancode);
         return true;
     case SDL_EVENT_KEY_UP: case SDL_EVENT_TEXT_INPUT:
         return true;
     case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+        if (dev == BIND_DEV_PAD && cap_slot == BIND_CHEAT_PAD) {  // the Cheats shortcut: a second button makes it a pair
+            int btn = e->gbutton.button, first = cap_first;
+            if (btn >= SDL_GAMEPAD_BUTTON_COUNT) return true;
+            if (first < 0) { cap_first = btn; return true; }
+            if (btn != first) { cap_dev = -1; cheat_pad_assign(first, btn); }
+            return true;
+        }
         if (dev == BIND_DEV_PAD && cap_slot >= BIND_UI_CONFIRM) {  // ReTri Menu: any button (Home: refused below)
             if (e->gbutton.button >= SDL_GAMEPAD_BUTTON_COUNT || bind_ui_fixed(e->gbutton.button)) return true;  // (keeps waiting)
             int slot = cap_slot;
@@ -343,7 +402,12 @@ bool bind_capture_event(const SDL_Event *e) {
         assign(dev, cap_slot, e->gbutton.button);
         return true;
     case SDL_EVENT_GAMEPAD_BUTTON_UP:
-        if (dev == BIND_DEV_PAD && cap_slot >= BIND_MENU_1 && cap_slot < BIND_UI_CONFIRM && e->gbutton.button == cap_first) {
+        if (dev == BIND_DEV_PAD && cap_slot == BIND_CHEAT_PAD && e->gbutton.button == cap_first) {
+            cap_dev = -1;  // (let go alone)
+            if (game_button(cap_first)) result(6, dev, cap_slot, -1);
+            else cheat_pad_assign(cap_first, -1);
+        } else if (dev == BIND_DEV_PAD && (cap_slot == BIND_MENU_1 || cap_slot == BIND_MENU_2) &&
+                   e->gbutton.button == cap_first) {
             cap_dev = -1;  // (let go alone)
             if (game_button(cap_first)) result(6, dev, cap_slot, -1);
             else if (bind_ui_uses(cap_first)) result(9, dev, cap_slot, -1);  // (our menus' button would close them)  // (the menu would open instead of the game's button)
@@ -387,6 +451,22 @@ bool bind_settings_load(const char *key, const char *val) {
         }
         return true;
     }
+    if (!strcmp(key, "bind_pad_cheat")) {
+        if (!strcmp(val, "none")) { g_bind_cheat_pad[0] = g_bind_cheat_pad[1] = -1; return true; }
+        char one[24] = "", two[24] = "";
+        sscanf(val, "%23[^+]+%23s", one, two);
+        int a = bind_pad_from_name(one), b = two[0] ? bind_pad_from_name(two) : -1;
+        if (a >= 0 && a < SDL_GAMEPAD_BUTTON_COUNT && (b < 0 || (b >= 0 && b < SDL_GAMEPAD_BUTTON_COUNT))) {
+            if (b >= 0 && b < a) { int t = a; a = b, b = t; }
+            g_bind_cheat_pad[0] = (int8_t)a, g_bind_cheat_pad[1] = (int8_t)b;
+        }
+        return true;
+    }
+    if (!strcmp(key, "bind_key_cheat")) {
+        SDL_Scancode sc = strcmp(val, "none") ? SDL_GetScancodeFromName(val) : SDL_SCANCODE_UNKNOWN;
+        if (sc != SDL_SCANCODE_UNKNOWN || !strcmp(val, "none")) g_bind_cheat_key = (int16_t)sc;
+        return true;
+    }
     bool pad = !strncmp(key, "bind_pad_", 9), kb = !strncmp(key, "bind_key_", 9);
     if (!pad && !kb) return false;
     if (pad && !strncmp(key + 9, "menu", 4) && (key[13] == '1' || key[13] == '2') && !key[14]) {
@@ -424,6 +504,13 @@ void bind_settings_save(FILE *f) {
         if (a < 0) fprintf(f, "bind_pad_%s = none\n", k_ini[BIND_MENU_1 + i]);
         else fprintf(f, "bind_pad_%s = %s%s%s\n", k_ini[BIND_MENU_1 + i], k_pad_ini[a], b >= 0 ? "+" : "", b >= 0 ? k_pad_ini[b] : "");
     }
+    if (memcmp(g_bind_cheat_pad, k_def_cheat_pad, sizeof g_bind_cheat_pad)) {
+        int a = g_bind_cheat_pad[0], b = g_bind_cheat_pad[1];
+        if (a < 0) fprintf(f, "bind_pad_cheat = none\n");
+        else fprintf(f, "bind_pad_cheat = %s%s%s\n", k_pad_ini[a], b >= 0 ? "+" : "", b >= 0 ? k_pad_ini[b] : "");
+    }
+    if (g_bind_cheat_key != DEF_CHEAT_KEY)
+        fprintf(f, "bind_key_cheat = %s\n", g_bind_cheat_key ? SDL_GetScancodeName((SDL_Scancode)g_bind_cheat_key) : "none");
     for (int i = 0; g_bind_ui_custom && i < BIND_UI_COUNT; i++)
         fprintf(f, "bind_ui_%s = %s\n", k_ui_ini[i], k_pad_ini[g_bind_ui[i]]);
     for (int i = 0; i < BIND_KEY_COUNT; i++)

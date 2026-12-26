@@ -1,5 +1,6 @@
 #include "settings.h"
 
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -18,6 +19,28 @@
 #include "hle.h"
 #include "i18n_mark.h"
 #include "input_bind.h"
+
+// EOW-Assist options (runtime/hle/eow_assist_other.c): the Cheats page's rows, eowa_<name> in larecomp.ini
+static const struct { const char *name; size_t off; int max; } k_eowa_keys[] = {
+    {"coin_use", offsetof(EowAssist, coin_use), 3},
+    {"damage_guard", offsetof(EowAssist, damage_guard), 3},
+    {"move_speed", offsetof(EowAssist, move_speed), 2},
+    {"swim_speed", offsetof(EowAssist, swim_speed), 1},
+    {"charge", offsetof(EowAssist, charge), 2},
+    {"energy_cost", offsetof(EowAssist, energy_cost), 2},
+    {"summon", offsetof(EowAssist, summon), 2},
+    {"jump", offsetof(EowAssist, jump), 2},
+    {"bed_heal", offsetof(EowAssist, bed_heal), 2},
+    {"ride_cooldown", offsetof(EowAssist, ride_cooldown), 3},
+    {"rupee_mult", offsetof(EowAssist, rupee_mult), 4},
+    {"item_mult", offsetof(EowAssist, item_mult), 4},
+    {"grab_dist", offsetof(EowAssist, grab_dist), 2},
+    {"underwater", offsetof(EowAssist, underwater), 1},
+    {"timer_pause", offsetof(EowAssist, timer_pause), 1},
+    {"full_hp_beam", offsetof(EowAssist, full_hp_beam), 1},
+    {"mechanism", offsetof(EowAssist, mechanism), 1},
+    {"ice_no_slip", offsetof(EowAssist, ice_no_slip), 1},
+};
 
 #define SETTINGS_FILE settings_file()
 
@@ -344,6 +367,17 @@ static bool settings_apply(const char *key, const char *val) {
     else if (!strcmp(key, "cheat_rupees")) g_settings.cheat_rupees = atoi(val) != 0;
     else if (!strcmp(key, "cheat_energy")) g_settings.cheat_energy = atoi(val) != 0;
     else if (!strcmp(key, "cheat_hookshot")) g_settings.cheat_hookshot = atoi(val) != 0;
+    else if (!strncmp(key, "eowa_", 5)) {
+        for (size_t i = 0; i < sizeof k_eowa_keys / sizeof k_eowa_keys[0]; i++) {
+            if (strcmp(key + 5, k_eowa_keys[i].name)) continue;
+            int v = atoi(val);
+            if (v < 0) v = 0;
+            if (v > k_eowa_keys[i].max) v = k_eowa_keys[i].max;
+            *(uint8_t *)((char *)&g_settings.eowa + k_eowa_keys[i].off) = (uint8_t)v;
+            break;
+        }
+        return true;
+    }
     else if (!strcmp(key, "no_buff_drops")) g_settings.no_buff_drops = atoi(val) != 0;
     else if (!strcmp(key, "diff_damage")) g_settings.diff_damage = (float)atof(val);
     else if (!strcmp(key, "walk_speed")) g_settings.walk_speed = (float)atof(val);
@@ -652,6 +686,9 @@ static void write_settings(FILE *f) {
             g_settings.cheat_rupees);
     fprintf(f, "cheat_energy = %d\n", g_settings.cheat_energy);
     fprintf(f, "cheat_hookshot = %d\n", g_settings.cheat_hookshot);
+    for (size_t i = 0; i < sizeof k_eowa_keys / sizeof k_eowa_keys[0]; i++)
+        fprintf(f, "eowa_%s = %d\n", k_eowa_keys[i].name,
+                (int)*(const uint8_t *)((const char *)&g_settings.eowa + k_eowa_keys[i].off));
     fprintf(f, "no_buff_drops = %d\n", g_settings.no_buff_drops);
     fprintf(f, "diff_damage = %.2f\ndiff_ohko = %d\ndiff_hero = %d\n", g_settings.diff_damage, g_settings.diff_ohko,
             g_settings.diff_hero);

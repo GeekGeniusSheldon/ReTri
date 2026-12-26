@@ -425,6 +425,26 @@ std::string delegate_forwarder(Module &m, uint64_t a) {
 // are the build's own (runtime/game_addresses/eow_<table>.h, set by build_other_patches), each checked by its word.
 std::vector<uint64_t> eow_aspect_sites, eow_spot_sites;
 
+// (EOW-Assist: the Switch mod's 62 main code hooks, ported in runtime/hle/eow_assist_other.c) The mod checks each
+// site against its original instruction word; the table holds those words in site-number order (0: not ported).
+static const uint32_t eowa_words[62] = { 0x34000428, 0xb9460508, 0x39162916, 0x3912ea68, 0x1e212800, 0x1f018800, 0x1f018800, 0x1f018800, 0x29402009, 0x6a0a029f, 0xf94b6260, 0xf8286a69, 0xbd501a80, 0x6b0a013f, 0, 0, 0, 0, 0, 0, 0x4b170129, 0x51001129, 0xf90c2b18, 0, 0, 0, 0, 0, 0x0b170129, 0x0b140129, 0x12001d4a, 0x12001d4a, 0x1e270143, 0x1e270100, 0, 0x394116e9, 0xf941f000, 0x3940eb5c, 0x1e23084a, 0x1e213841, 0x1f008500, 0x0b140129, 0x1e212000, 0x1e212000, 0x1e212000, 0x1e212000, 0, 0, 0, 0xa940ad6a, 0xa940a528, 0xa940a408, 0x0b160129, 0x1b152d4a, 0xf94006eb, 0xf94006e9, 0xf94006b6, 0x91004269, 0x4b160108, 0x7100051f, 0x1e2e1009, 0x7100451f };
+std::vector<uint64_t> eowa_sites;
+std::string eowa_site(Module &m, uint64_t a) {
+    uint32_t w = m.image_word(a);
+    int idx = 0;
+    while (idx < 62 && eowa_sites[idx] != a) idx++;
+    if (idx >= 62) throw GenError("no EOW-Assist site for this address");
+    check(w == eowa_words[idx], a, w);
+    if (idx == 0) {  // cbz w8, #0x1653134: the hook may want the branch taken (mechanism durability)
+        int64_t imm = (w >> 5) & 0x7FFFF;
+        if (imm & (1 << 18)) imm -= 1 << 19;
+        return cat("{ extern int rt_eowa_site(Cpu *, int); if (rt_eowa_site(c, 0)) goto L_", hexs(a + imm * 4), "; }",
+                   "  /* ", ax(a), ": cbz w8 (EOW-Assist site 0) */");
+    }
+    return cat("{ extern int rt_eowa_site(Cpu *, int); rt_eowa_site(c, ", std::to_string(idx), "); }", "  /* ", ax(a),
+               ": EOW-Assist site ", std::to_string(idx), " */");
+}
+
 // (warp, runtime/hle/warp_other.c) the level-jump request processor (WARP_REQUEST_PROC, x0 = its object, the request at
 // +0x10): its `mov x20, x0` tells us where the request is
 std::string eow_request(Module &m, uint64_t a) {
@@ -753,6 +773,12 @@ void build_other_patches(const std::string &game, const AddressTable *t, Module 
             if (a) P[a] = eow_aspect;
         for (uint64_t a : eow_spot_sites)
             if (a) P[a] = eow_spot;
+        // (EOW-Assist, runtime/hle/eow_assist_other.c) the mod's hooks that are ported (47 of its 62 sites)
+        eowa_sites.assign(62, 0);
+        for (auto &e : *t)
+            if (!e.first.compare(0, 10, "EOWA_SITE_")) eowa_sites[atoi(e.first.c_str() + 10)] = e.second;
+        for (uint64_t a : eowa_sites)
+            if (a) P[a] = eowa_site;
         // (right-to-left text, runtime/arabic.cpp) hooks in the font code: the text reader's `mov w0, w8`, and calls,
         // each checked to be a `bl` of the function the runtime takes it for. This game's only hooks: rt_hook
         // (runtime/hle/hooks.c) hands every site to arabic.cpp.

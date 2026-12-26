@@ -79,6 +79,9 @@ static int cat_rows(int cat, bool pad, Bind *out) {
         // reached)
         if (pad) add(BIND_MENU_1, LN("Shortcut 1"), LN("Open menu")), add(BIND_MENU_2, LN("Shortcut 2"));
         else out[n++] = {-1, LN("Shortcut 1"), LN("Open menu"), "F1"}, out[n++] = {-1, LN("Shortcut 2"), NULL, "Esc"};
+        // the shortcut that opens the Cheats page directly (controller: one button or two held together; keyboard: a key)
+        if (pad) add(BIND_CHEAT_PAD, LN("Shortcut"), LN("Open cheats page"));
+        else add(BIND_CHEAT_KEY, LN("Shortcut"), LN("Open cheats page"));
         break;
     }
     return n;
@@ -155,6 +158,15 @@ static bool keyboard_pressed(void) {
 // a menu shortcut's value: "Home", "Minus + Plus", "(none)" (in the menus' language)
 static const char *menu_label(int i, int fam, char *buf, size_t cap) {
     int a = g_bind_menu[i][0], b = g_bind_menu[i][1];
+    if (a < 0) snprintf(buf, cap, "%s", L(LN("(none)")));
+    else if (b < 0) snprintf(buf, cap, "%s", L(bind_pad_label(a, fam)));
+    else snprintf(buf, cap, "%s + %s", L(bind_pad_label(a, fam)), L(bind_pad_label(b, fam)));
+    return buf;
+}
+
+// the Cheats page shortcut's controller value: "LB + RB", "Back", "(none)" (in the menus' language)
+static const char *cheat_pad_label(int fam, char *buf, size_t cap) {
+    int a = g_bind_cheat_pad[0], b = g_bind_cheat_pad[1];
     if (a < 0) snprintf(buf, cap, "%s", L(LN("(none)")));
     else if (b < 0) snprintf(buf, cap, "%s", L(bind_pad_label(a, fam)));
     else snprintf(buf, cap, "%s + %s", L(bind_pad_label(a, fam)), L(bind_pad_label(b, fam)));
@@ -281,10 +293,14 @@ static void configure_inputs(float scale) {
                 ImGui::PopID();
                 continue;
             }
-            bool waiting = cd == dev && cs == b.slot, las = b.slot >= BIND_UI_CONFIRM, menu = b.slot >= BIND_MENU_1 && !las;
+            bool waiting = cd == dev && cs == b.slot, las = b.slot >= BIND_UI_CONFIRM;
+            bool cheat_pad = b.slot == BIND_CHEAT_PAD, cheat_key = b.slot == BIND_CHEAT_KEY;
+            bool menu = b.slot >= BIND_MENU_1 && b.slot < BIND_MENU_1 + BIND_MENU_COUNT && !las;
             char val[64];
             if (waiting) snprintf(val, sizeof val, g_dev_pad ? L("Press a button...  %d") : L("Press a key...  %d"), (ms + 999) / 1000);
             else if (menu) menu_label(b.slot - BIND_MENU_1, fam, val, sizeof val);
+            else if (cheat_pad) cheat_pad_label(fam, val, sizeof val);
+            else if (cheat_key) snprintf(val, sizeof val, "%s", bind_key_label(g_bind_cheat_key));
             else if (las) snprintf(val, sizeof val, "%s", bind_pad_label(bind_ui_host(b.slot, ui_fam), fam));
             else snprintf(val, sizeof val, "%s", g_dev_pad ? bind_pad_label(bind_pad_host(b.slot), fam) : bind_key_label(g_bind_key[b.slot]));
             // the same button / key on two inputs (a hand-edited larecomp.ini), or a game button that opens the menu: red
@@ -293,7 +309,7 @@ static void configure_inputs(float scale) {
             if (menu) {
                 int a = g_bind_menu[b.slot - BIND_MENU_1][0];
                 for (int j = 0; j < BIND_PAD_COUNT; j++) dup |= g_bind_menu[b.slot - BIND_MENU_1][1] < 0 && bind_pad_host(j) == a && a >= 0;
-            } else if (!las) {
+            } else if (!las && !cheat_pad && !cheat_key) {
                 const int16_t *t = g_dev_pad ? g_bind_pad : g_bind_key;
                 for (int j = 0, m = g_dev_pad ? BIND_PAD_COUNT : BIND_KEY_COUNT; j < m; j++)
                     dup |= j != b.slot && t[j] == t[b.slot] && t[b.slot] > (g_dev_pad ? -1 : 0);
@@ -302,7 +318,7 @@ static void configure_inputs(float scale) {
             if (dup && !waiting) opt_warn_next();
             ImGui::PushID(b.slot);
             bool hit;
-            if (menu) {  // (its value is put together here, so already in the menus' language)
+            if (menu || cheat_pad) {  // (its value is put together here, so already in the menus' language)
                 opt_shown_next();
                 hit = opt_action(L(b.label), val, NULL, true, waiting || !bind_is_default_slot(dev, b.slot));
             } else if (las)
@@ -312,18 +328,20 @@ static void configure_inputs(float scale) {
             ImGui::PopID();
             if (i == 0) take_focus(FOCUS_RIGHT);
             if (ImGui::IsItemFocused()) in_right = true;
-            if (menu && (ImGui::IsItemFocused() || ImGui::IsItemHovered())) on_shortcut = true;
+            if ((menu || cheat_pad || cheat_key) && (ImGui::IsItemFocused() || ImGui::IsItemHovered())) on_shortcut = true;
             if (waiting && !ImGui::IsItemVisible()) ImGui::SetScrollHereY(0.5f);  // (a capture started by a test hook)
-            // X (the top button) / Delete / Backspace / right click: clear a menu shortcut (#591: Home free for overlays)
-            if (menu && !waiting && cd < 0 &&
+            // X (the top button) / Delete / Backspace / right click: clear a shortcut (#591: Home free for overlays)
+            if ((menu || cheat_pad || cheat_key) && !waiting && cd < 0 &&
                 ((ImGui::IsItemFocused() && (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceUp, false) ||
                                              ImGui::IsKeyPressed(ImGuiKey_Delete, false) ||
                                              ImGui::IsKeyPressed(ImGuiKey_Backspace, false))) ||
                  ImGui::IsItemClicked(ImGuiMouseButton_Right))) {
                 msg[0] = 0;
-                bind_menu_clear(b.slot - BIND_MENU_1);
+                if (cheat_pad) bind_cheat_clear(0);
+                else if (cheat_key) bind_cheat_clear(1);
+                else bind_menu_clear(b.slot - BIND_MENU_1);
             }
-            if (hit && menu && ImGui::IsKeyDown(ImGuiKey_GamepadFaceUp)) hit = false;  // (ImGui activates on it too)
+            if (hit && (menu || cheat_pad || cheat_key) && ImGui::IsKeyDown(ImGuiKey_GamepadFaceUp)) hit = false;  // (ImGui activates on it too)
             if (hit) {
                 if (waiting) bind_capture_cancel();
                 else if (las) msg[0] = 0, bind_ui_capture_begin(b.slot, ui_fam);
@@ -331,7 +349,8 @@ static void configure_inputs(float scale) {
             }
         }
         g_in_right = in_right;
-        if (cd == dev && cs >= BIND_MENU_1 && cs < BIND_UI_CONFIRM) ImGui::TextDisabled("%s", L("Press one button, or two together. Esc cancels."));
+        if (cd == dev && cs >= BIND_MENU_1 && cs < BIND_UI_CONFIRM && cs != BIND_CHEAT_KEY)
+            ImGui::TextDisabled("%s", L("Press one button, or two together. Esc cancels."));
         else if (cd == dev) ImGui::TextDisabled("%s", L("Esc cancels."));
         else if (msg[0]) ImGui::TextDisabled("%s", msg);
         else if (g_cat == CAT_LAS && g_dev_pad && on_shortcut)  // (not on the menu's own buttons: they don't clear)

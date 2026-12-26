@@ -2,6 +2,7 @@
 #pragma once
 #include "cosmetic_colour.h"
 #include <stdbool.h>
+#include <stdint.h>
 
 enum { ASPECT_UNLOCKED = 0, ASPECT_ORIGINAL = 1 };
 enum { HUD_CENTERED = 0, HUD_EDGES = 1 };
@@ -32,6 +33,29 @@ extern const char *const g_language_endonyms[N_LANGUAGES];  // each in its own l
 
 enum { AUDIO_OUT_STEREO, AUDIO_OUT_51, N_AUDIO_OUTS };
 enum { FPS_OFF, FPS_TOP_LEFT, FPS_TOP_RIGHT, FPS_BOTTOM_LEFT, FPS_BOTTOM_RIGHT, N_FPS_CORNERS };
+
+// EOW-Assist (the Switch "大气层" exefs mod, ported in runtime/hle/eow_assist_other.c): its options, 0 = normal / off,
+// edited on the Cheats page (runtime/ui/cheats.mm) and saved in larecomp.ini (eowa_<name>).
+typedef struct {
+    uint8_t coin_use;       // 0 normal, 1 one less, 2 half, 3 none
+    uint8_t damage_guard;   // 0 normal, 1 half damage, 2 no damage, 3 no damage or knockback
+    uint8_t move_speed;     // 0 normal, 1 1.3x, 2 2x
+    uint8_t swim_speed;     // 0 normal, 1 1.5x
+    uint8_t charge;         // 0 normal, 1 half time, 2 instant
+    uint8_t energy_cost;    // 0 normal, 1 half, 2 none
+    uint8_t summon;         // 0 normal, 1 1.5x, 2 2x
+    uint8_t jump;           // 0 normal, 1 double jump, 2 infinite
+    uint8_t bed_heal;       // 0 normal, 1 2x, 2 4x
+    uint8_t ride_cooldown;  // 0..3: each step -32
+    uint8_t rupee_mult;     // 0 normal, 1..4: 2x..5x
+    uint8_t item_mult;      // 0 normal, 1..4: 2x..5x
+    uint8_t grab_dist;      // 0 normal, 1 2x, 2 3x
+    uint8_t underwater;     // 1: oxygen doesn't drop
+    uint8_t timer_pause;    // 1: timed challenges frozen
+    uint8_t full_hp_beam;   // 1: sword beam at any health
+    uint8_t mechanism;      // 1: mechanisms never wear out
+    uint8_t ice_no_slip;    // 1: bypass the game's slippery-surface type check (main + 0x21efbb0)
+} EowAssist;
 
 typedef struct {
     int aspect;          // ASPECT_*: unlocked = fill the window (wider/taller views), original = 16:9 with bars
@@ -97,6 +121,8 @@ typedef struct {
     bool cheat_energy;   // EoW: Swordfighter Form energy kept full (runtime/hle/cheats_other.c)
     bool cheat_hookshot; // hookshot latches onto any surface (Gameplay tab; runtime/hle/hookshot.c)
     bool no_buff_drops;  // no Guardian Acorns / Pieces of Power (Gameplay tab; runtime/hle/qol.c)
+    // EOW-Assist (EoW, the Cheats page; runtime/hle/eow_assist_other.c): the ported mod's options
+    EowAssist eowa;
     // difficulty (runtime/ui/difficulty.mm)
     float diff_damage;   // damage taken multiplier (1 = normal)
     float walk_speed;    // Link's walking speed multiplier (1 = normal; Gameplay tab, runtime/hle/qol.c)

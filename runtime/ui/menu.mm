@@ -81,6 +81,7 @@ bool warp_other_tab_took_back(void);
 
 // ------------------------------------------------------------------ state shared with the main thread
 static std::atomic<bool> g_open{false};
+static std::atomic<bool> g_cheats_req{false};  // the shortcut asked for the Cheats page (open_cheats_page, consumed in menu_render)
 static std::atomic<bool> g_text_busy{false};  // a text field / the on-screen keyboard has the keys (render thread: ui_text_busy)
 static std::atomic<bool> g_text_typed{false};  // an ImGui text field has the focus: the system keyboard follows (phones)
 static std::atomic<bool> g_want_fullscreen_apply{false};
@@ -201,6 +202,13 @@ static void set_open(bool open) {
     if (!open) { settings_save(); osk_cancel(); g_text_busy = false; preview_reset(); }
 }
 
+// The Cheats page shortcut (runtime/input_bind.h: g_bind_cheat_pad / g_bind_cheat_key, the Controls tab): the menu
+// opens straight on that page. Called from the event thread: the render thread does page_open (menu_render).
+static void open_cheats_page(void) {
+    if (!g_open.load()) set_open(true);
+    g_cheats_req.store(true);
+}
+
 static void page_open(int page) {
     if (!bar_shown(page)) page = BAR_SETTINGS;
     g_bar_cur = page;
@@ -304,6 +312,10 @@ bool menu_handle_event(const SDL_Event *e) {
     bool typing = g_kbd.load() == 1 || (g_open.load() && g_text_busy.load());
     switch (e->type) {
     case SDL_EVENT_KEY_DOWN:
+        if (!e->key.repeat && !typing && g_bind_cheat_key != SDL_SCANCODE_UNKNOWN && e->key.scancode == g_bind_cheat_key) {
+            open_cheats_page();  // (the Cheats page directly: F3 by default)
+            return true;
+        }
         if (!e->key.repeat && (e->key.scancode == SDL_SCANCODE_F1 ||
                                (e->key.scancode == SDL_SCANCODE_ESCAPE && !g_open.load()))) {
             if (!typing) set_open(!g_open.load());  // (Esc with the menu open goes to ImGui below: it cancels a field)
@@ -340,6 +352,10 @@ bool menu_handle_event(const SDL_Event *e) {
         if (e->gbutton.button < 32) pad_held = down ? pad_held | 1u << e->gbutton.button : pad_held & ~(1u << e->gbutton.button);
         // the player's shortcuts (Controls > Configure inputs > Open menu; Home and Back + Start by default). A Home
         // that isn't one goes on below, not taken (#591: it opens Steam's and other launchers' overlays).
+        if (down && !typing && bind_cheat_pad_pressed(e->gbutton.button, pad_held)) {
+            open_cheats_page();  // (LB + RB by default)
+            return true;
+        }
         if (down && !typing && bind_menu_pressed(e->gbutton.button, pad_held)) {
             set_open(!g_open.load());
             return true;
@@ -1282,6 +1298,7 @@ static void reset_to_vanilla(bool in_game) {
     s.timer = false, s.timer_pos = TIMER_POS_LEFT;
     if (s.livesplit) s.livesplit = false, livesplit_poke();
     s.cheat_hearts = s.cheat_ammo = s.cheat_rupees = s.cheat_energy = false;
+    s.eowa = (EowAssist){};
     for (CosColour *c : {&s.tunic, &s.hearts, &s.hair, &s.skin, &s.shield, &s.leaves, &s.grass, &s.sand, &s.water,
                          &s.fences, &s.walls, &s.houses})
         c->pick = COL_DEFAULT;
@@ -2286,6 +2303,14 @@ void menu_render(void *cmd, uint32_t target_w, uint32_t target_h) {
 #endif
     notice_take();  // (a save failed: the menu opens with it)
     bool open = g_open.load();
+    if (g_cheats_req.exchange(false)) {
+        if (g_open.load() && g_page.load() == BAR_CHEATS) set_open(false);  // (pressed again: puts the page away)
+        else {
+            if (!g_open.load()) set_open(true);
+            if (g_page.load() != BAR_CHEATS) page_open(BAR_CHEATS);
+        }
+        open = g_open.load();
+    }
     bool la = !game_other();  // (another game on the engine: none of LA's overlays - they read LA's game state)
     bool kbd = g_kbd.load() == 1;
     bool race = la && race_overlay_wanted();  // (run timer: race_overlay.mm)

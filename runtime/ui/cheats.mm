@@ -70,6 +70,126 @@ extern "C" bool menu_page_head(const char *section, float scale);  // menu.mm
 // Echoes of Wisdom's page: the same rows, its own state (runtime/hle/cheats_other.c, applied on the game thread)
 extern "C" bool cheats_other_ready(void);
 extern "C" void cheats_other_once(int what);  // 1 hearts, 2 energy, 4 rupees
+// EOW-Assist (runtime/hle/eow_assist_other.c): the Switch mod's options, applied by the generated code patches
+static void cheats_draw_eowa(void) {
+    EowAssist &e = g_settings.eowa;
+    opt_section("Echoes & equipment");
+    {
+        static const char *const coin[] = {LN("Normal"), LN("-1"), LN("Half"), LN("None")};
+        int v = e.coin_use > 3 ? 0 : e.coin_use;
+        if (opt_choice("Echo energy cost", &v, coin, 4, 0, "How much energy each echo costs.")) {
+            e.coin_use = (uint8_t)v;
+            settings_save();
+        }
+        static const char *const summon[] = {LN("Normal"), LN("1.5x"), LN("2x")};
+        v = e.summon > 2 ? 0 : e.summon;
+        if (opt_choice("Echo limit", &v, summon, 3, 0, "How many echoes you can have out at once.")) {
+            e.summon = (uint8_t)v;
+            settings_save();
+        }
+        bool mech = e.mechanism != 0;
+        if (opt_toggle("Mechanisms never break", &mech, false, "Machines and mechanisms never wear out.")) {
+            e.mechanism = mech;
+            settings_save();
+        }
+    }
+    opt_section("Movement");
+    {
+        static const char *const speed[] = {LN("Normal"), LN("1.3x"), LN("2x")};
+        int v = e.move_speed > 2 ? 0 : e.move_speed;
+        if (opt_choice("Movement speed", &v, speed, 3, 0, "How fast you move.")) {
+            e.move_speed = (uint8_t)v;
+            settings_save();
+        }
+        static const char *const jump[] = {LN("Normal"), LN("Double jump"), LN("Infinite jump")};
+        v = e.jump > 2 ? 0 : e.jump;
+        if (opt_choice("Jump", &v, jump, 3, 0, "Double jump, or as many jumps as you like.")) {
+            e.jump = (uint8_t)v;
+            settings_save();
+        }
+        static const char *const swim[] = {LN("Normal"), LN("1.5x")};
+        v = e.swim_speed > 1 ? 0 : e.swim_speed;
+        if (opt_choice("Swim speed", &v, swim, 2, 0, "Swim 1.5 times as fast.")) {
+            e.swim_speed = (uint8_t)v;
+            settings_save();
+        }
+        bool ice = e.ice_no_slip != 0;
+        if (opt_toggle("No slipping on ice", &ice, false, "Disables slippery-surface movement behavior.")) {
+            e.ice_no_slip = ice;
+            settings_save();
+        }
+        static const char *const grab[] = {LN("Normal"), LN("2x"), LN("3x")};
+        v = e.grab_dist > 2 ? 0 : e.grab_dist;
+        if (opt_choice("Grab distance", &v, grab, 3, 0, "How far Tri can grab objects from.")) {
+            e.grab_dist = (uint8_t)v;
+            settings_save();
+        }
+        static const char *const ride[] = {LN("Normal"), LN("-32"), LN("-64"), LN("-96")};
+        v = e.ride_cooldown > 3 ? 0 : e.ride_cooldown;
+        if (opt_choice("Ride dash cooldown", &v, ride, 4, 0, "How much shorter the horse's dash cooldown is.")) {
+            e.ride_cooldown = (uint8_t)v;
+            settings_save();
+        }
+    }
+    opt_section("Swordfighter");
+    {
+        static const char *const energy[] = {LN("Normal"), LN("Half"), LN("None")};
+        int v = e.energy_cost > 2 ? 0 : e.energy_cost;
+        if (opt_choice("Energy cost", &v, energy, 3, 0, "How much Swordfighter Form energy attacks cost.")) {
+            e.energy_cost = (uint8_t)v;
+            settings_save();
+        }
+        static const char *const charge[] = {LN("Normal"), LN("Half time"), LN("Instant")};
+        v = e.charge > 2 ? 0 : e.charge;
+        if (opt_choice("Charge speed", &v, charge, 3, 0, "How long the sword's charged spin takes.")) {
+            e.charge = (uint8_t)v;
+            settings_save();
+        }
+        bool beam = e.full_hp_beam != 0;
+        if (opt_toggle("Sword beam at any health", &beam, false,
+                       "The sword beam fires even when your hearts aren't full.")) {
+            e.full_hp_beam = beam;
+            settings_save();
+        }
+    }
+    opt_section("Resources & survival");
+    {
+        static const char *const mult[] = {LN("Normal"), LN("2x"), LN("3x"), LN("4x"), LN("5x")};
+        int v = e.rupee_mult > 4 ? 0 : e.rupee_mult;
+        if (opt_choice("Rupee multiplier", &v, mult, 5, 0, "How many more rupees you find.")) {
+            e.rupee_mult = (uint8_t)v;
+            settings_save();
+        }
+        v = e.item_mult > 4 ? 0 : e.item_mult;
+        if (opt_choice("Item multiplier", &v, mult, 5, 0, "How many more items you find.")) {
+            e.item_mult = (uint8_t)v;
+            settings_save();
+        }
+        static const char *const guard[] = {LN("Normal"), LN("Half damage"), LN("No damage"), LN("No damage or knockback")};
+        v = e.damage_guard > 3 ? 0 : e.damage_guard;
+        if (opt_choice("Damage guard", &v, guard, 4, 0, "How much damage you take.")) {
+            e.damage_guard = (uint8_t)v;
+            settings_save();
+        }
+        static const char *const bed[] = {LN("Normal"), LN("2x"), LN("4x")};
+        v = e.bed_heal > 2 ? 0 : e.bed_heal;
+        if (opt_choice("Bed healing", &v, bed, 3, 0, "How much health a bed restores.")) {
+            e.bed_heal = (uint8_t)v;
+            settings_save();
+        }
+        bool tp = e.timer_pause != 0;
+        if (opt_toggle("Pause timed challenges", &tp, false, "The clock in timed challenges stops.")) {
+            e.timer_pause = tp;
+            settings_save();
+        }
+        bool ox = e.underwater != 0;
+        if (opt_toggle("No oxygen loss", &ox, false, "The underwater oxygen gauge never goes down.")) {
+            e.underwater = ox;
+            settings_save();
+        }
+    }
+}
+
 static void cheats_draw_other(float scale) {
     if (!cheats_other_ready()) {
         ImGui::TextDisabled("%s", L("Load a save to use cheats."));
@@ -89,6 +209,8 @@ static void cheats_draw_other(float scale) {
     if (opt_button("Refill hearts", "Refills health to full.")) cheats_other_once(1);
     if (opt_button("Refill energy", "Fills the energy gauge.")) cheats_other_once(2);
     if (opt_button("Max rupees", "Sets rupees to 9999.")) cheats_other_once(4);
+
+    cheats_draw_eowa();
     if (head) opt_list_end();
     opt_end();
 }

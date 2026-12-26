@@ -1,0 +1,428 @@
+// EOW-Assist (the Switch "大气层" exefs mod for Echoes of Wisdom 1.1.0, subsdk2) ported to ReTri.
+//
+// The mod patches 62 instructions of main (table at subsdk2+0x60430: {main offset, original word, new word}, the
+// new word a branch into its own code) and keeps its settings/state in the last 0x400 bytes of main's image
+// (main+0x34d2c00): a u32 settings word at +0xc00, a second settings byte at +0xc0e and some state.
+// Here the same 62 sites are ReTri code patches (runtime/gen/patches.cpp eowa_site): the generated code calls
+// rt_eowa_site(c, n) for the hook's work, then the site's own instruction (or the goto the hook asks for).
+//
+// Settings: the EowAssist options in g_settings (Cheats page: runtime/ui/cheats.mm; larecomp.ini eowa_<name>), built
+// into the mod's settings word / byte (ea_sync) whenever a site runs. Nothing is on by default.
+#include "../cpu.h"
+#include "../rt.h"
+#include "../game_addresses.h"
+#include "../settings.h"
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// ---- the mod's scratch block (offsets are the mod's own, relative to +0xc00)
+static uint8_t ea[0x200];  // (settings word / byte from g_settings.eowa; the rest: the mod's own state)
+#define EA_W (*(uint32_t *)(void *)ea)         // settings word (mod +0xc00)
+#define EA_B (ea[0x0e])                        // settings byte (mod +0xc0e)
+
+// The options, into the mod's bit layout (the same bits its settings word holds)
+static void ea_sync(void) {
+    const EowAssist *s = &g_settings.eowa;
+    uint32_t w = 0;
+    w |= (uint32_t)(s->coin_use & 3);
+    w |= (uint32_t)(s->damage_guard & 3) << 2;
+    w |= (uint32_t)(s->move_speed & 3) << 4;
+    w |= (uint32_t)(s->swim_speed & 1) << 8;
+    w |= (uint32_t)(s->charge & 3) << 10;
+    w |= (uint32_t)(s->energy_cost & 3) << 12;
+    w |= (uint32_t)(s->summon & 3) << 14;
+    w |= (uint32_t)(s->jump & 3) << 16;
+    w |= (uint32_t)(s->bed_heal & 3) << 18;
+    w |= (uint32_t)(s->ride_cooldown & 3) << 20;
+    w |= (uint32_t)(s->rupee_mult & 7) << 22;
+    w |= (uint32_t)(s->item_mult & 7) << 25;
+    w |= (uint32_t)(s->grab_dist & 3) << 28;
+    uint8_t b = 0;
+    b |= (uint8_t)((s->underwater & 1) << 0);
+    b |= (uint8_t)((s->timer_pause & 1) << 2);
+    b |= (uint8_t)((s->full_hp_beam & 1) << 4);
+    b |= (uint8_t)((s->mechanism & 1) << 6);
+    b |= (uint8_t)((s->ice_no_slip & 1) << 7);
+    static bool env_init, has_w, has_b;  // (tests: EOWA_SET_W / EOWA_SET_B override the options)
+    static uint32_t env_w;
+    static uint8_t env_b;
+    if (!env_init) {
+        env_init = true;
+        const char *e = getenv("EOWA_SET_W");
+        if (e) has_w = true, env_w = (uint32_t)strtoul(e, NULL, 0);
+        e = getenv("EOWA_SET_B");
+        if (e) has_b = true, env_b = (uint8_t)strtoul(e, NULL, 0);
+    }
+    if (has_w) w = env_w;
+    if (has_b) b = env_b;
+    EA_W = w, EA_B = b;
+}
+
+// ---- helpers
+static inline float vf(Cpu *c, int i) {
+    float f;
+    memcpy(&f, &c->v[i], 4);
+    return f;
+}
+static inline void svf(Cpu *c, int i, float f) {
+    c->v[i] = 0;
+    memcpy(&c->v[i], &f, 4);
+}
+static inline uint32_t fcmp_flags(float a, float b) {
+    if (a != a || b != b) return 0x30000000u;  // NaN: NZCV = 0011
+    return a == b ? 0x60000000u : a < b ? 0x80000000u : 0x20000000u;
+}
+static inline uint32_t coin_use(uint32_t v) {
+    uint32_t m = EA_W & 3;
+    if (m == 0) return v;
+    if (m & 2) return (m & 1) ? 0 : (v + 1) >> 1;
+    return (v >> 1) ? v - 1 : v;
+}
+static inline uint32_t rupee_mult(uint32_t v) {
+    // Match the original subsdk2 helper: negative values pass through unchanged.
+    if ((int32_t)v < 0) return v;
+    uint32_t n = (EA_W >> 22) & 7;
+    if (!n) return v;
+    // The original caps large positive deltas before applying the multiplier.
+    if (v >= 0x4000) v = 9999;
+    return v * (n + 1);
+}
+// the mod's state block addresses
+static inline uint64_t st64(int off) { uint64_t v; memcpy(&v, ea + off, 8); return v; }
+static inline void st64_set(int off, uint64_t v) { memcpy(ea + off, &v, 8); }
+static inline uint32_t st32(int off) { uint32_t v; memcpy(&v, ea + off, 4); return v; }
+static inline void st32_set(int off, uint32_t v) { memcpy(ea + off, &v, 4); }
+
+// main+0x3353050: a vtable the mod compares against (the "mechanism"/device class)
+#define EA_VT0 (OTHER(EOWA_VT0))
+
+// ---- the sites. Returns 0: the generated code runs the site's own instruction next (the hook already did what
+// it wanted); 1: the hook wants a branch to the site's first target (only sites 0 and 24).
+int rt_eowa_site(Cpu *c, int n) {
+    ea_sync();
+    switch (n) {
+    // ---- 机关耐久 (c0e bit6) ----
+    case 0:  // cbz w8, #0x1653134
+        if ((uint32_t)c->x[8] == 0) return 1;
+        return (EA_B & 0x40) ? 1 : 0;
+    case 1: {  // ldr w8, [x8, #0x604]
+        if (EA_B & 0x40) {
+            if (LD64(c->x[8]) == EA_VT0) {
+                uint8_t t = LD8(c->x[8] + 0x588);
+                if (t == 2 || t == 3 || t == 4) ea[0x18d] = 1;
+            }
+        }
+        c->x[8] = LD32(c->x[8] + 0x604);
+        return 0;
+    }
+    case 2:  // strb w22, [x8, #0x58a]
+        ST8(c->x[8] + 0x58a, (uint32_t)c->x[22]);
+        if ((EA_B & 0x40) && LD64(c->x[8]) == EA_VT0) ea[0x18d] = 1;
+        return 0;
+    case 3:  // strb w8, [x19, #0x4ba]
+        if (!(EA_B & 0x40) || !ea[0x18d]) ST8(c->x[19] + 0x4ba, (uint32_t)c->x[8]);
+        return 0;
+    case 4: {  // fadd s0, s0, s1
+        bool skip = false;
+        if (EA_B & 0x40) {
+            uint8_t f = ea[0x18d];
+            ea[0x18d] = 0;
+            if (f && LD8(c->x[19] + 8) == 1) skip = true;
+        }
+        if (!skip) svf(c, 0, vf(c, 0) + vf(c, 1));
+        return 0;
+    }
+    case 5:  // fmsub s0, s0, s1, s2 (x23)
+    case 6:  // (x8)
+    case 7: {  // (x20)
+        uint64_t o = n == 5 ? c->x[23] : n == 6 ? c->x[8] : c->x[20];
+        if ((EA_B & 0x40) && LD64(o) == EA_VT0) svf(c, 0, vf(c, 2));
+        else svf(c, 0, vf(c, 2) - vf(c, 0) * vf(c, 1));
+        return 0;
+    }
+    // ---- state bookkeeping ----
+    case 8: {  // ldp w9, w8, [x0]; w24 = [x26 + 0x1c] | w9; state 0xd88 = w24
+        uint32_t w9 = LD32(c->x[0]), w8 = LD32(c->x[0] + 4);
+        c->x[9] = w9, c->x[8] = w8;
+        uint32_t w24 = LD32(c->x[26] + 0x1c) | w9;
+        c->x[24] = w24;
+        st32_set(0x188, w24);
+        return 0;
+    }
+    case 9: {  // tst w20, w10 (state 0xd88 -> 0xd8c)
+        uint32_t v = st32(0x188);
+        st32_set(0x188, 0);
+        ea[0x18c] = (uint32_t)(((uint32_t)c->x[20] & v) != 0);
+        logic32(c, (uint32_t)c->x[20] & (uint32_t)c->x[10]);
+        return 0;
+    }
+    case 10:  // ldr x0, [x19, #0x16c0] (the mod's own epilogue hook: plain load here)
+        c->x[0] = LD64(c->x[19] + 0x16c0);
+        return 0;
+    // ---- 水下氧气 (c0e bit0) ----
+    case 11:  // str x9, [x19, x8]
+        ST64(c->x[19] + c->x[8], c->x[9]);
+        if (EA_B & 1) ST32(c->x[19] + 0x1018, 0);
+        return 0;
+    case 12:  // ldr s0, [x20, #0x1018]
+        svf(c, 0, (EA_B & 1) ? 0.0f : *(const float *)(uintptr_t)(c->x[20] + 0x1018));
+        return 0;
+    // ---- 满血剑气 (c0e bit4): cmp w9, w10; the mod sets Z when the switch is on ----
+    case 13:
+        if (EA_B & 0x10) c->nzcv = 0x60000000u;
+        else subs32(c, (uint32_t)c->x[9], (uint32_t)c->x[10]);
+        return 0;
+    case 14:  // bl 0x2104490
+    case 15:  // same shared entry as #14
+    case 16:  // ldr x0, [x19, #8]
+    case 17:  // ldr x8, [x0, #8]
+    case 18:  // ldr x8, [x21, #0xb8]
+    case 19:  // add x11, x21, #0xb8
+        // These six sites enter one shared resource/state routine with multiple
+        // indirect callbacks and a 320x180 resource setup. Port as one unit.
+        return -1;
+    // ---- 限时挑战计时 (c0e bit2) ----
+    case 20: {  // sub w9, w9, w23
+        uint32_t v = (uint32_t)c->x[23];
+        if ((EA_B & 4) && (int32_t)v >= 0) {
+            uint64_t o = LD64(c->x[20] + 8);
+            if (o) {
+                uint16_t id = LD16(o + 0xb0);
+                if (id == 0x4a0 || id == 0x355 || id == 0x45a || id == 0xef || id == 0x33a || id == 0xa0) v = 0;
+            }
+        }
+        c->x[9] = (uint32_t)c->x[9] - v;
+        return 0;
+    }
+    case 21:  // sub w9, w9, #4
+        c->x[9] = (uint32_t)c->x[9] - ((EA_B & 4) ? 0u : 4u);
+        return 0;
+    case 22:  // str x24, [x24, #0x1850]
+        // #23-27 own the companion state pointer in the original MOD. They are
+        // intentionally not hooked yet, so do not run the dead state-machine
+        // fragment that depended on that pointer; preserve the original store.
+        ST64(c->x[24] + 0x1850, c->x[24]);
+        return 0;
+    case 23:  // strb wzr, [x15, #0x1f]!
+    case 24:  // cbz w8, #0x25080b4
+    case 25:  // ldr w8, [x19, #0x40]
+    case 26:  // ldr x8, [x19]
+    case 27:  // ldr x21, [x8, #0x1600]
+        // These are entry points into one shared save/slot state routine.
+        return -1;
+    // ---- 卢比获取倍率 (w bits 22-24) ----
+    case 28:  // add w9, w9, w23
+        c->x[9] = (uint32_t)c->x[9] + rupee_mult((uint32_t)c->x[23]);
+        return 0;
+    case 29:  // add w9, w9, w20
+        c->x[9] = (uint32_t)c->x[9] + rupee_mult((uint32_t)c->x[20]);
+        return 0;
+    // ---- 道具获取倍率 (w bits 25-27) ----
+    case 30:  // and w10, w10, #0xff
+    case 31: {
+        uint32_t n = (EA_W >> 25) & 7, w10 = (uint32_t)c->x[10];
+        if (n) c->x[10] = w10 + n * (uint32_t)c->x[21];
+        else c->x[10] = w10 & 0xff;
+        return 0;
+    }
+    // ---- 同步抓取距离 (w bits 28-29): 6.4 -> 12.8 / 19.2 ----
+    case 32: {  // fmov s3, w10
+        float f = (EA_W >> 28) & 1 ? 12.8f : (EA_W >> 29) & 1 ? 19.2f : 6.4f;
+        (void)c->x[10];
+        svf(c, 3, f);
+        return 0;
+    }
+    case 33: {  // fmov s0, w8
+        float f = (EA_W >> 28) & 1 ? 12.8f : (EA_W >> 29) & 1 ? 19.2f : 6.4f;
+        svf(c, 0, f);
+        return 0;
+    }
+    case 34:  // strb w8, [x29, #0x1c]
+        // The original hook is a multi-stage save/state initialization routine,
+        // not merely a counter clear. It is deliberately left unhooked until its
+        // external callbacks and lifecycle can be ported safely.
+        return -1;
+    // ---- 复制品 list (mod state, used by 复制品召唤数量) ----
+    // Use a fixed-capacity slot scan rather than a monotonic count. This keeps
+    // the nine entries reusable even though the original #34 lifecycle hook is
+    // not yet ported.
+    case 35: {  // ldrb w9, [x23, #0x45]
+        const uint32_t capacity = 9;
+        const uint64_t a = LD64(c->x[23] + 0x20);
+        const uint64_t b = LD64(c->x[23] + 0x28);
+        int free_slot = -1;
+        for (uint32_t i = 0; i < capacity; i++) {
+            int o = (int)(0x68 + i * 0x18);
+            uint64_t object = st64(o + 0x10);
+            if (object == c->x[23]) {
+                free_slot = (int)i;
+                break;
+            }
+            if (!object && free_slot < 0) free_slot = (int)i;
+        }
+        if (free_slot >= 0) {
+            int o = 0x68 + free_slot * 0x18;
+            st64_set(o, a);
+            st64_set(o + 8, b);
+            st64_set(o + 0x10, c->x[23]);
+        }
+        c->x[9] = LD8(c->x[23] + 0x45);
+        return 0;
+    }
+    case 36: {  // ldr x0, [x0, #0x3e0]
+        for (uint32_t i = 0; i < 9; i++) {
+            int o = (int)(0x68 + i * 0x18);
+            if (st64(o + 0x10) == c->x[19]) {
+                st64_set(o, 0);
+                st64_set(o + 8, 0);
+                st64_set(o + 0x10, 0);
+            }
+        }
+        c->x[0] = LD64(c->x[0] + 0x3e0);
+        return 0;
+    }
+    case 37: {  // ldrb w28, [x26, #0x3a]
+        uint32_t w28 = LD8(c->x[26] + 0x3a);
+        uint32_t m = (EA_W >> 14) & 3;
+        if (m) {
+            for (uint32_t i = 0; i < 9; i++) {
+                int o = (int)(0x68 + i * 0x18);
+                if (st64(o + 0x10) && st64(o) == c->x[26] && st64(o + 8) == c->x[19]) {
+                    if (m & 2) w28 *= 2;
+                    else w28 += (w28 + 1) >> 1;
+                    break;
+                }
+            }
+        }
+        c->x[28] = w28;
+        return 0;
+    }
+    // ---- 游泳速度 (w bit8) ----
+    case 38: {
+        float f = vf(c, 2) * vf(c, 3);
+        if (EA_W & (1u << 8)) f *= 1.5f;
+        svf(c, 10, f);
+        return 0;
+    }
+    // ---- 剑士蓄力 (w bits 10-11) ----
+    case 39: {
+        float s1 = vf(c, 1), s2 = vf(c, 2);
+        if (EA_W & (1u << 11)) s1 = s2;
+        else {
+            if (EA_W & (1u << 10)) s1 *= 0.5f;
+            s1 = s2 - s1;
+        }
+        svf(c, 1, s1);
+        return 0;
+    }
+    // ---- 剑士能量消耗 (w bits 12-13) ----
+    case 40: {
+        float s0 = vf(c, 0), s1 = vf(c, 1), s8 = vf(c, 8);
+        if (EA_W & (1u << 13)) s0 = s1;
+        else {
+            if (EA_W & (1u << 12)) s0 *= 0.5f;
+            s0 = s1 - s8 * s0;
+        }
+        svf(c, 0, s0);
+        return 0;
+    }
+    // ---- 床上回复 (w bits 18-19) ----
+    case 41: {
+        uint32_t w20 = (uint32_t)c->x[20], mult = 1;
+        if (EA_W & (1u << 18)) mult = 2;
+        else if (EA_W & (1u << 19)) mult = 4;
+        c->x[9] = (uint32_t)c->x[9] + w20 * mult;
+        return 0;
+    }
+    // ---- 跳跃强化 (w bits 16-17): fcmp s0, s1 ----
+    case 42:
+    case 43:
+    case 44:
+    case 45: {
+        float a = vf(c, 0), b = vf(c, 1);
+        if (EA_W & (1u << 17)) a = b;
+        else if (EA_W & (1u << 16)) a = a * 2.0f;
+        c->nzcv = fcmp_flags(a, b);
+        return 0;
+    }
+    case 46:  // str s8, [x8, #0x2f4]
+    case 47:  // str x8, [x9, #0x1460]
+    case 48:  // ldr x8, [sp, #0xb0]
+        // These join #8/#9 in a shared object/coordinate search path; the
+        // original routine performs multi-stage range filtering and callbacks.
+        return -1;
+    // ---- 骑马冲刺冷却 (w bits 20-21) ----
+    case 49: {  // ldp x10, x11, [x11, #8]
+        uint64_t a = LD64(c->x[11] + 8), b = LD64(c->x[11] + 16);
+        int64_t nb = (int64_t)b - ((int64_t)((EA_W >> 20) & 3) << 5);
+        if (nb < (int64_t)a) nb = (int64_t)a;
+        c->x[10] = a, c->x[11] = (uint64_t)nb;
+        return 0;
+    }
+    case 50: {  // ldp x8, x9, [x9, #8]
+        uint64_t a = LD64(c->x[9] + 8), b = LD64(c->x[9] + 16);
+        int64_t nb = (int64_t)b - ((int64_t)((EA_W >> 20) & 3) << 5);
+        if (nb < (int64_t)a) nb = (int64_t)a;
+        c->x[8] = a, c->x[9] = (uint64_t)nb;
+        return 0;
+    }
+    case 51: {  // ldp x8, x9, [x0, #8]
+        uint64_t a = LD64(c->x[0] + 8), b = LD64(c->x[0] + 16);
+        int64_t nb = (int64_t)b - ((int64_t)((EA_W >> 20) & 3) << 5);
+        if (nb < (int64_t)a) nb = (int64_t)a;
+        c->x[8] = a, c->x[9] = (uint64_t)nb;
+        return 0;
+    }
+    case 52:  // add w9, w9, w22
+        c->x[9] = (uint32_t)c->x[9] + rupee_mult((uint32_t)c->x[22]);
+        return 0;
+    case 53: {  // madd w10, w10, w21, w11
+        uint32_t v = rupee_mult((uint32_t)c->x[10] * (uint32_t)c->x[21]);
+        c->x[10] = (uint32_t)c->x[11] + v;
+        return 0;
+    }
+    // ---- 复制品消耗 (w bits 0-1) ----
+    case 54:  // ldr x11, [x23, #8]; w8 = coin_use(w8)
+        c->x[8] = coin_use((uint32_t)c->x[8]);
+        c->x[11] = LD64(c->x[23] + 8);
+        return 0;
+    case 55:  // ldr x9, [x23, #8]; w24 = coin_use(w24)
+        c->x[24] = coin_use((uint32_t)c->x[24]);
+        c->x[9] = LD64(c->x[23] + 8);
+        return 0;
+    case 56:  // ldr x22, [x21, #8]; w23 = coin_use(w23)
+        c->x[23] = coin_use((uint32_t)c->x[23]);
+        c->x[22] = LD64(c->x[21] + 8);
+        return 0;
+    case 57: {  // add x9, x19, #0x10; [x20] = coin_use([x20])
+        uint32_t v = LD32(c->x[20]);
+        ST32(c->x[20], coin_use(v));
+        c->x[9] = c->x[19] + 0x10;
+        return 0;
+    }
+    // ---- 受伤保护 (w bits 2-3) ----
+    case 58: {  // sub w8, w8, w22
+        uint32_t w8 = (uint32_t)c->x[8], w22 = (uint32_t)c->x[22];
+        if ((int32_t)w22 < 0) c->x[8] = w8 - w22;
+        else if (EA_W & (1u << 3)) { /* no damage */ }
+        else if (!(EA_W & (1u << 2))) c->x[8] = w8 - w22;
+        else c->x[8] = w8 - ((w22 + 1) >> 1);
+        return 0;
+    }
+    case 59:  // cmp w8, #1
+        if (((EA_W >> 2) & 3) != 3) subs32(c, (uint32_t)c->x[8], 1);
+        else c->nzcv = 0;
+        return 0;
+    // ---- 移动速度 (w bits 4-5) ----
+    case 60:  // fmov s9, #1.0
+        svf(c, 9, (EA_W & (1u << 5)) ? 2.0f : (EA_W & (1u << 4)) ? 1.3f : 1.0f);
+        return 0;
+    case 61:  // cmp w8, #0x11 (ice no-slip; c0e bit7 bypasses the special surface branch)
+        if (EA_B & 0x80) c->nzcv = 0;
+        else subs32(c, (uint32_t)c->x[8], 0x11);
+        return 0;
+    }
+    return 0;
+}

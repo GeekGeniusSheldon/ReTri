@@ -25,6 +25,7 @@ enum {
     BIND_RS_UP, BIND_RS_DOWN, BIND_RS_LEFT, BIND_RS_RIGHT,
     BIND_KEY_COUNT,                                      // keyboard: buttons + both sticks
     BIND_MENU_1 = BIND_KEY_COUNT, BIND_MENU_2,           // controller only: the shortcuts that open the menu
+    BIND_CHEAT_PAD, BIND_CHEAT_KEY,                      // shortcuts that open the Cheats page directly (controller / key)
     BIND_SLOT_COUNT,
     // controller only: ReTri Menu, the buttons our menus use (runtime/ui/pad_nav.mm)
     // (tabs: L / R, moving: the D-pad - fixed, never on these: bind_ui_fixed)
@@ -51,6 +52,15 @@ bool bind_menu_pressed(int button, uint32_t held);
 bool bind_menu_clear(int i);
 // `host` alone opens the menu (the Controls tab marks a game button on it in red)
 bool bind_menu_single(int host);
+// The shortcut that opens the Cheats page directly (runtime/ui/menu.mm): a controller shortcut (one button, or two held
+// together: [1] -1 for one; [0] -1 for none; default LB + RB) and a keyboard key (SDL_Scancode, default F3). Edited in
+// the Controls tab (runtime/ui/controls_ui.mm).
+extern int8_t g_bind_cheat_pad[2];
+extern int16_t g_bind_cheat_key;
+// runtime/ui/menu.mm, on a controller button press: does it complete the shortcut? held: every button now down, by bit
+bool bind_cheat_pad_pressed(int button, uint32_t held);
+// Clear one of the two (keyboard: 1; controller: 0)
+void bind_cheat_clear(int keyboard);
 
 // ReTri Menu. Off (the default): the controller conventions - Confirm / Back on the right / bottom buttons by Confirm
 // button (fam: unused), the top button Option, Start OK. Tabs (L / R) and moving (the D-pad) are fixed: no action
@@ -94,7 +104,8 @@ bool bind_capture_event(const SDL_Event *e);
 int bind_last_result(int *dev, int *slot, int *other, int *serial);
 
 // larecomp.ini: bind_pad_<input> / bind_key_<input> (only the ones that differ from the defaults are written);
-// bind_pad_menu1 / bind_pad_menu2 = guide, back+start or none; bind_ui_<action> = south... (all of them when custom)
+// bind_pad_menu1 / bind_pad_menu2 = guide, back+start or none; bind_pad_cheat = lshoulder+rshoulder; bind_key_cheat =
+// F3; bind_ui_<action> = south... (all of them when custom)
 bool bind_settings_load(const char *key, const char *val);
 void bind_settings_save(FILE *f);
 
