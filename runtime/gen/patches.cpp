@@ -709,6 +709,206 @@ PatchSet build_patches(const std::string &version_key) {
     return ps;
 }
 
+
+// 「金手指」 (Golden) tab (runtime/ui/golden.mm, runtime/hle/cheats_golden.c): Echoes of Wisdom 1.1.0's sites, the
+// ones the EOW-Assist mod hooks. Each replaces the game instruction with the runtime call and then goes on at the
+// instruction after it, as the game would.
+std::string eow_golden_rupee_add(Module &m, uint64_t a) {  // add wD, wD, wM: rupees picked up × 2..5
+    uint32_t w = m.image_word(a);
+    check((w & 0xFFE0FC00u) == 0x0B000000u && (w & 31) == ((w >> 5) & 31), a, w);
+    int d = (int)(w & 31), rm = (int)((w >> 16) & 31);
+    return cat("{ extern uint32_t rt_golden_rupee(uint32_t); c->x[", d, "] = (uint32_t)c->x[", d, "] + rt_golden_rupee(",
+               "(uint32_t)c->x[", rm, "]); }  /* ", ax(a), ": add w", d, ", w", d, ", w", rm, " (rupee gained) */");
+}
+std::string eow_golden_rupee_madd(Module &m, uint64_t a) {  // madd wD, wN, wM, wA: rupees gained × count × 2..5
+    uint32_t w = m.image_word(a);
+    check((w & 0xFFE08000u) == 0x1B000000u, a, w);
+    int d = (int)(w & 31), rn = (int)((w >> 5) & 31), ra = (int)((w >> 10) & 31), rm = (int)((w >> 16) & 31);
+    return cat("{ extern uint32_t rt_golden_rupee(uint32_t); c->x[", d, "] = rt_golden_rupee((uint32_t)c->x[", rn,
+               "] * (uint32_t)c->x[", rm, "]) + (uint32_t)c->x[", ra, "]; }  /* ", ax(a), ": madd (rupees gained) */");
+}
+std::string eow_golden_item_add(Module &m, uint64_t a) {  // and w10, w10, #0xff: item count picked up × 2..5
+    uint32_t w = m.image_word(a);
+    check(w == 0x12001D4Au, a, w);
+    return cat("{ extern uint32_t rt_golden_item_extra(uint32_t); c->x[10] = ((uint32_t)c->x[10] + ",
+               "rt_golden_item_extra((uint32_t)c->x[21])) & 0xff; }  /* ", ax(a), ": and w10, w10, #0xff (item count) */");
+}
+std::string eow_golden_move(Module &m, uint64_t a) {  // fmov s9, #1.0: move speed multiplier
+    uint32_t w = m.image_word(a);
+    check(w == 0x1E2E1009u, a, w);
+    return cat("{ extern float rt_golden_move_speed(void); float f_ = rt_golden_move_speed(); c->v[9] = 0; ",
+               "memcpy(&c->v[9], &f_, 4); }  /* ", ax(a), ": fmov s9, #1.0 (move speed) */");
+}
+std::string eow_golden_swim(Module &m, uint64_t a) {  // fmul s10, s2, s3: swim speed × 1.5
+    uint32_t w = m.image_word(a);
+    check(w == 0x1E23084Au, a, w);
+    return cat("{ extern float rt_golden_swim(float); float a_, b_; memcpy(&a_, &c->v[2], 4); memcpy(&b_, &c->v[3], 4); ",
+               "float r_ = rt_golden_swim(a_ * b_); c->v[10] = 0; memcpy(&c->v[10], &r_, 4); }  /* ", ax(a),
+               ": fmul s10, s2, s3 (swim speed) */");
+}
+std::string eow_golden_sword_beam(Module &m, uint64_t a) {  // cmp w9, w10: the sword beam's full-health test
+    uint32_t w = m.image_word(a);
+    check(w == 0x6B0A013Fu, a, w);
+    return cat("{ extern int rt_golden_sword_beam(void); if (rt_golden_sword_beam()) c->nzcv = 0; ",
+               "else (void)subs32(c, (uint32_t)c->x[9], (uint32_t)c->x[10]); }  /* ", ax(a),
+               ": cmp w9, w10 (sword beam needs full health) */");
+}
+std::string eow_golden_heal(Module &m, uint64_t a) {  // add w9, w9, wM: bed rest's healing × 2 / × 4
+    uint32_t w = m.image_word(a);
+    check((w & 0xFFE0FC00u) == 0x0B000000u && (w & 31) == 9 && ((w >> 5) & 31) == 9, a, w);
+    int rm = (int)((w >> 16) & 31);
+    return cat("{ extern uint32_t rt_golden_heal(uint32_t); c->x[9] = (uint32_t)c->x[9] + rt_golden_heal(",
+               "(uint32_t)c->x[", rm, "]); }  /* ", ax(a), ": add w9, w9, w", rm, " (bed rest healing) */");
+}
+std::string eow_golden_damage(Module &m, uint64_t a) {  // sub w8, w8, w22: damage taken
+    uint32_t w = m.image_word(a);
+    check(w == 0x4B160108u, a, w);
+    return cat("{ extern uint32_t rt_golden_damage(uint32_t); c->x[8] = (uint32_t)c->x[8] - rt_golden_damage(",
+               "(uint32_t)c->x[22]); }  /* ", ax(a), ": sub w8, w8, w22 (damage taken) */");
+}
+
+
+// ---- 「金手指」 part 2: the sites the EOW-Assist mod hooks for the remaining options ----
+std::string eow_golden_echo_cost(Module &m, uint64_t a) {  // summoning an echo: the cost the game worked out
+    uint32_t w = m.image_word(a);
+    if (a == A("GOLDEN_ECHO_COST_0")) {  // ldr x11, [x23, #8]
+        check(w == 0xF94006EBu, a, w);
+        return "{ extern uint32_t rt_golden_echo_cost(uint32_t); c->x[8] = (uint32_t)rt_golden_echo_cost((uint32_t)c->x[8]); "
+               "c->x[11] = LD64(c->x[23] + 8); }  /* echo cost site 0 */";
+    }
+    if (a == A("GOLDEN_ECHO_COST_1")) {  // ldr x9, [x23, #8]
+        check(w == 0xF94006E9u, a, w);
+        return "{ extern uint32_t rt_golden_echo_cost(uint32_t); c->x[24] = (uint32_t)rt_golden_echo_cost((uint32_t)c->x[24]); "
+               "c->x[9] = LD64(c->x[23] + 8); }  /* echo cost site 1 */";
+    }
+    if (a == A("GOLDEN_ECHO_COST_2")) {  // ldr x22, [x21, #8]
+        check(w == 0xF94006B6u, a, w);
+        return "{ extern uint32_t rt_golden_echo_cost(uint32_t); c->x[23] = (uint32_t)rt_golden_echo_cost((uint32_t)c->x[23]); "
+               "c->x[22] = LD64(c->x[21] + 8); }  /* echo cost site 2 */";
+    }
+    check(w == 0x91004269u, a, w);  // add x9, x19, #0x10
+    return "{ extern uint32_t rt_golden_echo_cost(uint32_t); ST32(c->x[20], rt_golden_echo_cost(LD32(c->x[20]))); "
+           "c->x[9] = c->x[19] + 0x10; }  /* 0x26a8d30: add x9, x19, #0x10 (echo cost) */";
+}
+std::string eow_golden_echo_limit_reset(Module &m, uint64_t a) {  // strb w8, [x29, #0x1c]
+    uint32_t w = m.image_word(a);
+    check(w == 0x390073A8u, a, w);
+    return "{ extern void rt_golden_echo_reset(void); ST8(c->x[29] + 0x1c, (uint8_t)c->x[8]); rt_golden_echo_reset(); }";
+}
+std::string eow_golden_echo_limit_reg(Module &m, uint64_t a) {  // ldrb w9, [x23, #0x45]
+    uint32_t w = m.image_word(a);
+    check(w == 0x394116E9u, a, w);
+    return "{ extern void rt_golden_echo_add(uint64_t); rt_golden_echo_add(c->x[23]); c->x[9] = LD8(c->x[23] + 0x45); }";
+}
+std::string eow_golden_echo_limit_unreg(Module &m, uint64_t a) {  // ldr x0, [x0, #0x3e0]
+    uint32_t w = m.image_word(a);
+    check(w == 0xF941F000u, a, w);
+    return "{ extern void rt_golden_echo_remove(uint64_t); rt_golden_echo_remove(c->x[19]); c->x[0] = LD64(c->x[0] + 0x3e0); }";
+}
+std::string eow_golden_echo_limit_site(Module &m, uint64_t a) {  // ldrb w28, [x26, #0x3a]
+    uint32_t w = m.image_word(a);
+    check(w == 0x3940EB5Cu, a, w);
+    return "{ extern uint32_t rt_golden_echo_limit(uint64_t, uint64_t, uint32_t); "
+           "c->x[28] = rt_golden_echo_limit(c->x[26], c->x[19], LD8(c->x[26] + 0x3a)); }";
+}
+std::string eow_golden_bind_store(Module &m, uint64_t a) {  // str x9, [x19, x8]
+    uint32_t w = m.image_word(a);
+    check(w == 0xF8286A69u, a, w);
+    return "{ extern void rt_golden_bind_store(uint64_t, uint64_t, uint64_t); "
+           "rt_golden_bind_store(c->x[19], c->x[8], c->x[9]); }";
+}
+std::string eow_golden_bind_load(Module &m, uint64_t a) {  // ldr s0, [x20, #0x1018]
+    uint32_t w = m.image_word(a);
+    check(w == 0xBD501A80u, a, w);
+    return "{ extern float rt_golden_bind_load(uint64_t); float f_ = rt_golden_bind_load(c->x[20]); "
+           "c->v[0] = 0; memcpy(&c->v[0], &f_, 4); }";
+}
+std::string eow_golden_oxygen(Module &m, uint64_t a) {  // fsub s1, s2, s1
+    uint32_t w = m.image_word(a);
+    check(w == 0x1E213841u, a, w);
+    return "{ extern float rt_golden_oxygen(float, float); float u_, t_, r_; memcpy(&u_, &c->v[1], 4); "
+           "memcpy(&t_, &c->v[2], 4); r_ = rt_golden_oxygen(u_, t_); c->v[1] = 0; memcpy(&c->v[1], &r_, 4); }";
+}
+std::string eow_golden_sword_energy(Module &m, uint64_t a) {  // fmsub s0, s8, s0, s1
+    uint32_t w = m.image_word(a);
+    check(w == 0x1F008500u, a, w);
+    return "{ extern float rt_golden_sword_energy(float, float, float); float u_, r_, n_, o_; "
+           "memcpy(&u_, &c->v[0], 4); memcpy(&r_, &c->v[8], 4); memcpy(&n_, &c->v[1], 4); "
+           "o_ = rt_golden_sword_energy(u_, r_, n_); c->v[0] = 0; memcpy(&c->v[0], &o_, 4); }";
+}
+std::string eow_golden_sword_attack(Module &m, uint64_t a) {
+    uint32_t w = m.image_word(a);
+    int rt = a == A("GOLDEN_SWORD_ATTACK_0") ? 3 : 0;
+    check(w == (0x1E270000u | (uint32_t)(rt == 3 ? 10 : 8) << 5 | (uint32_t)rt), a, w);
+    return cat("{ extern float rt_golden_sword_attack(void); float f_ = rt_golden_sword_attack(); c->v[", rt,
+               "] = 0; memcpy(&c->v[", rt, "], &f_, 4); }");
+}
+std::string eow_golden_sword_charge(Module &m, uint64_t a) {  // fcmp s0, s1
+    uint32_t w = m.image_word(a);
+    check(w == 0x1E212000u, a, w);
+    return "{ extern uint64_t rt_golden_sword_charge(float, float); float a_, b_; memcpy(&a_, &c->v[0], 4); "
+           "memcpy(&b_, &c->v[1], 4); c->nzcv = rt_golden_sword_charge(a_, b_); }";
+}
+std::string eow_golden_ice(Module &m, uint64_t a) {  // cmp w8, #0x11
+    uint32_t w = m.image_word(a);
+    check(w == 0x7100451Fu, a, w);
+    return "{ extern int rt_golden_ice(void); if (rt_golden_ice()) c->nzcv = 0; "
+           "else (void)subs32(c, (uint32_t)c->x[8], 0x11); }";
+}
+std::string eow_golden_timer(Module &m, uint64_t a) {
+    uint32_t w = m.image_word(a);
+    if (a == A("GOLDEN_TIMER_0")) {  // ldp x10, x11, [x11, #8]
+        check(w == 0xA940AD6Au, a, w);
+        return "{ extern uint64_t rt_golden_timer(uint64_t, uint64_t); uint64_t p_ = c->x[11]; c->x[10] = LD64(p_ + 8); "
+               "c->x[11] = rt_golden_timer(c->x[10], LD64(p_ + 16)); }";
+    }
+    if (a == A("GOLDEN_TIMER_1")) {  // ldp x8, x9, [x9, #8]
+        check(w == 0xA940A528u, a, w);
+        return "{ extern uint64_t rt_golden_timer(uint64_t, uint64_t); uint64_t p_ = c->x[9]; c->x[8] = LD64(p_ + 8); "
+               "c->x[9] = rt_golden_timer(c->x[8], LD64(p_ + 16)); }";
+    }
+    check(w == 0xA940A408u, a, w);  // ldp x8, x9, [x0, #8]
+    return "{ extern uint64_t rt_golden_timer(uint64_t, uint64_t); uint64_t p_ = c->x[0]; c->x[8] = LD64(p_ + 8); "
+           "c->x[9] = rt_golden_timer(c->x[8], LD64(p_ + 16)); }";
+}
+std::string eow_golden_horse(Module &m, uint64_t a) {
+    uint32_t w = m.image_word(a);
+    if (a == A("GOLDEN_HORSE_0")) {  // ldr w8, [x8, #0x604]
+        check(w == 0xB9460508u, a, w);
+        return "{ extern int rt_golden_horse(void); extern void rt_golden_horse_flag(int); uint64_t o_ = c->x[8]; "
+               "if (rt_golden_horse()) { uint32_t s_ = LD8(o_ + 0x588); if (s_ >= 2 && s_ <= 4) rt_golden_horse_flag(1); } "
+               "c->x[8] = LD32(o_ + 0x604); }";
+    }
+    if (a == A("GOLDEN_HORSE_1")) {  // strb w22, [x8, #0x58a]
+        check(w == 0x39162916u, a, w);
+        return "{ extern int rt_golden_horse(void); extern void rt_golden_horse_flag(int); "
+               "if (rt_golden_horse()) rt_golden_horse_flag(1); ST8(c->x[8] + 0x58a, (uint8_t)c->x[22]); }";
+    }
+    if (a == A("GOLDEN_HORSE_2")) {  // strb w8, [x19, #0x4ba]
+        check(w == 0x3912EA68u, a, w);
+        return "{ extern int rt_golden_horse(void); extern int rt_golden_horse_peek(void); int skip_ = 0; "
+               "if (rt_golden_horse() && rt_golden_horse_peek()) skip_ = 1; "
+               "if (!skip_) ST8(c->x[19] + 0x4ba, (uint8_t)c->x[8]); }";
+    }
+    if (a == A("GOLDEN_HORSE_3")) {  // fadd s0, s0, s1
+        check(w == 0x1E212800u, a, w);
+        return "{ extern int rt_golden_horse(void); extern int rt_golden_horse_take(void); int add_ = 1; "
+               "if (rt_golden_horse()) { int old_ = rt_golden_horse_take(); if (old_ && LD8(c->x[19] + 8) == 1) add_ = 0; } "
+               "if (add_) { float a_, b_; memcpy(&a_, &c->v[0], 4); memcpy(&b_, &c->v[1], 4); a_ += b_; c->v[0] = 0; "
+               "memcpy(&c->v[0], &a_, 4); } }";
+    }
+    check(w == 0x1F018800u, a, w);  // fmsub s0, s0, s1, s2
+    return "{ extern int rt_golden_horse(void); if (rt_golden_horse()) { c->v[0] = c->v[2]; } else { float a_, b_, c_, r_; "
+           "memcpy(&a_, &c->v[0], 4); memcpy(&b_, &c->v[1], 4); memcpy(&c_, &c->v[2], 4); r_ = c_ - a_ * b_; "
+           "c->v[0] = 0; memcpy(&c->v[0], &r_, 4); } }";
+}
+std::string eow_golden_guard_knock(Module &m, uint64_t a) {  // cmp w8, #1
+    uint32_t w = m.image_word(a);
+    check(w == 0x7100051Fu, a, w);
+    return "{ extern int rt_golden_guard(void); if (rt_golden_guard() == 3) c->nzcv = 0; "
+           "else (void)subs32(c, (uint32_t)c->x[8], 1); }";
+}
+
 void build_other_patches(const std::string &game, const AddressTable *t, Module &m, PatchSet &ps,
                          std::map<uint64_t, uint32_t> &optnone) {
     if (m.name != "main" || !t) return;
@@ -769,6 +969,36 @@ void build_other_patches(const std::string &game, const AddressTable *t, Module 
         call("ARABIC_REGISTER_SITE", "ARABIC_REGISTER_CHAR");
         call("ARABIC_REGISTER_UTF8_SITE", "ARABIC_REGISTER_CHAR");
         call("ARABIC_BULK_SITE", "ARABIC_REGISTER_BULK");
+        // 「金手指」 (runtime/ui/golden.mm, runtime/hle/cheats_golden.c): Echoes of Wisdom 1.1.0 only; the other
+        // builds' tables hold 0x0 for these names
+        struct GoldenPatch { const char *name; std::string (*fn)(Module &, uint64_t); };
+        static const GoldenPatch golden_patches[] = {
+            {"GOLDEN_RUPEE_ADD_0", eow_golden_rupee_add}, {"GOLDEN_RUPEE_ADD_1", eow_golden_rupee_add},
+            {"GOLDEN_RUPEE_ADD_2", eow_golden_rupee_add}, {"GOLDEN_RUPEE_MADD", eow_golden_rupee_madd},
+            {"GOLDEN_ITEM_ADD_0", eow_golden_item_add},  {"GOLDEN_ITEM_ADD_1", eow_golden_item_add},
+            {"GOLDEN_MOVE_SPEED", eow_golden_move},      {"GOLDEN_SWIM_SPEED", eow_golden_swim},
+            {"GOLDEN_SWORD_BEAM", eow_golden_sword_beam}, {"GOLDEN_HEAL", eow_golden_heal},
+            {"GOLDEN_DAMAGE", eow_golden_damage},
+            {"GOLDEN_ECHO_COST_0", eow_golden_echo_cost}, {"GOLDEN_ECHO_COST_1", eow_golden_echo_cost},
+            {"GOLDEN_ECHO_COST_2", eow_golden_echo_cost}, {"GOLDEN_ECHO_COST_3", eow_golden_echo_cost},
+            {"GOLDEN_ECHO_LIMIT_RESET", eow_golden_echo_limit_reset},
+            {"GOLDEN_ECHO_LIMIT_REG", eow_golden_echo_limit_reg},
+            {"GOLDEN_ECHO_LIMIT_UNREG", eow_golden_echo_limit_unreg},
+            {"GOLDEN_ECHO_LIMIT_SITE", eow_golden_echo_limit_site},
+            {"GOLDEN_BIND_STORE", eow_golden_bind_store}, {"GOLDEN_BIND_LOAD", eow_golden_bind_load},
+            {"GOLDEN_OXYGEN", eow_golden_oxygen}, {"GOLDEN_SWORD_ENERGY", eow_golden_sword_energy},
+            {"GOLDEN_SWORD_ATTACK_0", eow_golden_sword_attack}, {"GOLDEN_SWORD_ATTACK_1", eow_golden_sword_attack},
+            {"GOLDEN_SWORD_CHARGE_0", eow_golden_sword_charge}, {"GOLDEN_SWORD_CHARGE_1", eow_golden_sword_charge},
+            {"GOLDEN_SWORD_CHARGE_2", eow_golden_sword_charge}, {"GOLDEN_SWORD_CHARGE_3", eow_golden_sword_charge},
+            {"GOLDEN_ICE", eow_golden_ice},
+            {"GOLDEN_TIMER_0", eow_golden_timer}, {"GOLDEN_TIMER_1", eow_golden_timer}, {"GOLDEN_TIMER_2", eow_golden_timer},
+            {"GOLDEN_HORSE_0", eow_golden_horse}, {"GOLDEN_HORSE_1", eow_golden_horse},
+            {"GOLDEN_HORSE_2", eow_golden_horse}, {"GOLDEN_HORSE_3", eow_golden_horse},
+            {"GOLDEN_HORSE_4", eow_golden_horse}, {"GOLDEN_HORSE_5", eow_golden_horse},
+            {"GOLDEN_HORSE_6", eow_golden_horse}, {"GOLDEN_GUARD_KNOCK", eow_golden_guard_knock},
+        };
+        for (const GoldenPatch &g : golden_patches)
+            if (T(g.name) != 0) P[T(g.name)] = g.fn;
     }
 }
 
