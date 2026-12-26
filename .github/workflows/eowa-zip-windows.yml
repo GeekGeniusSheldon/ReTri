@@ -34,7 +34,6 @@ jobs:
             mingw-w64-ucrt-x86_64-pkgconf
             mingw-w64-ucrt-x86_64-vulkan-memory-allocator
             mingw-w64-ucrt-x86_64-nasm
-      - uses: actions/checkout@v4
       - name: Extract the exact supplied source ZIP
         run: |
           set -euxo pipefail
@@ -52,15 +51,7 @@ jobs:
         run: |
           set -euxo pipefail
           cd extracted/ReTri-nightly
-          cat > /tmp/eowa-knockback.patch <<'PATCH'
-          --- a/runtime/hle/eow_assist_other.c
-          +++ b/runtime/hle/eow_assist_other.c
-          @@
-          -        if (((EA_W >> 2) & 3) == 3) subs32(c, (uint32_t)c->x[8], 1);
-          +        if (((EA_W >> 2) & 3) != 3) subs32(c, (uint32_t)c->x[8], 1);
-                   else c->nzcv = 0;
-          PATCH
-          patch -p1 < /tmp/eowa-knockback.patch
+          sed -i 's/== 3) subs32/!= 3) subs32/' runtime/hle/eow_assist_other.c
           grep -n -A2 'case 59' runtime/hle/eow_assist_other.c
           grep -F 'if (((EA_W >> 2) & 3) != 3) subs32(c, (uint32_t)c->x[8], 1);' runtime/hle/eow_assist_other.c
       - name: Build LGPL Windows dependencies
