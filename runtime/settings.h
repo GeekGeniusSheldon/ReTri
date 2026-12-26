@@ -96,6 +96,29 @@ typedef struct {
     bool cheat_rupees;   // rupees kept at 9999
     bool cheat_energy;   // EoW: Swordfighter Form energy kept full (runtime/hle/cheats_other.c)
     bool cheat_hookshot; // hookshot latches onto any surface (Gameplay tab; runtime/hle/hookshot.c)
+    // 「金手指」 (Golden) tab (runtime/ui/golden.mm, runtime/hle/cheats_golden.c): Echoes of Wisdom 1.1.0
+    // only. The values match the EOW-Assist mod's menu: 0 is off (or the default tier) unless the comment says otherwise
+    int golden_echo_cost;    // 0 off, 1 -1, 2 half, 3 none — what summoning an echo costs
+    int golden_echo_limit;   // 0 off, 1 +1, 2 +2, 3 +3 — how many echoes may be out at once
+    int golden_accessory;    // 0 off, 1 unlimited accessories equipped
+    int golden_durability;   // 0 off, 1 summoned mechanisms never wear out
+    int golden_move;         // 0 1x, 1 1.3x, 2 2x
+    int golden_jump;         // 0 off, 1 double jump, 2 infinite jumps
+    int golden_swim;         // 0 off, 1 1.5x swim speed
+    int golden_ice;          // 0 off, 1 no slipping on ice
+    int golden_oxygen;       // 0 off, 1 half use, 2 none
+    int golden_bind;         // 0 1x, 1 2x, 2 3x (the sync grab's reach)
+    int golden_horse;        // 0 off, 1 no horse sprint cooldown
+    int golden_sword_energy; // 0 off, 1 half use, 2 none
+    int golden_sword_attack; // 0 1x, 1 1.5x, 2 2x
+    int golden_sword_charge; // 0 normal, 1 half time, 2 instant
+    int golden_sword_beam;   // 0 off, 1 the sword beam needs no full health
+    int golden_bow3;         // 0 off, 1 three arrows per shot
+    int golden_rupee;        // 0..4: rupees gained x1..x5
+    int golden_item;         // 0..4: items gained x1..x5
+    int golden_guard;        // 0 off, 1 half damage, 2 no hearts lost, 3 no damage, no knockback
+    int golden_bed;          // 0 1x, 1 2x, 2 4x (resting in bed)
+    int golden_timer;        // 0 off, 1 timed challenges pause
     bool no_buff_drops;  // no Guardian Acorns / Pieces of Power (Gameplay tab; runtime/hle/qol.c)
     // difficulty (runtime/ui/difficulty.mm)
     float diff_damage;   // damage taken multiplier (1 = normal)
