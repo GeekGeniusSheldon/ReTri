@@ -36,6 +36,11 @@ jobs:
           update: true
           install: make git python curl tar xz unzip
           pacboy: clang:p lld:p binutils:p python:p sdl3:p ffmpeg:p curl:p vulkan-devel:p shaderc:p spirv-tools:p pkgconf:p vulkan-memory-allocator:p cmake:p ninja:p uasm:p
+      - name: EOW-Assist address, settings and C syntax checks
+        run: |
+          python3 tools/test_game_addresses.py
+          python3 tools/test_settings.py
+          clang -std=c11 -Wall -Wextra -Werror -fsyntax-only -Iruntime runtime/hle/eow_assist_other.c
       - name: Build LGPL Windows dependencies
         run: make deps-windows
       - name: Fetch the bundled game-code compiler
