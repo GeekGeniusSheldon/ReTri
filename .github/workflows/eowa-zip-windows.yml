@@ -1,0 +1,47 @@
+name: EOWA ZIP Windows x64 build
+on:
+  push:
+    branches:
+      - build/eowa-zip-windows
+permissions:
+  contents: read
+jobs:
+  inspect-archive:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: unzip zip findutils
+      - name: Inspect supplied source archive
+        run: |
+          set -euxo pipefail
+          ARCHIVE="ReTri-nightly-EOWA-cheats.zip"
+          test -f "$ARCHIVE"
+          ls -lh "$ARCHIVE"
+          unzip -l "$ARCHIVE" | tee archive-list.txt
+          mkdir extracted
+          unzip -q "$ARCHIVE" -d extracted
+          find extracted -maxdepth 3 -type f | sort | head -300
+          find extracted -type f \( -name Makefile -o -name makefile -o -name CMakeLists.txt -o -name Cargo.toml -o -name '*.sln' \) | sort
+          {
+            echo '## ZIP archive inspection'
+            echo '```'
+            unzip -l "$ARCHIVE"
+            echo '```'
+            echo '### Build entry points'
+            find extracted -type f \( -name Makefile -o -name makefile -o -name CMakeLists.txt -o -name Cargo.toml -o -name '*.sln' \) | sort
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EOWA-ZIP-inspection
+          path: |
+            archive-list.txt
+            extracted/
+          if-no-files-found: error
+          compression-level: 0
