@@ -34,7 +34,7 @@ jobs:
           msystem: UCRT64
           location: C:/ci-msys2
           update: true
-          install: make git python curl tar xz unzip
+          install: make git python curl tar xz unzip diffutils nasm
           pacboy: clang:p lld:p binutils:p python:p sdl3:p ffmpeg:p curl:p vulkan-devel:p shaderc:p spirv-tools:p pkgconf:p vulkan-memory-allocator:p cmake:p ninja:p uasm:p
       - name: Build LGPL Windows dependencies
         run: make deps-windows
