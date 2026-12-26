@@ -138,4 +138,5 @@ OTHER_ADDR(EOWA_SITE_58, 0x7002224cb4)
 OTHER_ADDR(EOWA_SITE_59, 0x7002188810)
 OTHER_ADDR(EOWA_SITE_60, 0x70021efbac)
 OTHER_ADDR(EOWA_SITE_61, 0x70021efbb0)
-OTHER_ADDR(EOWA_VT0, 0x7003353050)  // vtable the mod checks for its mechanism/durability hooks
+// Vtable the mod checks for its mechanism/durability hooks.
+OTHER_ADDR(EOWA_VT0, 0x7003353050)
