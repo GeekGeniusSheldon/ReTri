@@ -23,6 +23,7 @@ jobs:
             unzip
             curl
             git
+            patch
             mingw-w64-ucrt-x86_64-clang
             mingw-w64-ucrt-x86_64-lld
             mingw-w64-ucrt-x86_64-binutils
@@ -33,6 +34,7 @@ jobs:
             mingw-w64-ucrt-x86_64-pkgconf
             mingw-w64-ucrt-x86_64-vulkan-memory-allocator
             mingw-w64-ucrt-x86_64-nasm
+      - uses: actions/checkout@v4
       - name: Extract the exact supplied source ZIP
         run: |
           set -euxo pipefail
@@ -46,6 +48,21 @@ jobs:
           echo "Source root: $PWD"
           grep -n '^VERSION' Makefile | head
           ls -lh EOWA-cheats.patch
+      - name: Fix damage guard knockback condition
+        run: |
+          set -euxo pipefail
+          cd extracted/ReTri-nightly
+          cat > /tmp/eowa-knockback.patch <<'PATCH'
+          --- a/runtime/hle/eow_assist_other.c
+          +++ b/runtime/hle/eow_assist_other.c
+          @@
+          -        if (((EA_W >> 2) & 3) == 3) subs32(c, (uint32_t)c->x[8], 1);
+          +        if (((EA_W >> 2) & 3) != 3) subs32(c, (uint32_t)c->x[8], 1);
+                   else c->nzcv = 0;
+          PATCH
+          patch -p1 < /tmp/eowa-knockback.patch
+          grep -n -A2 'case 59' runtime/hle/eow_assist_other.c
+          grep -F 'if (((EA_W >> 2) & 3) != 3) subs32(c, (uint32_t)c->x[8], 1);' runtime/hle/eow_assist_other.c
       - name: Build LGPL Windows dependencies
         run: |
           set -euxo pipefail
@@ -69,7 +86,7 @@ jobs:
       - name: Upload Windows x64 release ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: ReTri-EOWA-Windows-x64
+          name: ReTri-EOWA-Windows-x64-fixed
           path: extracted/ReTri-nightly/build/dist/ReTri-*-windows-x64.zip
           if-no-files-found: error
           compression-level: 0
