@@ -107,7 +107,8 @@ static void *scan(void *arg) {
     for (int r = 0; r < g_nr; r++) {
         uint64_t a = g_ra[r] > lo ? g_ra[r] : lo, e = g_ra[r] + g_rs[r] < hi ? g_ra[r] + g_rs[r] : hi;
         a = (a + 7) & ~7ull;
-        for (const uint64_t *w = (const uint64_t *)(uintptr_t)a, *end = (const uint64_t *)(uintptr_t)e; w < end; w++) {
+        for (uint64_t run; a < e && (a = plat_backed_run(a, e, &run)) < e; a = run)  // (backed runs only: #244)
+        for (const uint64_t *w = (const uint64_t *)(uintptr_t)a, *end = (const uint64_t *)(uintptr_t)run; w < end; w++) {
             if (!((uintptr_t)w & 0xFFFF) && g_scan_stop) goto out;
             uint64_t v = *w;
             if (v != key[HEARTS] && v != key[MAP] && v != key[SLOT_Y]) continue;  // (the other names share these)

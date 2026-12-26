@@ -29,6 +29,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Linux, Android, iPhone, iPad and Windows 10, without the Switch fonts imported: in English, French, German,
   Italian, Spanish, Dutch and Portuguese the text is no longer about 10% wider than on the console, so long lines
   fit their boxes again instead of running over or breaking mid-word.
+- Windows (Intel and AMD graphics): the game uses up to about 1.7 GB less memory. It no longer reserves memory for
+  all of its heap at once, which on PCs with a small page file could run Windows out of memory after a few hours
+  and stop the game with a "device lost" error (#244).
 - Update is safer: a second copy of ReTri started during an update leaves it alone, an update stopped part-way is
   finished or undone at the next start, Update stays off until then, and on macOS an update waits for a data folder
   move. Quitting during a data folder move waits for it, and a second quit exits at once.
