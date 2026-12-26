@@ -120,8 +120,7 @@ jobs:
           fi
 
   windows:
-    needs: integrate
-    if: always() && (needs.integrate.result == 'success' || needs.integrate.result == 'skipped')
+    if: github.event.head_commit.message != 'ci: add package-based EOW-Assist Windows build'
     runs-on: windows-2022
     timeout-minutes: 120
     defaults:
