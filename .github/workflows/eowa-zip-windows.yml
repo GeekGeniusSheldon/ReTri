@@ -1,4 +1,5 @@
 name: EOWA ZIP Windows x64 build
+# Rebuild after correcting the guard condition patch step
 on:
   push:
     branches:
