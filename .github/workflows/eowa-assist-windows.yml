@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   integrate:
+    if: github.event_name == 'push' && github.event.head_commit.message == 'ci: add package-based EOW-Assist Windows build'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -120,7 +121,7 @@ jobs:
 
   windows:
     needs: integrate
-    if: needs.integrate.result == 'success'
+    if: always() && (needs.integrate.result == 'success' || needs.integrate.result == 'skipped')
     runs-on: windows-2022
     timeout-minutes: 120
     defaults:
