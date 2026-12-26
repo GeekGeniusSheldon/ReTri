@@ -58,6 +58,7 @@ bool warp_tab_close_pressed(void);  // warp_tab.mm (touch screens: the X is in i
 bool save_editor_close_pressed(void);  // save_editor.mm (the same, in its right pane)
 bool rando_tab_close_pressed(void);  // rando_tab.mm (the same: its right pane, or the corner over its seed sheet)
 extern "C" void cheats_draw(float scale);  // cheats.mm
+extern "C" void golden_draw(float scale);  // golden.mm
 extern "C" void difficulty_draw(float scale);  // difficulty.mm
 extern "C" void general_draw(float scale);     // difficulty.mm
 void controls_tab_draw(float scale);  // controls_ui.mm
@@ -126,7 +127,7 @@ static void set_open(bool open);
 // launcher.mm's.
 // (Cosmetics and Cheats left the Settings tabs for entries of their own: Cosmetics by Settings, Cheats by the Save
 // Editor - user 2026-11-11)
-enum { BAR_SETTINGS, BAR_COSMETICS, BAR_RANDO, BAR_WARP, BAR_EDITOR, BAR_CHEATS, BAR_RESET, BAR_QUIT, BAR_CLOSE, BAR_N };
+enum { BAR_SETTINGS, BAR_COSMETICS, BAR_RANDO, BAR_WARP, BAR_EDITOR, BAR_CHEATS, BAR_GOLDEN, BAR_RESET, BAR_QUIT, BAR_CLOSE, BAR_N };
 static std::atomic<int> g_page{-1};  // the entry whose page is open (-1: the bar alone)
 static int g_bar_cur;  // the bar's cursor (render thread)
 static void page_open(int page);
@@ -138,6 +139,7 @@ static bool bar_shown(int e) {
     // only hold Cancel)
     if (e == BAR_QUIT && PLAT_IOS && game_other()) return false;
     if (e == BAR_RANDO && !RANDO_ON) return false;  // (waiting for the EoW randomizer: runtime/rando.h)
+    if (e == BAR_GOLDEN && !game_other()) return false;  // (「金手指」: EoW's cheats only)
     return !game_other() || e != BAR_RESET;  // (EoW's Cosmetics: its own rows, tab_cosmetics_other)
 }
 extern "C" bool cheats_other_ready(void);  // runtime/hle/cheats_other.c
@@ -1611,7 +1613,7 @@ static void tabs_body(float scale, bool in_game, void (*prelaunch)(float), int o
     if (prelaunch) tabs[ntabs++] = {LN("System"), -1, true};
     static const char *names[] = {LN("Video"), LN("Audio"), LN("Save Editor"), LN("Randomizer"), LN("Warp"),
                                   LN("Cheats"), LN("Gameplay"), LN("Cosmetics"), PLAT_TOUCH ? LN("Controller") : LN("Controls"), LN("Quit"),
-                                  LN("Touch"), LN("General"), LN("Interface")};
+                                  LN("Touch"), LN("General"), LN("Interface"), LN("Golden")};
     // General, Controls, Video, Audio, Gameplay (ids stay: test hooks; General leads, after the start screen's System -
     // user 2026-11-11). Warp, Save Editor and Quit are the in-game menu bar's own entries (only usable in a save - user
     // 2026-11-03); the Randomizer is the bar's entry in game and its own row on the start screen (user 2026-11-09);
@@ -1808,6 +1810,7 @@ static void tabs_body(float scale, bool in_game, void (*prelaunch)(float), int o
             if (game_other() ? warp_other_tab_draw(scale) : warp_tab_draw(scale)) set_open(false);
             break;
         case 5: cheats_draw(scale); break;
+        case 13: golden_draw(scale); break;
         case 6: difficulty_draw(scale); break;
         case 11: general_draw(scale); break;
         case 12: interface_draw(scale); break;
@@ -1881,7 +1884,7 @@ bool menu_reset_corner(float bx, float scale, ImFont *font, ImFont *font_big, bo
 // the entry under it, a click opens it (the page is drawn from the next frame: the press that opened it isn't the
 // page's too).
 static const char *g_bar_names[BAR_N] = {LN("Settings"), LN("Cosmetics"), LN("Randomizer"), LN("Warp"), LN("Save Editor"),
-                                         LN("Cheats"), LN("Reset"), LN("Quit"), ""};
+                                         LN("Cheats"), LN("Golden"), LN("Reset"), LN("Quit"), ""};
 // an entry's tab at x, y (w x ph), its name in the current font at size fs
 static void bar_entry(ImDrawList *dl, float x, float y, float w, float ph, float pad, float fs, bool sel, bool hot,
                       const char *name, float scale) {
@@ -2483,10 +2486,10 @@ void menu_render(void *cmd, uint32_t target_w, uint32_t target_h) {
             // back to the bar). ("Title screen" - rt_request_reboot(RT_REBOOT_TITLE) - is to find a new home; user
             // 2026-10-11.)
             static const char *titles[] = {LN("Settings"), LN("Cosmetics"), LN("Randomizer"), LN("Warp"), LN("Save Editor"),
-                                           LN("Cheats")};
-            static const int only[] = {-1000, 7, 3, 4, 2, 5};  // (the pages' tab ids)
+                                           LN("Cheats"), LN("Golden")};
+            static const int only[] = {-1000, 7, 3, 4, 2, 5, 13};  // (the pages' tab ids)
             bool pane_x = page == BAR_RANDO || page == BAR_WARP || page == BAR_EDITOR || page == BAR_COSMETICS ||
-                          page == BAR_CHEATS;  // (touch: their X is in a pane, or on the page's first line: menu_page_head)
+                          page == BAR_CHEATS || page == BAR_GOLDEN;  // (touch: their X is in a pane, or on the page's first line: menu_page_head)
 #if PLAT_TOUCH
             // (an icon for the title; Settings': tabs_body)
             float page_indent = page != BAR_SETTINGS ? menu_page_corner(only[page], scale) : 0;
@@ -2506,7 +2509,7 @@ void menu_render(void *cmd, uint32_t target_w, uint32_t target_h) {
             }
 
             bool any_popup = ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId), typing = ui_text_busy();  // (before
-            g_page_x = PLAT_TOUCH && (page == BAR_COSMETICS || page == BAR_CHEATS), g_page_x_scale = scale;
+            g_page_x = PLAT_TOUCH && (page == BAR_COSMETICS || page == BAR_CHEATS || page == BAR_GOLDEN), g_page_x_scale = scale;
             tabs_body(scale, true, NULL, only[page]);                                             //  the pages run)
             g_page_x = false;
 #if PLAT_TOUCH
