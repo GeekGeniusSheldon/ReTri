@@ -7,6 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Fixed
+- Android, iPhone, iPad and Linux: Korean text no longer shows boxes or question marks when no Switch font was
+  imported, in the game and in the menus. ReTri now ships a Korean font for them. On Android the menus in
+  Chinese also no longer show question marks.
+- Windows: no more short dropouts in the game's sound. Tiny gaps of silence, about 35 a second, made it sound
+  rough on some PCs.
 - Audio Output set to 5.1 no longer makes the game much quieter on stereo speakers and headphones: a device with
   fewer than six channels now gets the same mix as Stereo.
 - Windows, Linux and Android: the game no longer stops with "out of memory" on devices with 8 GB of RAM when a
@@ -21,6 +26,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   hung the GPU less often. The first launch rebuilds some shaders once.
 - macOS and Linux: Audio > Output 5.1 now plays in 5.1. The menu sounds opened the audio device in stereo first,
   so the game's 5.1 sound was folded down to two channels.
+- Linux, Android, iPhone, iPad and Windows 10, without the Switch fonts imported: in English, French, German,
+  Italian, Spanish, Dutch and Portuguese the text is no longer about 10% wider than on the console, so long lines
+  fit their boxes again instead of running over or breaking mid-word.
 - Windows (Intel and AMD graphics): the game uses up to about 1.7 GB less memory. It no longer reserves memory for
   all of its heap at once, which on PCs with a small page file could run Windows out of memory after a few hours
   and stop the game with a "device lost" error (#244).

@@ -51,6 +51,8 @@ cp third_party/fonts/NotoSansTC/NotoSansTC-Regular.ttf "$APPDIR/usr/bin/"  # (ga
 cp third_party/fonts/NotoSansTC/OFL.txt "$APPDIR/usr/bin/NotoSansTC-OFL.txt"
 cp third_party/fonts/NotoSansSC/NotoSansSC-Regular.ttf "$APPDIR/usr/bin/"  # (game text in Simplified Chinese, OFL)
 cp third_party/fonts/NotoSansSC/OFL.txt "$APPDIR/usr/bin/NotoSansSC-OFL.txt"
+cp third_party/fonts/NotoSansKR/NotoSansKR-Regular-Subset.ttf "$APPDIR/usr/bin/"  # (game text and menus in Korean, OFL)
+cp third_party/fonts/NotoSansKR/OFL.txt "$APPDIR/usr/bin/NotoSansKR-OFL.txt"
 cp third_party/fonts/DejaVu/DejaVuSans.ttf third_party/fonts/DejaVu/DejaVuSans-Bold.ttf "$APPDIR/usr/bin/"  # (last-resort fonts, free license)
 cp third_party/fonts/DejaVu/LICENSE "$APPDIR/usr/bin/DejaVu-LICENSE.txt"
 cp README.md LICENSE "$APPDIR/usr/bin/"  # (licenses and source links of the bundled components: README "License")
