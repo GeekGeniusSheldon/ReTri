@@ -29,6 +29,7 @@ static void golden_reset(void) {
 
 extern "C" void golden_draw(float scale) {
     static const char *const off_on[] = {LN("Off"), LN("On")};
+    static const char *const off_on[] = {LN("Off"), LN("On")};
     static const char *const echo_cost[] = {LN("Off"), LN("-1"), LN("Half"), LN("None")};
     static const char *const echo_limit[] = {LN("Off"), LN("+1"), LN("+2"), LN("+3")};
     static const char *const move_speed[] = {LN("1x"), LN("1.3x"), LN("2x")};
@@ -57,9 +58,9 @@ extern "C" void golden_draw(float scale) {
                    "What summoning an echo costs: 1 less, half, or nothing. \"None\" also makes echoes endless.")) settings_save();
     if (opt_choice("Echo limit", &g_settings.golden_echo_limit, echo_limit, 4, 0,
                    "How many more echoes may be out at the same time.")) settings_save();
-    if (opt_toggle("Unlimited accessories", &g_settings.golden_accessory, false,
+    if (opt_choice("Unlimited accessories", &g_settings.golden_accessory, off_on, 2, 0,
                    "Equip as many accessories as you like.")) settings_save();
-    if (opt_toggle("Endless mechanisms", &g_settings.golden_durability, false,
+    if (opt_choice("Endless mechanisms", &g_settings.golden_durability, off_on, 2, 0,
                    "Summoned mechanisms never wear out.")) settings_save();
 
     opt_section("Movement & Sync");
@@ -67,11 +68,11 @@ extern "C" void golden_draw(float scale) {
     if (opt_choice("Jump", &g_settings.golden_jump, jump, 3, 0,
                    "Double jump: press jump again in the air. Infinite: keep the button held to keep rising.")) settings_save();
     if (opt_choice("Swim speed", &g_settings.golden_swim, swim_speed, 2, 0, "How fast Zelda swims.")) settings_save();
-    if (opt_toggle("No slipping on ice", &g_settings.golden_ice, false, "Zelda keeps her footing on ice.")) settings_save();
+    if (opt_choice("No slipping on ice", &g_settings.golden_ice, off_on, 2, 0, "Zelda keeps her footing on ice.")) settings_save();
     if (opt_choice("Underwater oxygen", &g_settings.golden_oxygen, oxygen, 3, 0,
                    "How quickly the air runs out underwater: half as fast, or not at all.")) settings_save();
     if (opt_choice("Sync reach", &g_settings.golden_bind, bind_dist, 3, 0, "How far the sync grab reaches.")) settings_save();
-    if (opt_toggle("No horse sprint cooldown", &g_settings.golden_horse, false,
+    if (opt_choice("No horse sprint cooldown", &g_settings.golden_horse, off_on, 2, 0,
                    "Horseback sprinting has no cooldown.")) settings_save();
 
     opt_section("Swordfighter");
@@ -81,9 +82,9 @@ extern "C" void golden_draw(float scale) {
                    "How hard Swordfighter Form hits.")) settings_save();
     if (opt_choice("Swordfighter charge", &g_settings.golden_sword_charge, sword_charge, 3, 0,
                    "How long the spin charge takes: half the time, or at once.")) settings_save();
-    if (opt_toggle("Sword beam at any health", &g_settings.golden_sword_beam, false,
+    if (opt_choice("Sword beam at any health", &g_settings.golden_sword_beam, off_on, 2, 0,
                    "The sword beam no longer needs full health.")) settings_save();
-    if (opt_toggle("Three arrows", &g_settings.golden_bow3, false, "The bow shoots three arrows at once.")) settings_save();
+    if (opt_choice("Three arrows", &g_settings.golden_bow3, off_on, 2, 0, "The bow shoots three arrows at once.")) settings_save();
 
     opt_section("Resources & Survival");
     if (opt_choice("Rupees gained", &g_settings.golden_rupee, gain, 5, 0, "How many rupees a pickup gives.")) settings_save();
@@ -92,7 +93,7 @@ extern "C" void golden_draw(float scale) {
                    "What a hit does to Zelda: half damage, no hearts lost, or nothing at all.")) settings_save();
     if (opt_choice("Bed rest healing", &g_settings.golden_bed, bed, 3, 0,
                    "How much health resting in bed gives back.")) settings_save();
-    if (opt_toggle("Pause timed challenges", &g_settings.golden_timer, false,
+    if (opt_choice("Pause timed challenges", &g_settings.golden_timer, off_on, 2, 0,
                    "Timed challenge timers stop counting down.")) settings_save();
 
     opt_section("Reset");
