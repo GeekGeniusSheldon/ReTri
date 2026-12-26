@@ -1,0 +1,154 @@
+name: EOW-Assist package baseline / Windows build
+
+on:
+  push:
+    branches:
+      - feature/eowa-assist-package-win
+    paths:
+      - .github/workflows/eowa-assist-windows.yml
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: eowa-assist-package-win
+  cancel-in-progress: false
+
+jobs:
+  integrate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Download the already-extracted package artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fL --retry 5 --retry-all-errors \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/17931569088/zip" \
+            -o /tmp/default-extracted.zip
+          mkdir -p /tmp/eowa-package
+          unzip -q /tmp/default-extracted.zip -d /tmp/eowa-package
+          test -f /tmp/eowa-package/extracted/EOWA-cheats.patch
+          test -f /tmp/eowa-package/extracted/EOWA-followup-fixes.patch
+          test -f /tmp/eowa-package/extracted/EOWA-screenshot-ice-toggle.patch
+      - name: Apply the package's complete reviewed patch sequence
+        run: |
+          set -euo pipefail
+          P=/tmp/eowa-package/extracted
+
+          # The base is the ReTri-nightly source snapshot shipped in default.7z.
+          # Its relevant source blobs match the package's historical Git anchor.
+          # The two translation hunks were authored for an older EOF; append them below.
+          patch --batch --forward --no-backup-if-mismatch -p1 < "$P/EOWA-cheats.patch" || true
+          test -f runtime/hle/eow_assist_other.c
+
+          patch --batch --forward --no-backup-if-mismatch -p1 < "$P/EOWA-followup-fixes.patch"
+
+          rm -f runtime/ui/lang/*.rej
+          patch --batch --forward --no-backup-if-mismatch -p1 < "$P/EOWA-screenshot-ice-toggle.patch" || true
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          package = Path("/tmp/eowa-package/extracted")
+          root = Path.cwd()
+
+          for name in ("zh-Hans.inc", "zh-Hant.inc"):
+              target = root / "runtime/ui/lang" / name
+              current = target.read_text(encoding="utf-8")
+
+              original = (package / "EOWA-cheats.patch").read_text(encoding="utf-8")
+              marker = f"diff --git a/runtime/ui/lang/{name} "
+              block = original.split(marker, 1)[1].split("\\ndiff --git ", 1)[0]
+              additions = [
+                  line[1:] for line in block.splitlines()
+                  if line.startswith("+") and not line.startswith("+++")
+              ]
+
+              ice = (package / "EOWA-screenshot-ice-toggle.patch").read_text(encoding="utf-8")
+              marker = f"--- a/runtime/ui/lang/{name}"
+              block = ice.split(marker, 1)[1].split("\\n--- a/", 1)[0]
+              additions += [
+                  line[1:] for line in block.splitlines()
+                  if line.startswith("+") and not line.startswith("+++")
+              ]
+
+              missing = [line for line in additions if line not in current]
+              if missing:
+                  target.write_text(current.rstrip() + "\\n" + "\\n".join(missing) + "\\n", encoding="utf-8")
+
+          # The post-review source file is supplied separately in the package.
+          # After the base patch, follow-up fixes and ice-toggle update it must match exactly.
+          reference = package / "EOWA-screenshot-reference-update/eow_assist_other.c"
+          assert (root / "runtime/hle/eow_assist_other.c").read_bytes() == reference.read_bytes()
+          assert (root / "runtime/ui/cheats.mm").read_bytes() == (package / "EOWA-screenshot-reference-update/cheats.mm").read_bytes()
+          PY
+
+          rm -f runtime/ui/lang/*.rej runtime/**/*.orig
+          clang -std=c11 -Wall -Wextra -Werror -fsyntax-only -Iruntime runtime/hle/eow_assist_other.c
+
+          git add \
+            runtime/game_addresses/eow_v1_0_0.h \
+            runtime/game_addresses/eow_v1_0_1.h \
+            runtime/game_addresses/eow_v1_0_2.h \
+            runtime/game_addresses/eow_v1_1_0.h \
+            runtime/gen/patches.cpp \
+            runtime/hle/bindings.c \
+            runtime/hle/eow_assist_other.c \
+            runtime/input_bind.h \
+            runtime/settings.c \
+            runtime/settings.h \
+            runtime/ui/cheats.mm \
+            runtime/ui/controls_ui.mm \
+            runtime/ui/lang/zh-Hans.inc \
+            runtime/ui/lang/zh-Hant.inc \
+            runtime/ui/menu.mm
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "feat: integrate reviewed EOW-Assist port [eowa-bot]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+  windows:
+    needs: integrate
+    if: needs.integrate.result == 'success'
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Keep LF line endings
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          location: C:\\ci-msys2
+          update: true
+          install: make git python curl tar xz unzip
+          pacboy: clang:p lld:p binutils:p python:p sdl3:p ffmpeg:p curl:p vulkan-devel:p shaderc:p spirv-tools:p pkgconf:p vulkan-memory-allocator:p cmake:p ninja:p uasm:p
+      - name: Build LGPL Windows dependencies
+        run: make deps-windows
+      - name: Fetch the bundled game-code compiler
+        run: tools/fetch_zig.sh
+      - name: Build Windows distribution
+        run: make -j"$(nproc)" dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EOW-Assist-Windows-x64
+          path: build/dist/*windows-x64.zip
+          if-no-files-found: error
+          retention-days: 14
