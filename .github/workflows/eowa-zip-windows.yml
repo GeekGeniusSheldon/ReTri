@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  inspect-archive:
+  build-windows:
     runs-on: windows-2022
     defaults:
       run:
@@ -17,31 +17,59 @@ jobs:
         with:
           msystem: UCRT64
           update: true
-          install: unzip zip findutils
-      - name: Inspect supplied source archive
+          install: >-
+            base-devel
+            zip
+            unzip
+            curl
+            git
+            mingw-w64-ucrt-x86_64-clang
+            mingw-w64-ucrt-x86_64-lld
+            mingw-w64-ucrt-x86_64-binutils
+            mingw-w64-ucrt-x86_64-sdl3
+            mingw-w64-ucrt-x86_64-vulkan-devel
+            mingw-w64-ucrt-x86_64-shaderc
+            mingw-w64-ucrt-x86_64-spirv-tools
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-vulkan-memory-allocator
+            mingw-w64-ucrt-x86_64-nasm
+      - name: Extract the exact supplied source ZIP
         run: |
           set -euxo pipefail
-          ARCHIVE="ReTri-nightly-EOWA-cheats.zip"
-          test -f "$ARCHIVE"
-          ls -lh "$ARCHIVE"
-          unzip -l "$ARCHIVE" | tee archive-list.txt
+          test -f ReTri-nightly-EOWA-cheats.zip
           mkdir extracted
-          unzip -q "$ARCHIVE" -d extracted
-          find extracted -maxdepth 3 -type f | sort | head -300
-          find extracted -type f \( -name Makefile -o -name makefile -o -name CMakeLists.txt -o -name Cargo.toml -o -name '*.sln' \) | sort
-          {
-            echo '## ZIP archive inspection'
-            echo '```'
-            unzip -l "$ARCHIVE"
-            echo '```'
-            echo '### Build entry points'
-            find extracted -type f \( -name Makefile -o -name makefile -o -name CMakeLists.txt -o -name Cargo.toml -o -name '*.sln' \) | sort
-          } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+          unzip -q ReTri-nightly-EOWA-cheats.zip -d extracted
+          test -f extracted/ReTri-nightly/Makefile
+          cd extracted/ReTri-nightly
+          git config core.autocrlf false
+          find . -type f -name '*.sh' -print0 | xargs -0 sed -i 's/\r$//'
+          echo "Source root: $PWD"
+          grep -n '^VERSION' Makefile | head
+          ls -lh EOWA-cheats.patch
+      - name: Build LGPL Windows dependencies
+        run: |
+          set -euxo pipefail
+          cd extracted/ReTri-nightly
+          export CI=true
+          make deps-windows
+      - name: Fetch pinned Zig compiler
+        run: |
+          set -euxo pipefail
+          cd extracted/ReTri-nightly
+          export CI=true
+          tools/fetch_zig.sh
+      - name: Build and package Windows x64
+        run: |
+          set -euxo pipefail
+          cd extracted/ReTri-nightly
+          export CI=true
+          export PATH="/ucrt64/bin:/usr/bin:$PATH"
+          make -j"$(nproc)" dist
+          ls -lh build/dist/*.zip
+      - name: Upload Windows x64 release ZIP
+        uses: actions/upload-artifact@v4
         with:
-          name: EOWA-ZIP-inspection
-          path: |
-            archive-list.txt
-            extracted/
+          name: ReTri-EOWA-Windows-x64
+          path: extracted/ReTri-nightly/build/dist/ReTri-*-windows-x64.zip
           if-no-files-found: error
           compression-level: 0
