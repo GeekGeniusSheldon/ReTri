@@ -1,0 +1,50 @@
+name: EOW-Assist Windows package build
+
+on:
+  push:
+    branches:
+      - feature/eowa-assist-package-win
+    paths:
+      - .github/workflows/eowa-windows-package.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eowa-windows-package-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Keep LF line endings
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          location: C:/ci-msys2
+          update: true
+          install: make git python curl tar xz unzip
+          pacboy: clang:p lld:p binutils:p python:p sdl3:p ffmpeg:p curl:p vulkan-devel:p shaderc:p spirv-tools:p pkgconf:p vulkan-memory-allocator:p cmake:p ninja:p uasm:p
+      - name: Build LGPL Windows dependencies
+        run: make deps-windows
+      - name: Fetch the bundled game-code compiler
+        run: tools/fetch_zig.sh
+      - name: Build Windows distribution
+        run: make -j"$(nproc)" dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EOW-Assist-Windows-x64
+          path: build/dist/*windows-x64.zip
+          if-no-files-found: error
+          retention-days: 14
