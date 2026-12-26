@@ -756,14 +756,28 @@ static void run(const LasgenOptions &o) {
         // LA addresses)
         const OtherGame *og = other_game(game);
         if (!og) throw GenError("unknown game " + game);
-        if (name == "main") ob = other_build(m.nso.build_id);
+        if (name == "main") {
+            // This ReTri build targets the user's Echoes of Wisdom 1.1.0 dump (XCI v196608).
+            // Pin the matching table instead of relying on automatic release selection.
+            if (game == "eow") {
+                ob = other_build("9F221E1AFA65BA5443E955158AB97DA871E5E41F");
+                if (!ob) throw GenError("EoW 1.1.0 address table is missing");
+            } else {
+                ob = other_build(m.nso.build_id);
+            }
+        }
         if (name == "main" && (!ob || ob->key != game)) {
             std::string bid = m.nso.build_id.substr(0, 16);
             for (auto &ch : bid) ch = (char)toupper((unsigned char)ch);
             throw GenError("main build ID " + bid + " is not " + game);
         }
-        r.log("%s: game %s%s%s (no LA patches)", name.c_str(), og->label, ob ? " " : "", ob ? ob->release : "");
-        build_other_patches(game, ob ? &other_table(*ob) : nullptr, m, ps, optnone);
+        const AddressTable *other_addrs = ob ? &other_table(*ob) : nullptr;
+        // EoW patch callbacks use A()/at(), which read this thread-local table.
+        // The original path selected other_addrs but forgot to bind PATCH_ADDRESSES.
+        PATCH_ADDRESSES = other_addrs;
+        r.log("%s: game %s%s%s%s (no LA patches)", name.c_str(), og->label, ob ? " " : "",
+              ob ? ob->release : "", game == "eow" && name == "main" ? " [forced 1.1.0 table]" : "");
+        build_other_patches(game, other_addrs, m, ps, optnone);
         const char *trace = getenv("GEN_TRACE_STORE_OFF");
         if (name == "main" && trace && *trace) {
             int n = add_trace_store_patches(m, ps, trace);
