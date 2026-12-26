@@ -29,7 +29,6 @@ static void golden_reset(void) {
 
 extern "C" void golden_draw(float scale) {
     static const char *const off_on[] = {LN("Off"), LN("On")};
-    static const char *const off_on[] = {LN("Off"), LN("On")};
     static const char *const echo_cost[] = {LN("Off"), LN("-1"), LN("Half"), LN("None")};
     static const char *const echo_limit[] = {LN("Off"), LN("+1"), LN("+2"), LN("+3")};
     static const char *const move_speed[] = {LN("1x"), LN("1.3x"), LN("2x")};
