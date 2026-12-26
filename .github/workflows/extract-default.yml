@@ -1,0 +1,48 @@
+name: Extract EoW Assist source bundle
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/extract-default.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download default.7z from nightly release
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p bundle
+          curl --fail --location --retry 3 \
+            "https://github.com/GeekGeniusSheldon/ReTri/releases/download/nightly/default.7z" \
+            --output bundle/default.7z
+          echo "9b12f4f99b1ad2e76a57c30c0b16169b238fe684e68522176b93646668aa516b  bundle/default.7z" | sha256sum --check
+
+      - name: Install 7-Zip
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes p7zip-full
+
+      - name: Extract archive
+        run: |
+          mkdir -p extracted
+          7z x bundle/default.7z -oextracted -y
+          echo "---- extracted files ----"
+          find extracted -maxdepth 5 -type f -printf '%p (%s bytes)\\n' | sort
+          echo "---- file count ----"
+          find extracted -type f | wc -l
+
+      - name: Upload extracted bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: default-extracted
+          path: |
+            extracted/
+            bundle/default.7z
+          if-no-files-found: error
+          retention-days: 7
