@@ -1,4 +1,4 @@
-name: Golden patch Windows x64 build
+name: ReTri EOWA cheats v2 Windows x64 build
 on:
   push:
     branches:
@@ -23,19 +23,29 @@ jobs:
           update: true
           install: make git curl tar xz diffutils zip unzip
           pacboy: clang:p lld:p binutils:p sdl3:p vulkan-devel:p shaderc:p spirv-tools:p pkgconf:p vulkan-memory-allocator:p nasm:p cmake:p ninja:p uasm:p
+      - name: Download the exact complete source archive from main
+        run: |
+          curl -fL --retry 3 "https://raw.githubusercontent.com/GeekGeniusSheldon/ReTri/main/ReTri-nightly-EOWA-cheats-v2.zip" -o source.zip
+          unzip -q source.zip
+          test -f ReTri-nightly-EOWA-cheats/Makefile
+          echo "SOURCE_ARCHIVE=ReTri-nightly-EOWA-cheats-v2.zip" >> "$GITHUB_ENV"
       - name: Windows dependencies
+        working-directory: ReTri-nightly-EOWA-cheats
         run: make deps-windows
       - name: Compiler for the player's machine
+        working-directory: ReTri-nightly-EOWA-cheats
         run: tools/fetch_zig.sh
       - name: Build Windows x64 package
+        working-directory: ReTri-nightly-EOWA-cheats
         run: make -j"$(nproc)" dist
       - name: Verify package has no game files
+        working-directory: ReTri-nightly-EOWA-cheats
         run: |
           tools/check_no_game_files.sh build/dist/*-windows-x64.zip
           ls -la build/dist
       - uses: actions/upload-artifact@v4
         with:
-          name: ReTri-Windows-x64
-          path: build/dist/*-windows-x64.zip
+          name: ReTri-EOWA-cheats-v2-Windows-x64
+          path: ReTri-nightly-EOWA-cheats/build/dist/*-windows-x64.zip
           if-no-files-found: error
           compression-level: 0
