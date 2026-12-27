@@ -6,6 +6,9 @@ on:
       - feature/eowa-assist-package-win
     paths:
       - .github/workflows/eowa-windows-package.yml
+      - runtime/hle/eow_assist_other.c
+      - runtime/hle/eow_assist_jump.h
+      - tools/test_eowa_jump.c
   workflow_dispatch:
 
 permissions:
@@ -36,6 +39,11 @@ jobs:
           update: true
           install: make git python curl tar xz unzip diffutils nasm
           pacboy: clang:p lld:p binutils:p python:p sdl3:p ffmpeg:p curl:p vulkan-devel:p shaderc:p spirv-tools:p pkgconf:p vulkan-memory-allocator:p cmake:p ninja:p uasm:p
+      - name: Verify EOW-Assist jump comparison behavior
+        run: |
+          mkdir -p build
+          clang -std=c11 -Wall -Wextra -Werror tools/test_eowa_jump.c -o build/eowa-jump-test.exe
+          ./build/eowa-jump-test.exe
       - name: Build LGPL Windows dependencies
         run: make deps-windows
       - name: Fetch the bundled game-code compiler
