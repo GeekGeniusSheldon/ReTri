@@ -1,13 +1,22 @@
-name: ReTri EOWA cheats v2 Windows x64 build
+name: ReTri EOWA cheats v2 + v3 Windows x64 builds
 on:
   push:
     branches:
-      - build/golden-tab-9zip-windows
+      - build/eowa-cheats-v2-v3-windows
 permissions:
   contents: read
 jobs:
   windows-x64:
+    name: Windows x64 - EOWA cheats v${{ matrix.version }}
     runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: "2"
+            archive: ReTri-nightly-EOWA-cheats-v2.zip
+          - version: "3"
+            archive: ReTri-nightly-EOWA-cheats-v3.zip
     defaults:
       run:
         shell: msys2 {0}
@@ -19,16 +28,20 @@ jobs:
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
-          location: C:\ci-msys2
+          location: C:\\ci-msys2
           update: true
           install: make git curl tar xz diffutils zip unzip
           pacboy: clang:p lld:p binutils:p sdl3:p vulkan-devel:p shaderc:p spirv-tools:p pkgconf:p vulkan-memory-allocator:p nasm:p cmake:p ninja:p uasm:p
-      - name: Download the exact complete source archive from main
+      - name: Download exact source archive v${{ matrix.version }}
         run: |
-          curl -fL --retry 3 "https://raw.githubusercontent.com/GeekGeniusSheldon/ReTri/main/ReTri-nightly-EOWA-cheats-v2.zip" -o source.zip
+          curl -fL --retry 3 "https://raw.githubusercontent.com/GeekGeniusSheldon/ReTri/main/${{ matrix.archive }}" -o source.zip
           unzip -q source.zip
           test -f ReTri-nightly-EOWA-cheats/Makefile
-          echo "SOURCE_ARCHIVE=ReTri-nightly-EOWA-cheats-v2.zip" >> "$GITHUB_ENV"
+      - name: Inspect language globals
+        working-directory: ReTri-nightly-EOWA-cheats
+        run: |
+          echo "=== language/font declarations and definitions ==="
+          grep -R -n -E 'g_game_language|g_game_font' runtime --include='*.h' --include='*.c' --include='*.cpp' || true
       - name: Windows dependencies
         working-directory: ReTri-nightly-EOWA-cheats
         run: make deps-windows
@@ -39,13 +52,15 @@ jobs:
         working-directory: ReTri-nightly-EOWA-cheats
         run: make -j"$(nproc)" dist
       - name: Verify package has no game files
+        if: success()
         working-directory: ReTri-nightly-EOWA-cheats
         run: |
           tools/check_no_game_files.sh build/dist/*-windows-x64.zip
           ls -la build/dist
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
-          name: ReTri-EOWA-cheats-v2-Windows-x64
+          name: ReTri-EOWA-cheats-v${{ matrix.version }}-Windows-x64
           path: ReTri-nightly-EOWA-cheats/build/dist/*-windows-x64.zip
           if-no-files-found: error
           compression-level: 0
