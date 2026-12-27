@@ -204,6 +204,7 @@ int rt_eowa_site(Cpu *c, int n) {
         uint64_t resource = c->x[0];
         c->x[30] = n == 14 ? OTHER(EOWA_SITE_14) + 4 : OTHER(EOWA_SITE_15) + 4;
         guest_call(c, OTHER(EOWA_FN_RESOURCE_CALLBACK));
+        c->x[10] = resource;  // the original hook restores X10 from its saved X0
         st64_set(0x170, 0);
         if ((uint32_t)c->x[0] & 1u) {
             st64_set(0x170, resource);
