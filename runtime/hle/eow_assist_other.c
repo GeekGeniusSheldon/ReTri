@@ -27,10 +27,13 @@ static uint64_t eowa_moon_read64(uint64_t address, void *context) {
 }
 static bool eowa_moon_address_valid(uint64_t address, size_t size, void *context) {
     (void)context;
-    if (address < GUEST_LO || address > GUEST_HI || size > GUEST_HI - address) return false;
     if (size == 8 && (address & 7u)) return false;
     if (size == 4 && (address & 3u)) return false;
-    return true;
+    if (address < MAIN_BASE || size > UINT64_MAX - address) return false;
+    bool in_main = g_modules[0].size && address >= MAIN_BASE &&
+                   address + size <= MAIN_BASE + g_modules[0].size;
+    bool in_heap = address >= HEAP_BASE && address + size <= HEAP_BASE + HEAP_MAX;
+    return in_main || in_heap;
 }
 static void eowa_moon_jump_apply(void) {
     // Atmosphere 80000002 is Switch B (bit 1). ReTri uses the same logical
