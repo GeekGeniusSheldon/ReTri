@@ -460,8 +460,7 @@ std::string eowa_site(Module &m, uint64_t a) {
     if (idx == 0) {  // cbz w8, #0x1653134: the hook may want the branch taken (mechanism durability)
         int64_t imm = (w >> 5) & 0x7FFFF;
         if (imm & (1 << 18)) imm -= 1 << 19;
-        return cat("{ extern int rt_eowa_site(Cpu *, int); if (rt_eowa_site(c, 0)) { c->pc = ", gaddr(a + imm * 4),
-                   "; __attribute__((musttail)) return rt_dispatch(c); } }",
+        return cat("{ extern int rt_eowa_site(Cpu *, int); if (rt_eowa_site(c, 0)) goto L_", hexs(a + imm * 4), "; }",
                    "  /* ", ax(a), ": cbz w8 (EOW-Assist site 0) */");
     }
     auto targets = eowa_site_targets(a);
