@@ -114,8 +114,8 @@ static void cheats_draw_eowa(void) {
             settings_save();
         }
         bool moon = e.moon_jump != 0;
-        if (opt_toggle("Moon jump (hold B)", &moon, false,
-                       "While enabled, hold the logical B button to apply the v1.1.0 moon-jump velocity.")) {
+        if (opt_toggle("Moon jump (press B)", &moon, false,
+                       "While enabled, press the logical B button to apply the v1.1.0 moon-jump velocity.")) {
             e.moon_jump = moon;
             settings_save();
         }
