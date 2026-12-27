@@ -834,11 +834,11 @@ void build_other_patches(const std::string &game, const AddressTable *t, Module 
         eowa_resource_callback = T("EOWA_FN_RESOURCE_CALLBACK");
         eowa_mechanism_callback = T("EOWA_FN_MECHANISM_CALLBACK");
         eowa_accessory_refresh = T("EOWA_FN_ACCESSORY_REFRESH");
+        for (auto &e : *t)
+            if (!e.first.compare(0, 10, "EOWA_SITE_")) eowa_sites[atoi(e.first.c_str() + 10)] = e.second;
         if (eowa_sites[0] && (!eowa_resource_callback || !eowa_mechanism_callback ||
                               !eowa_accessory_refresh || !T("EOWA_MOON_JUMP_ROOT")))
             throw GenError("missing EOW-Assist v1.1.0 helper or Moon Jump address");
-        for (auto &e : *t)
-            if (!e.first.compare(0, 10, "EOWA_SITE_")) eowa_sites[atoi(e.first.c_str() + 10)] = e.second;
         for (int i = 0; i < (int)eowa_sites.size(); i++)
             if (eowa_sites[i]) eowa_site_index[eowa_sites[i]] = i;
         // The v1.1.0 table must provide the complete recovered hook set. Older
