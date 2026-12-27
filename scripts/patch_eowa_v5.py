@@ -244,7 +244,7 @@ if "EOWA literal UI CJK glyphs" not in s:
         pos = mutable.end()
         s = s[:pos] + '\n    add_text(set, R"CJK(' + glyph_text + ')CJK");  // EOWA literal UI CJK glyphs' + s[pos:]
     else:
-        base = re.search(r"(?m)^(s*)consts+std::vector<bool>s*&s*sets*=s*([^;]+);", s)
+        base = re.search(r"(?m)^(\s*)const\s+std::vector<bool>\s*&\s*set\s*=\s*([^;]+);", s)
         if not base:
             raise SystemExit("Could not locate mutable glyph set or base_set(lang) in i18n_glyph_ranges()")
         indent, source = base.group(1), base.group(2)
