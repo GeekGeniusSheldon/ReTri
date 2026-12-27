@@ -26,6 +26,9 @@ jobs:
           Copy-Item (Join-Path $root "runtime/ui/*") (Join-Path $out "runtime/ui") -Recurse -Force
           Copy-Item (Join-Path $root "runtime/hle/*") (Join-Path $out "runtime/hle") -Recurse -Force
           Copy-Item (Join-Path $root "runtime/game_addresses/eow_v1_1_0.h") (Join-Path $out "runtime/game_addresses") -Force
+          Copy-Item (Join-Path $root "runtime/settings.h") (Join-Path $out "runtime") -Force
+          New-Item -ItemType Directory -Force -Path (Join-Path $out "runtime/gen") | Out-Null
+          Copy-Item (Join-Path $root "runtime/gen/patches.cpp") (Join-Path $out "runtime/gen") -Force
           $matches = Get-ChildItem (Join-Path $root "runtime") -Recurse -File -Include *.c,*.h,*.mm,*.cpp,*.hpp | Select-String -Pattern 'jump|oxygen|underwater|月跳|水下氧气|二段跳|无限跳跃' -CaseSensitive:$false
           $matches | ForEach-Object { "$($_.Path.Substring($root.Length + 1)):$($_.LineNumber):$($_.Line.Trim())" } | Set-Content (Join-Path $out "runtime-string-index.txt")
           Compress-Archive -Path (Join-Path $out "*") -DestinationPath (Join-Path $env:RUNNER_TEMP "v5-source-review.zip") -Force
