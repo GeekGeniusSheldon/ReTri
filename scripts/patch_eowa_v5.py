@@ -232,20 +232,20 @@ import re
 glyphs = set()
 for ui_file in (root / "runtime/ui").rglob("*"):
     if ui_file.is_file() and ui_file.suffix in {".mm", ".h", ".cpp", ".inc"}:
-        glyphs.update(re.findall(r"[\\u3400-\\u4dbf\\u4e00-\\u9fff\\uf900-\\ufaff]", ui_file.read_text(encoding="utf-8")))
+        glyphs.update(re.findall(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]", ui_file.read_text(encoding="utf-8")))
 glyph_text = "".join(sorted(glyphs))
 p = "runtime/ui/i18n.mm"
 s = read(p)
 if "EOWA literal UI CJK glyphs" not in s:
-    line = re.search(r"(?m)^\\s*std::vector<bool>\\s+set\\s*\\(\\s*0x10000(?:\\s*,\\s*false)?\\s*\\)\\s*;", s)
+    line = re.search(r"(?m)^\s*std::vector<bool>\s+set\s*\(\s*0x10000(?:\s*,\s*false)?\s*\)\s*;", s)
     if line:
         pos = line.end()
-        s = s[:pos] + '\\n    add_text(set, R"CJK(' + glyph_text + ')CJK");  // EOWA literal UI CJK glyphs' + s[pos:]
+        s = s[:pos] + '\n    add_text(set, R"CJK(' + glyph_text + ')CJK");  // EOWA literal UI CJK glyphs' + s[pos:]
     else:
-        fn = re.search(r"const ImWchar \\*i18n_glyph_ranges\\s*\\(void\\)\\s*\\{", s)
+        fn = re.search(r"const ImWchar \*i18n_glyph_ranges\s*\(void\)\s*\{", s)
         if not fn:
             raise SystemExit("Could not locate i18n_glyph_ranges() in v5 archive")
-        s = s[:fn.end()] + '\\n    std::vector<bool> set(0x10000);\\n    add_text(set, R"CJK(' + glyph_text + ')CJK");  // EOWA literal UI CJK glyphs' + s[fn.end():]
+        s = s[:fn.end()] + '\n    std::vector<bool> set(0x10000);\n    add_text(set, R"CJK(' + glyph_text + ')CJK");  // EOWA literal UI CJK glyphs' + s[fn.end():]
 write(p, s)
 
 print("Patched V5 source:", root)
