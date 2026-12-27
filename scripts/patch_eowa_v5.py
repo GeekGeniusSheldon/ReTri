@@ -237,15 +237,19 @@ glyph_text = "".join(sorted(glyphs))
 p = "runtime/ui/i18n.mm"
 s = read(p)
 if "EOWA literal UI CJK glyphs" not in s:
-    line = re.search(r"(?m)^\s*std::vector<bool>\s+set\s*\(\s*0x10000(?:\s*,\s*false)?\s*\)\s*;", s)
-    if line:
-        pos = line.end()
-        s = s[:pos] + '\n    add_text(set, R"CJK(' + glyph_text + ')CJK");  // EOWA literal UI CJK glyphs' + s[pos:]
+    # Some v5 snapshots build the ranges from an immutable base_set(lang)
+    # rather than declaring a fresh vector<bool>. Make a mutable copy in-place.
+    mutable = re.search(r"(?m)^\\s*std::vector<bool>\\s+set\\s*\\(\\s*0x10000(?:\\s*,\\s*false)?\\s*\\)\\s*;", s)
+    if mutable:
+        pos = mutable.end()
+        s = s[:pos] + '\\n    add_text(set, R"CJK(' + glyph_text + ')CJK");  // EOWA literal UI CJK glyphs' + s[pos:]
     else:
-        fn = re.search(r"const ImWchar \*i18n_glyph_ranges\s*\(void\)\s*\{", s)
-        if not fn:
-            raise SystemExit("Could not locate i18n_glyph_ranges() in v5 archive")
-        s = s[:fn.end()] + '\n    std::vector<bool> set(0x10000);\n    add_text(set, R"CJK(' + glyph_text + ')CJK");  // EOWA literal UI CJK glyphs' + s[fn.end():]
+        base = re.search(r"(?m)^(\\s*)const\\s+std::vector<bool>\\s*&\\s*set\\s*=\\s*([^;]+);", s)
+        if not base:
+            raise SystemExit("Could not locate mutable glyph set or base_set(lang) in i18n_glyph_ranges()")
+        indent, source = base.group(1), base.group(2)
+        injected = indent + "std::vector<bool> set = " + source + ";\\n" + indent + 'add_text(set, R"CJK(' + glyph_text + ')CJK");  // EOWA literal UI CJK glyphs'
+        s = s[:base.start()] + injected + s[base.end():]
 write(p, s)
 
 print("Patched V5 source:", root)
