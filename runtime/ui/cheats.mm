@@ -92,6 +92,12 @@ static void cheats_draw_eowa(void) {
             e.mechanism = mech;
             settings_save();
         }
+        bool slots = e.accessory_slots != 0;
+        if (opt_toggle("More accessory slots", &slots, false,
+                       "Enable the original mod's additional accessory-slot management.")) {
+            e.accessory_slots = slots;
+            settings_save();
+        }
     }
     opt_section("Movement");
     {
@@ -149,6 +155,12 @@ static void cheats_draw_eowa(void) {
         if (opt_toggle("Sword beam at any health", &beam, false,
                        "The sword beam fires even when your hearts aren't full.")) {
             e.full_hp_beam = beam;
+            settings_save();
+        }
+        bool swordBow = e.sword_bow != 0;
+        if (opt_toggle("Swordfighter attack & triple arrows", &swordBow, false,
+                       "Restore the v1.1.0 Swordfighter attack and three-arrow callback chain.")) {
+            e.sword_bow = swordBow;
             settings_save();
         }
     }
