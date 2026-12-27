@@ -1,0 +1,33 @@
+name: Stage EOW nightly source archive
+
+on:
+  push:
+    branches:
+      - feature/eowa-assist-package-win
+    paths:
+      - .github/workflows/eowa-stage-source.yml
+
+permissions:
+  contents: read
+
+jobs:
+  stage:
+    runs-on: windows-2022
+    steps:
+      - name: Download the exact nightly default.7z
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $uri = 'https://github.com/GeekGeniusSheldon/ReTri/releases/download/nightly/default.7z'
+          Invoke-WebRequest -Uri $uri -OutFile default.7z
+          Get-FileHash default.7z -Algorithm SHA256 | Format-List | Out-File archive-sha256.txt
+          Get-Item default.7z | Select-Object Name,Length | Format-List | Out-File archive-info.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EOW-nightly-default-source
+          path: |
+            default.7z
+            archive-sha256.txt
+            archive-info.txt
+          if-no-files-found: error
+          retention-days: 3
