@@ -55,8 +55,10 @@ jobs:
           $seven = Join-Path $env:ProgramFiles '7-Zip\7z.exe'
           if (!(Test-Path $seven)) { throw "7-Zip not found: $seven" }
           & $seven x $archive "-o$out" '解包后的ExeFS\main' -y
-          $main = Join-Path $out '解包后的ExeFS\main'
-          if (!(Test-Path $main)) { throw "Original EOW main NSO not found: $main" }
+          $source = Join-Path $out '解包后的ExeFS\main'
+          if (!(Test-Path $source)) { throw "Original EOW main NSO not found: $source" }
+          $main = Join-Path $out 'main.nso'
+          Copy-Item $source $main -Force
           [System.IO.File]::AppendAllText($env:GITHUB_ENV, "EOW_MAIN_NSO=$main`n", [System.Text.UTF8Encoding]::new($false))
       - name: Generate original EOW code and compile the four patched jump functions
         run: |
