@@ -45,6 +45,30 @@ jobs:
           mkdir -p build
           clang -std=c11 -Wall -Wextra -Werror tools/test_eowa_jump.c -o build/eowa-jump-test.exe
           ./build/eowa-jump-test.exe
+      - name: Extract the original EOW v1.1.0 main NSO
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = Join-Path $env:RUNNER_TEMP 'default.7z'
+          $out = Join-Path $env:RUNNER_TEMP 'eow-original'
+          Invoke-WebRequest -Uri 'https://github.com/GeekGeniusSheldon/ReTri/releases/download/nightly/default.7z' -OutFile $archive
+          $seven = Join-Path $env:ProgramFiles '7-Zip\7z.exe'
+          if (!(Test-Path $seven)) { throw "7-Zip not found: $seven" }
+          & $seven x $archive "-o$out" '解包后的ExeFS\main' -y
+          $main = Join-Path $out '解包后的ExeFS\main'
+          if (!(Test-Path $main)) { throw "Original EOW main NSO not found: $main" }
+          "EOW_MAIN_NSO=$main" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Generate original EOW code and compile the four patched jump functions
+        run: |
+          make lasgen
+          MAIN_NSO="$(cygpath -u "$EOW_MAIN_NSO")"
+          build/lasgen.exe main "$MAIN_NSO" 0x7000000000 build/eow-jump-check --game eow --simd c
+          CHUNK="$(rg -l 'EOW-Assist jump B.LT site 42' build/eow-jump-check/main | head -n 1)"
+          test -n "$CHUNK"
+          rg -q 'EOW-Assist jump B.LT site 43' "$CHUNK"
+          rg -q 'EOW-Assist jump B.LT site 44' "$CHUNK"
+          rg -q 'EOW-Assist jump B.LT site 45' "$CHUNK"
+          clang -std=gnu11 -fsyntax-only -Iruntime "$CHUNK"
       - name: Build LGPL Windows dependencies
         run: make deps-windows
       - name: Fetch the bundled game-code compiler
