@@ -30,6 +30,7 @@ int main(void) {
     // Atmosphere 80000002 tests Switch B (bit 1); ReTri's BIND_B uses that bit.
     assert(BIND_B == 1);
     assert((1u << BIND_B) == 0x2u);
+    assert(EOWA_MOON_JUMP_VALUE == 0x41095551u);
 
     // Normal: compare s0 with s1.
     assert(eowa_jump_flags(0.25f, 0.5f, 0) == 0x80000000u);
