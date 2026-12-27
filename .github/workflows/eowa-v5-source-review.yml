@@ -1,0 +1,37 @@
+name: ReTri EOWA v5 source review export
+on:
+  push:
+    branches:
+      - build/eowa-v5-inspect
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source and export relevant code
+        shell: pwsh
+        run: |
+          $src = Join-Path $env:RUNNER_TEMP "ReTri-v5-src"
+          New-Item -ItemType Directory -Force -Path $src | Out-Null
+          Expand-Archive -LiteralPath "ReTri-nightly-EOWA-cheats-v5.zip" -DestinationPath $src -Force
+          $root = Join-Path $src "ReTri-nightly-EOWA-cheats"
+          $out = Join-Path $env:RUNNER_TEMP "source-review"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          foreach ($p in @("runtime/ui", "runtime/hle", "runtime/game_addresses", "runtime")) {
+            $dest = Join-Path $out $p
+            New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          }
+          Copy-Item (Join-Path $root "runtime/ui/*") (Join-Path $out "runtime/ui") -Recurse -Force
+          Copy-Item (Join-Path $root "runtime/hle/*") (Join-Path $out "runtime/hle") -Recurse -Force
+          Copy-Item (Join-Path $root "runtime/game_addresses/eow_v1_1_0.h") (Join-Path $out "runtime/game_addresses") -Force
+          $matches = Get-ChildItem (Join-Path $root "runtime") -Recurse -File -Include *.c,*.h,*.mm,*.cpp,*.hpp | Select-String -Pattern 'jump|oxygen|underwater|月跳|水下氧气|二段跳|无限跳跃' -CaseSensitive:$false
+          $matches | ForEach-Object { "$($_.Path.Substring($root.Length + 1)):$($_.LineNumber):$($_.Line.Trim())" } | Set-Content (Join-Path $out "runtime-string-index.txt")
+          Compress-Archive -Path (Join-Path $out "*") -DestinationPath (Join-Path $env:RUNNER_TEMP "v5-source-review.zip") -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReTri-EOWA-v5-source-review
+          path: ${{ runner.temp }}/v5-source-review.zip
+          if-no-files-found: error
+          compression-level: 0
