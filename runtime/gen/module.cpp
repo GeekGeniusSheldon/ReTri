@@ -432,6 +432,11 @@ Scan Gen::scan(uint64_t entry, uint64_t end) {
     bool terminated = false;
     for (uint64_t a = entry; a < end; a += 4) {
         const Module::Brief &ins = m.brief(a);
+        // EOW-Assist hooks may tail-enter original main continuations that are
+        // not reachable from main's unmodified branch graph. Make each one a
+        // generated entry so the hook can dispatch there with the live Cpu state.
+        for (uint64_t t : eowa_site_targets(a))
+            if (m.in_text(t)) r.ext.insert(t);
         if (ins.kind == Kind::b || ins.kind == Kind::bcond) {
             uint64_t t = ins.target;
             if (entry <= t && t < end) r.labels.insert(t);
