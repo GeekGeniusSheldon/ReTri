@@ -118,7 +118,7 @@ int bind_prompt_host(int slot);
 
 // Logical button masks: currently held, or newly pressed in this rendered frame.
 uint64_t input_buttons_now(void);
-uint64_t input_buttons_down(void);
+uint64_t input_buttons_pressed(void);
 
 #ifdef __cplusplus
 }
