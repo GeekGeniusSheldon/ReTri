@@ -1,4 +1,5 @@
 #include "../runtime/hle/eow_assist_jump.h"
+#include "../runtime/input_bind.h"
 #include <assert.h>
 #include <math.h>
 #include <stdint.h>
@@ -26,6 +27,10 @@ static void test_moon_jump_chain(void) {
 }
 
 int main(void) {
+    // Atmosphere 80000002 tests Switch B (bit 1); ReTri's BIND_B uses that bit.
+    assert(BIND_B == 1);
+    assert((1u << BIND_B) == 0x2u);
+
     // Normal: compare s0 with s1.
     assert(eowa_jump_flags(0.25f, 0.5f, 0) == 0x80000000u);
     assert(eowa_jump_flags(0.5f, 0.5f, 0) == 0x60000000u);
