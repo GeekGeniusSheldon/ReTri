@@ -218,8 +218,8 @@ static void cheats_draw_other(float scale) {
     opt_list_end();
     g_eowa_in_right = opt_in_right();
     opt_desc_text();
+    // opt_split_end closes the right child and the opt_begin ID scope; do not call opt_end here.
     opt_split_end();
-    opt_end();
 }
 
 '''
