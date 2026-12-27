@@ -431,6 +431,21 @@ static const uint32_t eowa_words[62] = { 0x34000428, 0xb9460508, 0x39162916, 0x3
 std::vector<uint64_t> eowa_sites;
 static std::map<uint64_t, int> eowa_site_index;
 
+std::vector<uint64_t> eowa_site_call_targets_internal(uint64_t a) {
+    auto found = eowa_site_index.find(a);
+    if (found == eowa_site_index.end()) return {};
+    switch (found->second) {
+    case 14: case 15: case 16:
+        return {A("EOWA_FN_RESOURCE_CALLBACK")};
+    case 27:
+        return {A("EOWA_FN_ACCESSORY_REFRESH")};
+    case 48:
+        return {A("EOWA_FN_MECHANISM_CALLBACK")};
+    default:
+        return {};
+    }
+}
+
 std::vector<uint64_t> eowa_site_targets_internal(uint64_t a) {
     auto found = eowa_site_index.find(a);
     if (found == eowa_site_index.end()) return {};
@@ -646,6 +661,10 @@ std::string trace_store(Module &m, uint64_t a) {
 
 std::vector<uint64_t> eowa_site_targets(uint64_t a) {
     return eowa_site_targets_internal(a);
+}
+
+std::vector<uint64_t> eowa_site_call_targets(uint64_t a) {
+    return eowa_site_call_targets_internal(a);
 }
 
 PatchSet build_patches(const std::string &version_key) {
