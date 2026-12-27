@@ -251,6 +251,8 @@ static void recompute_pad(void) {
 // game's polls, never showed: the game's menus took a second press now and then. A press the game hasn't polled yet
 // that is released is still given to the game's next polls (fill_state). UI thread: note_press; game thread: the rest.
 static _Atomic uint64_t press_unseen;  // pressed (events), not yet in a state the game polled
+static _Atomic uint64_t press_frame_buttons; // hidKeysDown-style presses, independent of game polling
+static _Atomic uint64_t press_frame_id;
 static _Atomic uint64_t tap_buttons;   // released while unseen: the game's next poll gets them
 static uint64_t pad_bits(int host) {   // the game buttons bound to host button `host` (SDL button / PADB_*TRIGGER)
     uint64_t b = 0;
@@ -259,7 +261,15 @@ static uint64_t pad_bits(int host) {   // the game buttons bound to host button 
     return b;
 }
 static void note_press(uint64_t down, uint64_t up) {
-    if (down) press_unseen |= down;
+    if (down) {
+        press_unseen |= down;
+        uint64_t frame = renderer_present_count();
+        if (atomic_load(&press_frame_id) != frame) {
+            atomic_store(&press_frame_buttons, 0);
+            atomic_store(&press_frame_id, frame);
+        }
+        atomic_fetch_or(&press_frame_buttons, down);
+    }
     if (up) {
         uint64_t u = atomic_fetch_and(&press_unseen, ~up) & up;
         if (u) tap_buttons |= u;
@@ -271,7 +281,8 @@ static void note_press(uint64_t down, uint64_t up) {
 static _Atomic bool pad_stale;
 void input_reset(void) {
     pad_stale = true;
-    press_unseen = 0, tap_buttons = 0;
+    press_unseen = 0, tap_buttons = 0, press_frame_buttons = 0;
+    press_frame_id = renderer_present_count();
     rumble_clear();
     memset(keys_down, 0, sizeof keys_down);
     recompute_keyboard();
@@ -936,6 +947,10 @@ extern bool menu_input_captured(void);  // runtime/ui/menu.mm: overlay menu or n
 
 // Buttons held right now (keyboard, gamepad, test script), independent of whether the game polls (movies).
 uint64_t input_buttons_now(void) { return (menu_input_captured() ? 0 : key_buttons | pad_buttons | touch_buttons()) | script_buttons; }
+uint64_t input_buttons_down(void) {
+    uint64_t frame = renderer_present_count();
+    return atomic_load(&press_frame_id) == frame ? atomic_load(&press_frame_buttons) : 0;
+}
 
 
 // NpadFullKeyState / NpadHandheldState / NpadJoy*State share this layout (0x28 bytes):
