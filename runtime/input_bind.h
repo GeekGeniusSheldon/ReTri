@@ -118,7 +118,7 @@ int bind_prompt_host(int slot);
 
 // Logical button masks: currently held, or newly pressed (one-shot, independent of game polling).
 uint64_t input_buttons_now(void);
-uint64_t input_buttons_pressed(void);
+uint64_t input_buttons_take_pressed(uint64_t mask);
 
 #ifdef __cplusplus
 }
