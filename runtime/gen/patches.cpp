@@ -795,13 +795,16 @@ void build_other_patches(const std::string &game, const AddressTable *t, Module 
             if (!e.first.compare(0, 10, "EOWA_SITE_")) eowa_sites[atoi(e.first.c_str() + 10)] = e.second;
         for (uint64_t a : eowa_sites)
             if (a) P[a] = eowa_site;
-        // The original subsdk2 compares s0/s1, then executes B.LT. Evaluate the
-        // branch predicate directly so infinite/double jump do not depend on NZCV
+        // The original subsdk2 compares s0/s1, then executes B.LT. These four
+        // branch sites are present in the v1.1.0 mod only (the 1.0.x tables use 0).
+        // Evaluate the predicate directly so jump modes do not depend on NZCV
         // propagation through a C helper call.
-        P[T("EOWA_SITE_42") + 4] = eowa_jump_branch_42;
-        P[T("EOWA_SITE_43") + 8] = eowa_jump_branch_43;
-        P[T("EOWA_SITE_44") + 4] = eowa_jump_branch_44;
-        P[T("EOWA_SITE_45") + 4] = eowa_jump_branch_45;
+        if (eowa_sites[42] && eowa_sites[43] && eowa_sites[44] && eowa_sites[45]) {
+            P[eowa_sites[42] + 4] = eowa_jump_branch_42;
+            P[eowa_sites[43] + 8] = eowa_jump_branch_43;
+            P[eowa_sites[44] + 4] = eowa_jump_branch_44;
+            P[eowa_sites[45] + 4] = eowa_jump_branch_45;
+        }
         // (right-to-left text, runtime/arabic.cpp) hooks in the font code: the text reader's `mov w0, w8`, and calls,
         // each checked to be a `bl` of the function the runtime takes it for. This game's only hooks: rt_hook
         // (runtime/hle/hooks.c) hands every site to arabic.cpp.
