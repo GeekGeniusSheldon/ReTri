@@ -429,6 +429,28 @@ std::vector<uint64_t> eow_aspect_sites, eow_spot_sites;
 // site against its original instruction word; the table holds those words in site-number order (0: not ported).
 static const uint32_t eowa_words[62] = { 0x34000428, 0xb9460508, 0x39162916, 0x3912ea68, 0x1e212800, 0x1f018800, 0x1f018800, 0x1f018800, 0x29402009, 0x6a0a029f, 0xf94b6260, 0xf8286a69, 0xbd501a80, 0x6b0a013f, 0, 0, 0, 0, 0, 0, 0x4b170129, 0x51001129, 0xf90c2b18, 0, 0, 0, 0, 0, 0x0b170129, 0x0b140129, 0x12001d4a, 0x12001d4a, 0x1e270143, 0x1e270100, 0, 0x394116e9, 0xf941f000, 0x3940eb5c, 0x1e23084a, 0x1e213841, 0x1f008500, 0x0b140129, 0x1e212000, 0x1e212000, 0x1e212000, 0x1e212000, 0, 0, 0, 0xa940ad6a, 0xa940a528, 0xa940a408, 0x0b160129, 0x1b152d4a, 0xf94006eb, 0xf94006e9, 0xf94006b6, 0x91004269, 0x4b160108, 0x7100051f, 0x1e2e1009, 0x7100451f };
 std::vector<uint64_t> eowa_sites;
+
+std::vector<uint64_t> eowa_site_targets(uint64_t a) {
+    int idx = 0;
+    while (idx < 62 && eowa_sites[idx] != a) idx++;
+    if (idx >= 62) return {};
+    switch (idx) {
+    case 14: case 15: case 18: case 19: case 27:
+        return {a + 4};
+    case 23:
+        return {a + 0x2c};
+    case 24:
+        return {a + 0x254};
+    case 26:
+        return {a - 0x204};
+    case 48:
+        if (eowa_sites.size() > 46 && eowa_sites[46]) return {eowa_sites[46] - 0x2c};
+        return {};
+    default:
+        return {};
+    }
+}
+
 std::string eowa_site(Module &m, uint64_t a) {
     uint32_t w = m.image_word(a);
     int idx = 0;
@@ -438,11 +460,20 @@ std::string eowa_site(Module &m, uint64_t a) {
     if (idx == 0) {  // cbz w8, #0x1653134: the hook may want the branch taken (mechanism durability)
         int64_t imm = (w >> 5) & 0x7FFFF;
         if (imm & (1 << 18)) imm -= 1 << 19;
-        return cat("{ extern int rt_eowa_site(Cpu *, int); if (rt_eowa_site(c, 0)) goto L_", hexs(a + imm * 4), "; }",
+        return cat("{ extern int rt_eowa_site(Cpu *, int); if (rt_eowa_site(c, 0)) { c->pc = ", gaddr(a + imm * 4),
+                   "; __attribute__((musttail)) return rt_dispatch(c); } }",
                    "  /* ", ax(a), ": cbz w8 (EOW-Assist site 0) */");
     }
-    return cat("{ extern int rt_eowa_site(Cpu *, int); rt_eowa_site(c, ", std::to_string(idx), "); }", "  /* ", ax(a),
-               ": EOW-Assist site ", std::to_string(idx), " */");
+    auto targets = eowa_site_targets(a);
+    if (targets.empty())
+        return cat("{ extern int rt_eowa_site(Cpu *, int); rt_eowa_site(c, ", std::to_string(idx), "); }",
+                   "  /* ", ax(a), ": EOW-Assist site ", std::to_string(idx), " */");
+    std::string code = cat("{ extern int rt_eowa_site(Cpu *, int); int h_ = rt_eowa_site(c, ", std::to_string(idx), ");");
+    for (size_t i = 0; i < targets.size(); i++)
+        code += cat(" if (h_ == ", std::to_string(i + 1), ") { c->pc = ", gaddr(targets[i]),
+                    "; __attribute__((musttail)) return rt_dispatch(c); }");
+    code += " }";
+    return code + cat("  /* ", ax(a), ": EOW-Assist site ", std::to_string(idx), " */");
 }
 
 // (warp, runtime/hle/warp_other.c) the level-jump request processor (WARP_REQUEST_PROC, x0 = its object, the request at
