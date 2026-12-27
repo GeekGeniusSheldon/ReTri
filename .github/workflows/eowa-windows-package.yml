@@ -57,17 +57,17 @@ jobs:
           & $seven x $archive "-o$out" '解包后的ExeFS\main' -y
           $main = Join-Path $out '解包后的ExeFS\main'
           if (!(Test-Path $main)) { throw "Original EOW main NSO not found: $main" }
-          "EOW_MAIN_NSO=$main" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          [System.IO.File]::AppendAllText($env:GITHUB_ENV, "EOW_MAIN_NSO=$main`n", [System.Text.UTF8Encoding]::new($false))
       - name: Generate original EOW code and compile the four patched jump functions
         run: |
           make lasgen
           MAIN_NSO="$(cygpath -u "$EOW_MAIN_NSO")"
           build/lasgen.exe main "$MAIN_NSO" 0x7000000000 build/eow-jump-check --game eow --simd c
-          CHUNK="$(rg -l 'EOW-Assist jump B.LT site 42' build/eow-jump-check/main | head -n 1)"
+          CHUNK="$(grep -rl 'EOW-Assist jump B.LT site 42' build/eow-jump-check/main | head -n 1)"
           test -n "$CHUNK"
-          rg -q 'EOW-Assist jump B.LT site 43' "$CHUNK"
-          rg -q 'EOW-Assist jump B.LT site 44' "$CHUNK"
-          rg -q 'EOW-Assist jump B.LT site 45' "$CHUNK"
+          grep -q 'EOW-Assist jump B.LT site 43' "$CHUNK"
+          grep -q 'EOW-Assist jump B.LT site 44' "$CHUNK"
+          grep -q 'EOW-Assist jump B.LT site 45' "$CHUNK"
           clang -std=gnu11 -fsyntax-only -Iruntime "$CHUNK"
       - name: Build LGPL Windows dependencies
         run: make deps-windows
