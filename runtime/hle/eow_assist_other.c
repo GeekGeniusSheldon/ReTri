@@ -178,8 +178,12 @@ int rt_eowa_site(Cpu *c, int n) {
         return 0;
     // ---- 水下氧气 (c0e bit0) ----
     case 11:  // str x9, [x19, x8]
-        ST64(c->x[19] + c->x[8], c->x[9]);
-        if (EA_B & 1) ST32(c->x[19] + 0x1018, 0);
+        if (EA_B & 1) {
+            ST32(c->x[19] + c->x[8], (uint32_t)c->x[9]);
+            ST32(c->x[19] + 0x1018, 0);
+        } else {
+            ST64(c->x[19] + c->x[8], c->x[9]);
+        }
         return 0;
     case 12:  // ldr s0, [x20, #0x1018]
         svf(c, 0, (EA_B & 1) ? 0.0f : *(const float *)(uintptr_t)(c->x[20] + 0x1018));
