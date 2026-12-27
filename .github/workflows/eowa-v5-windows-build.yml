@@ -67,7 +67,7 @@ jobs:
           ls -lah build/dist
       - uses: actions/upload-artifact@v4
         with:
-          name: ReTri-EOWA-v5-Categorized-Windows-x64
+          name: ReTri-EOWA-v5-Categorized-CJK-Windows-x64
           path: ${{ runner.temp }}/ReTri-v5-src/ReTri-nightly-EOWA-cheats/build/dist/*-windows-x64.zip
           if-no-files-found: error
           compression-level: 0
