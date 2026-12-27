@@ -10,8 +10,8 @@ static inline uint32_t eowa_fcmp_flags(float a, float b) {
 // The original helper selects s1 for infinite jump, s0+s0 for double jump,
 // or s0 for normal jump, then executes FCMP against s1.
 static inline float eowa_jump_value(float value, float threshold, uint32_t mode) {
-    if (mode == 2) return threshold;
-    if (mode == 1) return value + value;
+    if (mode & 2u) return threshold;
+    if (mode & 1u) return value + value;
     return value;
 }
 
