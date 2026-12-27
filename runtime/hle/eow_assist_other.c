@@ -19,7 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern uint64_t input_buttons_now(void);
+extern uint64_t input_buttons_down(void);
 
 static uint64_t eowa_moon_read64(uint64_t address, void *context) {
     (void)context;
@@ -33,9 +33,9 @@ static bool eowa_moon_address_valid(uint64_t address, size_t size, void *context
     return true;
 }
 static void eowa_moon_jump_apply(void) {
-    // Atmosphere 80000002 is Switch B (bit 1). ReTri uses the same logical
-    // button bit, so this follows the player's remapped B binding on PC.
-    if (!g_settings.eowa.moon_jump || !(input_buttons_now() & (1ull << BIND_B))) return;
+    // Atmosphere 80000002 is a hidKeysDown condition for Switch B (bit 1).
+    // Use the frame-edge input mask, following the player's remapped B binding.
+    if (!g_settings.eowa.moon_jump || !(input_buttons_down() & (1ull << BIND_B))) return;
     uint64_t target = eowa_moon_jump_resolve(OTHER(EOWA_MOON_JUMP_ROOT),
                                               eowa_moon_read64, eowa_moon_address_valid, NULL);
     if (target) ST32(target, EOWA_MOON_JUMP_VALUE);
