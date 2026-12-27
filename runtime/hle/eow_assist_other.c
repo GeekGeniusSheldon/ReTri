@@ -202,8 +202,8 @@ int rt_eowa_site(Cpu *c, int n) {
     case 15: {
         if (!(EA_B & 0x20)) return 0;  // leave the original BL intact when disabled
         uint64_t resource = c->x[0];
-        c->x[30] = MAIN_BASE + (n == 14 ? 0x2106de0 : 0x21075fc);
-        guest_call(c, MAIN_BASE + 0x2104490);
+        c->x[30] = n == 14 ? OTHER(EOWA_SITE_14) + 4 : OTHER(EOWA_SITE_15) + 4;
+        guest_call(c, OTHER(EOWA_FN_RESOURCE_CALLBACK));
         st64_set(0x170, 0);
         if ((uint32_t)c->x[0] & 1u) {
             st64_set(0x170, resource);
@@ -235,7 +235,7 @@ int rt_eowa_site(Cpu *c, int n) {
         c->x[0] = c->x[19];
         c->x[1] = resource;
         c->x[2] = mode;
-        guest_call(c, MAIN_BASE + 0x2104490);
+        guest_call(c, OTHER(EOWA_FN_RESOURCE_CALLBACK));
         if (!((uint32_t)c->x[0] & 1u) || (mode & 4u)) {
             st64_set(0x170, 0);
             return 0;
@@ -345,7 +345,7 @@ int rt_eowa_site(Cpu *c, int n) {
             if (rebuild) {
                 uint64_t saved8 = c->x[8];
                 c->x[0] = object + 0x1850;
-                guest_call(c, MAIN_BASE + 0x2229900);
+                guest_call(c, OTHER(EOWA_FN_ACCESSORY_REFRESH));
                 c->x[8] = saved8;
             }
         }
@@ -519,7 +519,7 @@ int rt_eowa_site(Cpu *c, int n) {
             uint64_t saved16 = c->x[16], saved17 = c->x[17];
             c->x[0] = object;
             svf(c, 0, coordinate);
-            guest_call(c, MAIN_BASE + 0x21fa0e0);
+            guest_call(c, OTHER(EOWA_FN_MECHANISM_CALLBACK));
             c->x[0] = saved0;
             c->x[8] = saved8;
             c->x[16] = saved16;
