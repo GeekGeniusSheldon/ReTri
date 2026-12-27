@@ -72,20 +72,22 @@ static inline void svf(Cpu *c, int i, float f) {
     memcpy(&c->v[i], &f, 4);
 }
 
-// Re-evaluate the original B.LT at the four jump sites. The original subsdk2
-// helper's comparison is FCMP(s0+s0 or s1, s1); doing the predicate here also
-// avoids relying on NZCV surviving the generated-code call boundary.
-int rt_eowa_jump_branch(Cpu *c, int site) {
-    ea_sync();
-    uint32_t mode = (EA_W >> 16) & 3;
-    float value = vf(c, 0), threshold = vf(c, 1);
-    int take = eowa_jump_take_lt(value, threshold, mode);
-    const char *trace = getenv("EOWA_TRACE_JUMP");
-    if (trace && *trace && strcmp(trace, "0"))
-        fprintf(stderr, "[EOWA-JUMP] site=%d mode=%u s0=%.9g s1=%.9g take_lt=%d\\n",
-                site, mode, (double)value, (double)threshold, take);
-    return take;
+// One-shot diagnostics for the six hooks under investigation. Set
+// EOWA_TRACE_SITES=1 before launch; no logging or overhead beyond a branch otherwise.
+static void eowa_trace_site(Cpu *c, int n) {
+    if (n != 11 && n != 12 && (n < 42 || n > 45)) return;
+    const char *trace = getenv("EOWA_TRACE_SITES");
+    if (!trace || !*trace || !strcmp(trace, "0")) return;
+    static uint64_t seen;
+    uint64_t bit = (uint64_t)1 << n;
+    if (__atomic_fetch_or(&seen, bit, __ATOMIC_RELAXED) & bit) return;
+    fprintf(stderr,
+            "[EOWA-SITE] site=%d jump=%u underwater=%u s0=%.9g s1=%.9g x19=%llx x20=%llx x8=%llx x9=%llx\\n",
+            n, (EA_W >> 16) & 3u, EA_B & 1u, (double)vf(c, 0), (double)vf(c, 1),
+            (unsigned long long)c->x[19], (unsigned long long)c->x[20],
+            (unsigned long long)c->x[8], (unsigned long long)c->x[9]);
 }
+
 static inline uint32_t coin_use(uint32_t v) {
     uint32_t m = EA_W & 3;
     if (m == 0) return v;
@@ -114,6 +116,7 @@ static inline void st32_set(int off, uint32_t v) { memcpy(ea + off, &v, 4); }
 // it wanted); 1: the hook wants a branch to the site's first target (only sites 0 and 24).
 int rt_eowa_site(Cpu *c, int n) {
     ea_sync();
+    eowa_trace_site(c, n);
     switch (n) {
     // ---- 机关耐久 (c0e bit6) ----
     case 0:  // cbz w8, #0x1653134
