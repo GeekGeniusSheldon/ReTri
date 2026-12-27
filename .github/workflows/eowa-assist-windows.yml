@@ -1,4 +1,4 @@
-name: EOW-Assist Windows build (v1.1.0 full hook port)
+name: EOW-Assist Windows build (v1.1.0 full hook port + Moon Jump)
 
 on:
   push:
