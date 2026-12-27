@@ -524,7 +524,7 @@ int rt_eowa_site(Cpu *c, int n) {
             c->x[8] = saved8;
             c->x[16] = saved16;
             c->x[17] = saved17;
-            if (!(EA_B & 0x80u)) ea[0x5c] = 1;
+            ea[0x5c] = 1;
             return 0;
         }
         if (!(EA_B & 0x80u) || !ea[0x18c]) return 0;
