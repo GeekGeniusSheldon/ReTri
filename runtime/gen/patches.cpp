@@ -429,11 +429,12 @@ std::vector<uint64_t> eow_aspect_sites, eow_spot_sites;
 // site against its original instruction word; the table holds those words in site-number order (0: not ported).
 static const uint32_t eowa_words[62] = { 0x34000428, 0xb9460508, 0x39162916, 0x3912ea68, 0x1e212800, 0x1f018800, 0x1f018800, 0x1f018800, 0x29402009, 0x6a0a029f, 0xf94b6260, 0xf8286a69, 0xbd501a80, 0x6b0a013f, 0, 0, 0, 0, 0, 0, 0x4b170129, 0x51001129, 0xf90c2b18, 0, 0, 0, 0, 0, 0x0b170129, 0x0b140129, 0x12001d4a, 0x12001d4a, 0x1e270143, 0x1e270100, 0, 0x394116e9, 0xf941f000, 0x3940eb5c, 0x1e23084a, 0x1e213841, 0x1f008500, 0x0b140129, 0x1e212000, 0x1e212000, 0x1e212000, 0x1e212000, 0, 0, 0, 0xa940ad6a, 0xa940a528, 0xa940a408, 0x0b160129, 0x1b152d4a, 0xf94006eb, 0xf94006e9, 0xf94006b6, 0x91004269, 0x4b160108, 0x7100051f, 0x1e2e1009, 0x7100451f };
 std::vector<uint64_t> eowa_sites;
+static std::map<uint64_t, int> eowa_site_index;
 
 std::vector<uint64_t> eowa_site_targets(uint64_t a) {
-    int idx = 0;
-    while (idx < 62 && eowa_sites[idx] != a) idx++;
-    if (idx >= 62) return {};
+    auto found = eowa_site_index.find(a);
+    if (found == eowa_site_index.end()) return {};
+    int idx = found->second;
     switch (idx) {
     case 14: case 15: case 18: case 19: case 27: case 34: case 46: case 47:
         return {a + 4};
@@ -453,9 +454,9 @@ std::vector<uint64_t> eowa_site_targets(uint64_t a) {
 
 std::string eowa_site(Module &m, uint64_t a) {
     uint32_t w = m.image_word(a);
-    int idx = 0;
-    while (idx < 62 && eowa_sites[idx] != a) idx++;
-    if (idx >= 62) throw GenError("no EOW-Assist site for this address");
+    auto found = eowa_site_index.find(a);
+    if (found == eowa_site_index.end()) throw GenError("no EOW-Assist site for this address");
+    int idx = found->second;
     check(w == eowa_words[idx], a, w);
     if (idx == 0) {  // cbz w8, #0x1653134: the hook may want the branch taken (mechanism durability)
         int64_t imm = (w >> 5) & 0x7FFFF;
@@ -805,8 +806,11 @@ void build_other_patches(const std::string &game, const AddressTable *t, Module 
             if (a) P[a] = eow_spot;
         // (EOW-Assist, runtime/hle/eow_assist_other.c) the mod's hooks that are ported (47 of its 62 sites)
         eowa_sites.assign(62, 0);
+        eowa_site_index.clear();
         for (auto &e : *t)
             if (!e.first.compare(0, 10, "EOWA_SITE_")) eowa_sites[atoi(e.first.c_str() + 10)] = e.second;
+        for (int i = 0; i < (int)eowa_sites.size(); i++)
+            if (eowa_sites[i]) eowa_site_index[eowa_sites[i]] = i;
         for (uint64_t a : eowa_sites)
             if (a) P[a] = eowa_site;
         // (right-to-left text, runtime/arabic.cpp) hooks in the font code: the text reader's `mov w0, w8`, and calls,
