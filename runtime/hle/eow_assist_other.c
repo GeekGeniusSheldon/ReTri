@@ -82,7 +82,7 @@ static void eowa_trace_site(Cpu *c, int n) {
     uint64_t bit = (uint64_t)1 << n;
     if (__atomic_fetch_or(&seen, bit, __ATOMIC_RELAXED) & bit) return;
     fprintf(stderr,
-            "[EOWA-SITE] site=%d jump=%u underwater=%u s0=%.9g s1=%.9g x19=%llx x20=%llx x8=%llx x9=%llx\\n",
+            "[EOWA-SITE] site=%d jump=%u underwater=%u s0=%.9g s1=%.9g x19=%llx x20=%llx x8=%llx x9=%llx\n",
             n, (EA_W >> 16) & 3u, EA_B & 1u, (double)vf(c, 0), (double)vf(c, 1),
             (unsigned long long)c->x[19], (unsigned long long)c->x[20],
             (unsigned long long)c->x[8], (unsigned long long)c->x[9]);
