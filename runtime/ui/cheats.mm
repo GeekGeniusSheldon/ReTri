@@ -113,6 +113,12 @@ static void cheats_draw_eowa(void) {
             e.jump = (uint8_t)v;
             settings_save();
         }
+        bool moon = e.moon_jump != 0;
+        if (opt_toggle("Moon jump (hold B)", &moon, false,
+                       "While enabled, hold the logical B button to apply the v1.1.0 moon-jump velocity.")) {
+            e.moon_jump = moon;
+            settings_save();
+        }
         static const char *const swim[] = {LN("Normal"), LN("1.5x")};
         v = e.swim_speed > 1 ? 0 : e.swim_speed;
         if (opt_choice("Swim speed", &v, swim, 2, 0, "Swim 1.5 times as fast.")) {
