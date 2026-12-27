@@ -380,8 +380,9 @@ int rt_eowa_site(Cpu *c, int n) {
         return 0;
     }
     case 34:  // strb w8, [x29, #0x1c]; reset the nine-entry echo-object counter
+        ST8(c->x[29] + 0x1c, (uint32_t)c->x[8]);
         st32_set(0x60, 0);
-        return 0;  // generated code performs the original STRB after this reset
+        return 1;  // original STRB and counter reset are both complete
     // ---- 复制品 list (mod state, used by 复制品召唤数量) ----
     // Use a fixed-capacity slot scan rather than a monotonic count. This keeps
     // the nine entries reusable even though the original #34 lifecycle hook is
@@ -482,17 +483,22 @@ int rt_eowa_site(Cpu *c, int n) {
         c->nzcv = eowa_jump_flags(vf(c, 0), vf(c, 1), (EA_W >> 16) & 3);
         return 0;
     case 46: {  // capture the object and coordinate used by the shared grab/object filter
-        st64_set(0x50, c->x[19]);
         float coordinate = vf(c, 8);
+        uint32_t bits;
+        memcpy(&bits, &coordinate, sizeof bits);
+        ST32(c->x[8] + 0x2f4, bits);
+        st64_set(0x50, c->x[19]);
         memcpy(ea + 0x58, &coordinate, sizeof coordinate);
         st64_set(0x140, 0);
         ea[0x5c] = 0;
-        return 0;  // original STR S8 performs the coordinate store
+        return 1;  // original STR S8 and the state capture are complete
     }
-    case 47:  // capture the candidate object and its mechanism/ice classification
+    case 47: {  // capture the candidate object and its mechanism/ice classification
+        ST64(c->x[9] + 0x1460, c->x[8]);
         ea[0x5d] = (uint8_t)((uint32_t)c->x[19] & 1u);
         st64_set(0x140, c->x[9]);
-        return 0;  // original STR X8 performs the object store
+        return 1;  // original STR X8 and the state capture are complete
+    }
     case 48: {  // filter the selected object and run the mechanism/ice callback path
         c->x[8] = LD64(c->sp + 0xb0);
         uint64_t object = c->x[8];
@@ -511,9 +517,15 @@ int rt_eowa_site(Cpu *c, int n) {
         memcpy(&coordinate, ea + 0x58, sizeof coordinate);
         if (!ea[0x5d]) {
             if (!(EA_B & 0x80u) && ea[0x5c]) return 0;
+            uint64_t saved0 = c->x[0], saved8 = c->x[8];
+            uint64_t saved16 = c->x[16], saved17 = c->x[17];
             c->x[0] = object;
             svf(c, 0, coordinate);
             guest_call(c, MAIN_BASE + 0x21fa0e0);
+            c->x[0] = saved0;
+            c->x[8] = saved8;
+            c->x[16] = saved16;
+            c->x[17] = saved17;
             if (!(EA_B & 0x80u)) ea[0x5c] = 1;
             return 0;
         }
