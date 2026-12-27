@@ -305,6 +305,8 @@ PatchSet build_patches(const std::string &version_key);
 // (gen.OPTNONE: guest address -> first instruction word, checked here)
 void build_other_patches(const std::string &game, const AddressTable *t, Module &m, PatchSet &ps,
                          std::map<uint64_t, uint32_t> &optnone);
+// Extra continuation entries used by the EOW-Assist hook port.
+std::vector<uint64_t> eowa_site_targets(uint64_t site);
 // (debug, gen.py GEN_TRACE_STORE_OFF) traced stores at these comma-separated offsets; returns how many
 int add_trace_store_patches(Module &m, PatchSet &ps, const char *list);
 std::string trace_store_offsets_text();  // sorted(hex(o) for o in offs), as gen.py prints it
