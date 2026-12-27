@@ -24,8 +24,8 @@ int main(void) {
     assert(eowa_jump_take_lt(-100.0f, 0.0f, 2) == 0);
     assert(eowa_jump_take_lt(100.0f, -1.0f, 2) == 0);
 
-    // FCMP unordered and the corresponding B.LT predicate are both false.
+    // FCMP unordered is NZCV=0011; ARM B.LT tests N != V, so it is taken.
     assert(eowa_jump_flags(NAN, 0.5f, 0) == 0x30000000u);
-    assert(eowa_jump_take_lt(NAN, 0.5f, 0) == 0);
+    assert(eowa_jump_take_lt(NAN, 0.5f, 0) == 1);
     return 0;
 }
