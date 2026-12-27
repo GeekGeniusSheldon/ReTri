@@ -64,23 +64,6 @@ for p in (root / "runtime/ui/lang").glob("*.inc"):
                   if "The underwater oxygen gauge never goes down." not in line) + "\n"
     p.write_text(s, encoding="utf-8", newline="\n")
 
-# Include CJK characters used literally in UI source files in every language font atlas.
-# i18n_glyph_ranges() otherwise collects translated strings only.
-import re
-glyphs = set()
-for p in (root / "runtime/ui").rglob("*"):
-    if p.is_file() and p.suffix in {".mm", ".h", ".cpp", ".inc"}:
-        glyphs.update(re.findall(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]", p.read_text(encoding="utf-8")))
-glyph_text = "".join(sorted(glyphs))
-p = "runtime/ui/i18n.mm"
-s = read(p)
-needle = "    std::vector<bool> set(0x10000);"
-if needle not in s:
-    raise SystemExit("Could not find i18n glyph-range builder")
-if "EOWA literal UI CJK glyphs" not in s:
-    s = s.replace(needle, needle + '\n    add_text(set, R"CJK(' + glyph_text + ')CJK");  // EOWA literal UI CJK glyphs')
-write(p, s)
-
 # Replace the flat EoW cheats list with the native two-pane Settings-style category menu.
 p = "runtime/ui/cheats.mm"
 s = read(p)
@@ -241,6 +224,28 @@ static void cheats_draw_other(float scale) {
 
 '''
 s = s[:start] + new + s[end:]
+write(p, s)
+
+# Include CJK characters used literally in UI source files (including the new menu)
+# in every language font atlas. The v5 archive may differ in whitespace/signature.
+import re
+glyphs = set()
+for ui_file in (root / "runtime/ui").rglob("*"):
+    if ui_file.is_file() and ui_file.suffix in {".mm", ".h", ".cpp", ".inc"}:
+        glyphs.update(re.findall(r"[\\u3400-\\u4dbf\\u4e00-\\u9fff\\uf900-\\ufaff]", ui_file.read_text(encoding="utf-8")))
+glyph_text = "".join(sorted(glyphs))
+p = "runtime/ui/i18n.mm"
+s = read(p)
+if "EOWA literal UI CJK glyphs" not in s:
+    line = re.search(r"(?m)^\\s*std::vector<bool>\\s+set\\s*\\(\\s*0x10000(?:\\s*,\\s*false)?\\s*\\)\\s*;", s)
+    if line:
+        pos = line.end()
+        s = s[:pos] + '\\n    add_text(set, R"CJK(' + glyph_text + ')CJK");  // EOWA literal UI CJK glyphs' + s[pos:]
+    else:
+        fn = re.search(r"const ImWchar \\*i18n_glyph_ranges\\s*\\(void\\)\\s*\\{", s)
+        if not fn:
+            raise SystemExit("Could not locate i18n_glyph_ranges() in v5 archive")
+        s = s[:fn.end()] + '\\n    std::vector<bool> set(0x10000);\\n    add_text(set, R"CJK(' + glyph_text + ')CJK");  // EOWA literal UI CJK glyphs' + s[fn.end():]
 write(p, s)
 
 print("Patched V5 source:", root)
