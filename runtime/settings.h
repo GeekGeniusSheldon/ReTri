@@ -57,6 +57,7 @@ typedef struct {
     uint8_t ice_no_slip;    // 1: bypass the game's slippery-surface type check (main + 0x21efbb0)
     uint8_t sword_bow;      // 1: restore Swordfighter attack / triple-arrow resource callbacks
     uint8_t accessory_slots; // 1: enable the mod's accessory-slot state manager
+    uint8_t moon_jump;       // 1: while logical B is held, apply the v1.1.0 moon-jump velocity
 } EowAssist;
 
 typedef struct {
