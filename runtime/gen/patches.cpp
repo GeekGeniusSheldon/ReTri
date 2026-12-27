@@ -435,7 +435,7 @@ std::vector<uint64_t> eowa_site_targets(uint64_t a) {
     while (idx < 62 && eowa_sites[idx] != a) idx++;
     if (idx >= 62) return {};
     switch (idx) {
-    case 14: case 15: case 18: case 19: case 27:
+    case 14: case 15: case 18: case 19: case 27: case 34: case 46: case 47:
         return {a + 4};
     case 23:
         return {a + 0x2c};
