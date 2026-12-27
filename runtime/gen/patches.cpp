@@ -445,6 +445,22 @@ std::string eowa_site(Module &m, uint64_t a) {
                ": EOW-Assist site ", std::to_string(idx), " */");
 }
 
+// Replace the four original B.LT instructions with the exact EOW-Assist predicate.
+// The branch targets are inside their respective lifted functions (the original branch labels).
+std::string eowa_jump_branch(Module &m, uint64_t a, int site, uint32_t expected) {
+    uint32_t w = m.image_word(a);
+    check(w == expected, a, w);
+    int64_t imm = (w >> 5) & 0x7FFFF;
+    if (imm & (1 << 18)) imm -= 1 << 19;
+    uint64_t target = a + (uint64_t)(imm * 4);
+    return cat("{ extern int rt_eowa_jump_branch(Cpu *, int); if (rt_eowa_jump_branch(c, ", site,
+               ")) goto L_", hexs(target), "; }", "  /* ", ax(a), ": EOW-Assist jump B.LT site ", site, " */");
+}
+std::string eowa_jump_branch_42(Module &m, uint64_t a) { return eowa_jump_branch(m, a, 42, 0x54fffe6b); }
+std::string eowa_jump_branch_43(Module &m, uint64_t a) { return eowa_jump_branch(m, a, 43, 0x540000eb); }
+std::string eowa_jump_branch_44(Module &m, uint64_t a) { return eowa_jump_branch(m, a, 44, 0x540000cb); }
+std::string eowa_jump_branch_45(Module &m, uint64_t a) { return eowa_jump_branch(m, a, 45, 0x540089eb); }
+
 // (warp, runtime/hle/warp_other.c) the level-jump request processor (WARP_REQUEST_PROC, x0 = its object, the request at
 // +0x10): its `mov x20, x0` tells us where the request is
 std::string eow_request(Module &m, uint64_t a) {
@@ -779,6 +795,13 @@ void build_other_patches(const std::string &game, const AddressTable *t, Module 
             if (!e.first.compare(0, 10, "EOWA_SITE_")) eowa_sites[atoi(e.first.c_str() + 10)] = e.second;
         for (uint64_t a : eowa_sites)
             if (a) P[a] = eowa_site;
+        // The original subsdk2 compares s0/s1, then executes B.LT. Evaluate the
+        // branch predicate directly so infinite/double jump do not depend on NZCV
+        // propagation through a C helper call.
+        P[T("EOWA_SITE_42") + 4] = eowa_jump_branch_42;
+        P[T("EOWA_SITE_43") + 8] = eowa_jump_branch_43;
+        P[T("EOWA_SITE_44") + 4] = eowa_jump_branch_44;
+        P[T("EOWA_SITE_45") + 4] = eowa_jump_branch_45;
         // (right-to-left text, runtime/arabic.cpp) hooks in the font code: the text reader's `mov w0, w8`, and calls,
         // each checked to be a `bl` of the function the runtime takes it for. This game's only hooks: rt_hook
         // (runtime/hle/hooks.c) hands every site to arabic.cpp.
