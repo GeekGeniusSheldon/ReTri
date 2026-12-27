@@ -1,5 +1,6 @@
 name: ReTri EOWA v5 Windows x64 build
 on:
+  workflow_dispatch:
   push:
     branches:
       - build/eowa-v5-inspect
