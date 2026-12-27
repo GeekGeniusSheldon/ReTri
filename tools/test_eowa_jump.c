@@ -3,6 +3,29 @@
 #include <math.h>
 #include <stdint.h>
 
+
+typedef struct { uint64_t address[7], value[7]; size_t count; } MoonMap;
+static uint64_t moon_read64(uint64_t address, void *context) {
+    MoonMap *m = context;
+    for (size_t i = 0; i < m->count; i++) if (m->address[i] == address) return m->value[i];
+    test_moon_jump_chain();
+    return 0;
+}
+static bool moon_valid(uint64_t address, size_t size, void *context) {
+    (void)context;
+    return address >= 0x1000 && address <= 0xffff && size <= 0x10000 - address;
+}
+static void test_moon_jump_chain(void) {
+    MoonMap m = {
+        .address = {0x1000, 0x2030, 0x3048, 0x4228, 0x50b0, 0x6050, 0x7040},
+        .value   = {0x2000, 0x3000, 0x4000, 0x5000, 0x6000, 0x7000, 0x8000},
+        .count = 7
+    };
+    assert(eowa_moon_jump_resolve(0x1000, moon_read64, moon_valid, &m) == 0x8114);
+    m.value[3] = 0;  // null at the +0x228 link: no write target
+    assert(eowa_moon_jump_resolve(0x1000, moon_read64, moon_valid, &m) == 0);
+}
+
 int main(void) {
     // Normal: compare s0 with s1.
     assert(eowa_jump_flags(0.25f, 0.5f, 0) == 0x80000000u);
