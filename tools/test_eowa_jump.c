@@ -21,6 +21,8 @@ int main(void) {
     // Infinite: the original helper moves s1 into s31, so B.LT is never taken.
     assert(eowa_jump_flags(-100.0f, 0.0f, 2) == 0x60000000u);
     assert(eowa_jump_flags(100.0f, -1.0f, 2) == 0x60000000u);
+    // If both bits are set, the original helper gives infinite mode priority.
+    assert(eowa_jump_flags(-100.0f, 0.0f, 3) == 0x60000000u);
     assert(eowa_jump_take_lt(-100.0f, 0.0f, 2) == 0);
     assert(eowa_jump_take_lt(100.0f, -1.0f, 2) == 0);
 
