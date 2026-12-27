@@ -1,20 +1,31 @@
 #include "../runtime/hle/eow_assist_jump.h"
 #include <assert.h>
+#include <math.h>
 #include <stdint.h>
 
 int main(void) {
-    // Normal comparison: value against the original threshold.
-    assert(eowa_jump_flags(0.5f, 1.0f, 0) == 0x80000000u);
-    assert(eowa_jump_flags(1.0f, 1.0f, 0) == 0x60000000u);
-    assert(eowa_jump_flags(1.5f, 1.0f, 0) == 0x20000000u);
+    // Normal: compare s0 with s1.
+    assert(eowa_jump_flags(0.25f, 0.5f, 0) == 0x80000000u);
+    assert(eowa_jump_flags(0.5f, 0.5f, 0) == 0x60000000u);
+    assert(eowa_jump_flags(0.75f, 0.5f, 0) == 0x20000000u);
+    assert(eowa_jump_take_lt(0.25f, 0.5f, 0) == 1);
+    assert(eowa_jump_take_lt(0.75f, 0.5f, 0) == 0);
 
-    // Double jump doubles the threshold (1.5 < 2.0). Doubling value instead
-    // would incorrectly produce 3.0 > 1.0 and reject this case.
-    assert(eowa_jump_flags(1.5f, 1.0f, 1) == 0x80000000u);
-    assert(eowa_jump_flags(2.5f, 1.0f, 1) == 0x20000000u);
+    // Double: the original subsdk2 executes fadd s31, s0, s0 before FCMP.
+    assert(eowa_jump_flags(0.25f, 0.5f, 1) == 0x60000000u);
+    assert(eowa_jump_flags(0.1f, 0.5f, 1) == 0x80000000u);
+    assert(eowa_jump_flags(0.4f, 0.5f, 1) == 0x20000000u);
+    assert(eowa_jump_take_lt(0.25f, 0.5f, 1) == 0);
+    assert(eowa_jump_take_lt(0.1f, 0.5f, 1) == 1);
 
-    // Infinite jump forces the equality result independent of both operands.
+    // Infinite: the original helper moves s1 into s31, so B.LT is never taken.
     assert(eowa_jump_flags(-100.0f, 0.0f, 2) == 0x60000000u);
     assert(eowa_jump_flags(100.0f, -1.0f, 2) == 0x60000000u);
+    assert(eowa_jump_take_lt(-100.0f, 0.0f, 2) == 0);
+    assert(eowa_jump_take_lt(100.0f, -1.0f, 2) == 0);
+
+    // FCMP unordered and the corresponding B.LT predicate are both false.
+    assert(eowa_jump_flags(NAN, 0.5f, 0) == 0x30000000u);
+    assert(eowa_jump_take_lt(NAN, 0.5f, 0) == 0);
     return 0;
 }
