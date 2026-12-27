@@ -4,7 +4,7 @@
 // new word a branch into its own code) and keeps its settings/state in the last 0x400 bytes of main's image
 // (main+0x34d2c00): a u32 settings word at +0xc00, a second settings byte at +0xc0e and some state.
 // Here the same 62 sites are ReTri code patches (runtime/gen/patches.cpp eowa_site): the generated code calls
-// rt_eowa_site(c, n) for the hook's work, then the site's own instruction (or the goto the hook asks for).
+// rt_eowa_site(c, n) for the hook's work, then executes the original instruction or dispatches to a recovered continuation.
 //
 // Settings: the EowAssist options in g_settings (Cheats page: runtime/ui/cheats.mm; larecomp.ini eowa_<name>), built
 // into the mod's settings word / byte (ea_sync) whenever a site runs. Nothing is on by default.
@@ -19,7 +19,7 @@
 #include <string.h>
 
 // ---- the mod's scratch block (offsets are the mod's own, relative to +0xc00)
-static uint8_t ea[0x200];  // (settings word / byte from g_settings.eowa; the rest: the mod's own state)
+static uint8_t ea[0x200] __attribute__((aligned(16)));  // (settings word / byte from g_settings.eowa; the rest: the mod's own state)
 #define EA_W (*(uint32_t *)(void *)ea)         // settings word (mod +0xc00)
 #define EA_B (ea[0x0e])                        // settings byte (mod +0xc0e)
 
