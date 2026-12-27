@@ -236,6 +236,7 @@ int rt_eowa_site(Cpu *c, int n) {
         c->x[1] = resource;
         c->x[2] = mode;
         guest_call(c, OTHER(EOWA_FN_RESOURCE_CALLBACK));
+        c->x[2] = mode;  // the original hook restores W2 after the helper call
         if (!((uint32_t)c->x[0] & 1u) || (mode & 4u)) {
             st64_set(0x170, 0);
             return 0;
