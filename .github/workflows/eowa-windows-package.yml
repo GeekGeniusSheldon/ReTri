@@ -60,13 +60,13 @@ jobs:
           $main = Join-Path $out 'main.nso'
           Copy-Item $source $main -Force
           [System.IO.File]::AppendAllText($env:GITHUB_ENV, "EOW_MAIN_NSO=$main`n", [System.Text.UTF8Encoding]::new($false))
-      - name: Generate original EOW code and compile the four patched jump functions
+      - name: Generate original EOW code and compile oxygen/jump hook functions
         run: |
           make lasgen
           MAIN_NSO="$(cygpath -u "$EOW_MAIN_NSO")"
-          build/lasgen.exe main "$MAIN_NSO" 0x7000000000 build/eow-jump-check --game eow --simd c
-          for SITE in 42 43 44 45; do
-            CHUNK="$(grep -rl "EOW-Assist jump B.LT site $SITE" build/eow-jump-check | head -n 1)"
+          build/lasgen.exe main "$MAIN_NSO" 0x7000000000 build/eow-hook-check --game eow --simd c
+          for SITE in 11 12 42 43 44 45; do
+            CHUNK="$(grep -rl "EOW-Assist site $SITE" build/eow-hook-check | head -n 1)"
             test -n "$CHUNK"
             clang -std=gnu11 -fsyntax-only -Iruntime "$CHUNK"
           done
