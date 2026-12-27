@@ -42,8 +42,10 @@ static void ea_sync(void) {
     w |= (uint32_t)(s->grab_dist & 3) << 28;
     uint8_t b = 0;
     b |= (uint8_t)((s->underwater & 1) << 0);
+    b |= (uint8_t)((s->accessory_slots & 1) << 1);
     b |= (uint8_t)((s->timer_pause & 1) << 2);
     b |= (uint8_t)((s->full_hp_beam & 1) << 4);
+    b |= (uint8_t)((s->sword_bow & 1) << 5);
     b |= (uint8_t)((s->mechanism & 1) << 6);
     b |= (uint8_t)((s->ice_no_slip & 1) << 7);
     static bool env_init, has_w, has_b;  // (tests: EOWA_SET_W / EOWA_SET_B override the options)
@@ -196,15 +198,68 @@ int rt_eowa_site(Cpu *c, int n) {
         if (EA_B & 0x10) c->nzcv = 0x60000000u;
         else subs32(c, (uint32_t)c->x[9], (uint32_t)c->x[10]);
         return 0;
-    case 14:  // bl 0x2104490
-    case 15:  // same shared entry as #14
-    case 16:  // ldr x0, [x19, #8]
-    case 17:  // ldr x8, [x0, #8]
-    case 18:  // ldr x8, [x21, #0xb8]
-    case 19:  // add x11, x21, #0xb8
-        // These six sites enter one shared resource/state routine with multiple
-        // indirect callbacks and a 320x180 resource setup. Port as one unit.
-        return -1;
+    case 14:  // bl main+0x2104490: Swordfighter / triple-arrow resource callback
+    case 15: {
+        if (!(EA_B & 0x20)) return 0;  // leave the original BL intact when disabled
+        uint64_t resource = c->x[0];
+        guest_call(c, MAIN_BASE + 0x2104490);
+        st64_set(0x170, 0);
+        if ((uint32_t)c->x[0] & 1u) {
+            st64_set(0x170, resource);
+            st32_set(0x178, 2);
+            st32_set(0x17c, 3);
+        }
+        return 1;  // the guest callback above replaces the original BL
+    }
+    case 16: {  // resource completion / repeated Swordfighter callback
+        if (st64(0x170) != c->x[19]) return 0;
+        if (!(EA_B & 0x20) || LD8(c->x[19] + 0x48) != 3) {
+            st64_set(0x170, 0);
+            return 0;
+        }
+        uint32_t count = st32(0x17c) - 1u;
+        st32_set(0x17c, count);
+        if ((int32_t)count > 0) return 0;
+        if ((int32_t)count <= -4) {
+            st64_set(0x170, 0);
+            return 0;
+        }
+        uint64_t owner = LD64(c->x[19] + 8);
+        uint64_t resource = owner ? LD64(owner + 0x50) : 0;
+        if (!resource) {
+            st64_set(0x170, 0);
+            return 0;
+        }
+        uint32_t mode = st32(0x178);
+        c->x[0] = c->x[19];
+        c->x[1] = resource;
+        c->x[2] = mode;
+        guest_call(c, MAIN_BASE + 0x2104490);
+        if (!(uint32_t)c->x[0] & 1u || (mode & 4u)) {
+            st64_set(0x170, 0);
+            return 0;
+        }
+        st32_set(0x178, 4);
+        st32_set(0x17c, 3);
+        return 0;
+    }
+    case 17:  // clear the resource being tracked by #14/#15
+        st64_set(0x170, 0);
+        return 0;
+    case 18: {  // select the arrow/resource entry from the original object
+        uint64_t offset = 0xb8;
+        if (c->x[20] & 2u) offset = 0xd0;
+        if (c->x[20] & 4u) offset = 0xe8;
+        c->x[8] = LD64(c->x[21] + offset);
+        return 1;  // skip the original fixed-offset LDR
+    }
+    case 19: {  // matching base address for the selected arrow/resource entry
+        uint64_t offset = 0xb8;
+        if (c->x[20] & 2u) offset = 0xd0;
+        if (c->x[20] & 4u) offset = 0xe8;
+        c->x[11] = c->x[21] + offset;
+        return 1;  // skip the original fixed-offset ADD
+    }
     // ---- 限时挑战计时 (c0e bit2) ----
     case 20: {  // sub w9, w9, w23
         uint32_t v = (uint32_t)c->x[23];
@@ -227,13 +282,75 @@ int rt_eowa_site(Cpu *c, int n) {
         // fragment that depended on that pointer; preserve the original store.
         ST64(c->x[24] + 0x1850, c->x[24]);
         return 0;
-    case 23:  // strb wzr, [x15, #0x1f]!
-    case 24:  // cbz w8, #0x25080b4
-    case 25:  // ldr w8, [x19, #0x40]
-    case 26:  // ldr x8, [x19]
-    case 27:  // ldr x21, [x8, #0x1600]
-        // These are entry points into one shared save/slot state routine.
-        return -1;
+    case 23: {  // accessory-slot scan: consume the selected slot when its bit is active
+        if ((EA_B & 2u) && (st32(0x180) & (uint32_t)c->x[14])) {
+            uint64_t address = c->x[15] + 0x1f;
+            ST8(address, 0);
+            c->x[15] = address;
+            return 1;  // branch to the accessory-slot continuation
+        }
+        return 0;  // original pre-indexed STRB and fall-through
+    }
+    case 24:  // accessory slots: bypass the one-slot path while enabled
+        return (EA_B & 2u) ? 1 : 0;
+    case 25: {  // build the active accessory mask for the current item
+        uint32_t mask = 0;
+        if ((EA_B & 2u) && st64(0x20) == c->x[19])
+            mask = st32(0x180) & LD32(c->x[19] + 0x2c) & 0x0fffffffu;
+        c->x[15] = mask;
+        return 0;  // original LDR W8 still supplies the item field
+    }
+    case 26: {  // consume the lowest set accessory bit and loop back to #25
+        uint32_t mask = (uint32_t)c->x[15];
+        if (!mask) return 0;  // original LDR X8 handles the empty-mask path
+        uint32_t lowest = (0u - mask) & mask;
+        c->x[15] = mask ^ lowest;
+        return 1;  // loop back to the slot-mask continuation
+    }
+    case 27: {  // accessory object lifecycle / slot-mask synchronization
+        c->x[21] = LD64(c->x[8] + 0x1600);
+        uint64_t saved16 = c->x[16], saved17 = c->x[17];
+        uint64_t object = c->x[21];
+        bool enabled = (EA_B & 2u) != 0;
+        bool has_previous = st64(0x20) != 0;
+        if (enabled || has_previous) {
+            if (!object || LD64(object + 0x1850) != object) {
+                c->x[16] = saved16;
+                c->x[17] = saved17;
+                return 1;
+            }
+            bool rebuild = false;
+            if (enabled) {
+                uint64_t previous = st64(0x20);
+                uint32_t current_mask = LD32(object + 0x187c);
+                if (previous != object) {
+                    st32_set(0x180, 0);
+                    rebuild = true;
+                } else if (st32(0x28) != current_mask) {
+                    rebuild = true;
+                }
+                if (rebuild) {
+                    st64_set(0x20, object);
+                    st32_set(0x28, current_mask);
+                    st32_set(0x180, st32(0x180) & current_mask);
+                }
+            } else {
+                uint64_t previous = st64(0x20);
+                st32_set(0x180, 0);
+                st64_set(0x20, 0);
+                rebuild = previous == object;
+            }
+            if (rebuild) {
+                uint64_t saved8 = c->x[8];
+                c->x[0] = object + 0x1850;
+                guest_call(c, MAIN_BASE + 0x2229900);
+                c->x[8] = saved8;
+            }
+        }
+        c->x[16] = saved16;
+        c->x[17] = saved17;
+        return 1;  // the hook loaded X21 and continues at the next main instruction
+    }
     // ---- 卢比获取倍率 (w bits 22-24) ----
     case 28:  // add w9, w9, w23
         c->x[9] = (uint32_t)c->x[9] + rupee_mult((uint32_t)c->x[23]);
@@ -261,11 +378,9 @@ int rt_eowa_site(Cpu *c, int n) {
         svf(c, 0, f);
         return 0;
     }
-    case 34:  // strb w8, [x29, #0x1c]
-        // The original hook is a multi-stage save/state initialization routine,
-        // not merely a counter clear. It is deliberately left unhooked until its
-        // external callbacks and lifecycle can be ported safely.
-        return -1;
+    case 34:  // strb w8, [x29, #0x1c]; reset the nine-entry echo-object counter
+        st32_set(0x60, 0);
+        return 0;  // generated code performs the original STRB after this reset
     // ---- 复制品 list (mod state, used by 复制品召唤数量) ----
     // Use a fixed-capacity slot scan rather than a monotonic count. This keeps
     // the nine entries reusable even though the original #34 lifecycle hook is
@@ -365,12 +480,67 @@ int rt_eowa_site(Cpu *c, int n) {
     case 45:
         c->nzcv = eowa_jump_flags(vf(c, 0), vf(c, 1), (EA_W >> 16) & 3);
         return 0;
-    case 46:  // str s8, [x8, #0x2f4]
-    case 47:  // str x8, [x9, #0x1460]
-    case 48:  // ldr x8, [sp, #0xb0]
-        // These join #8/#9 in a shared object/coordinate search path; the
-        // original routine performs multi-stage range filtering and callbacks.
-        return -1;
+    case 46: {  // capture the object and coordinate used by the shared grab/object filter
+        st64_set(0x50, c->x[19]);
+        float coordinate = vf(c, 8);
+        memcpy(ea + 0x58, &coordinate, sizeof coordinate);
+        st64_set(0x140, 0);
+        ea[0x5c] = 0;
+        return 0;  // original STR S8 performs the coordinate store
+    }
+    case 47:  // capture the candidate object and its mechanism/ice classification
+        ea[0x5d] = (uint8_t)((uint32_t)c->x[19] & 1u);
+        st64_set(0x140, c->x[9]);
+        return 0;  // original STR X8 performs the object store
+    case 48: {  // filter the selected object and run the mechanism/ice callback path
+        c->x[8] = LD64(c->sp + 0xb0);
+        uint64_t object = c->x[8];
+        if (st64(0x140) == object) st64_set(0x140, 0);
+        if (st64(0x50) != object) return 0;
+        uint16_t stage = (uint16_t)(LD16(object + 0x14aa) - 1u);
+        if (stage != 0) {
+            st64_set(0x50, 0);
+            return 0;
+        }
+        if (!(EA_B & 0xc0u)) return 0;
+        if (!LD64(object + 0x3b8)) return 0;
+        uint32_t surface = LD32(object + 0x17cc);
+        if (!surface || (int32_t)surface < 0) return 0;
+        float coordinate;
+        memcpy(&coordinate, ea + 0x58, sizeof coordinate);
+        if (!ea[0x5d]) {
+            if (!(EA_B & 0x80u) && ea[0x5c]) return 0;
+            c->x[0] = object;
+            svf(c, 0, coordinate);
+            guest_call(c, MAIN_BASE + 0x21fa0e0);
+            if (!(EA_B & 0x80u)) ea[0x5c] = 1;
+            return 0;
+        }
+        if (!(EA_B & 0x80u) || !ea[0x18c]) return 0;
+
+        // Recreate the original subsdk2 stack frame before tail-entering the
+        // main+0x21fa110 continuation (the mod does not call the function
+        // entry at +0x21fa0e0 on this ice-specific path).
+        c->sp -= 0x10;
+        ST64(c->sp, c->x[16]);
+        ST64(c->sp + 8, c->x[17]);
+        c->x[16] = (uint64_t)(uintptr_t)ea;
+        c->sp -= 0x50;
+        ST64(c->sp, c->x[29]);
+        ST64(c->sp + 8, c->x[30]);
+        c->x[29] = c->sp;
+        ST64(c->sp + 0x10, c->x[19]);
+        ST64(c->sp + 0x18, c->x[20]);
+        ST64(c->sp + 0x20, c->x[21]);
+        ST64(c->sp + 0x28, c->x[22]);
+        ST64(c->sp + 0x30, (uint64_t)c->v[8]);
+        ST64(c->sp + 0x38, c->x[0]);
+        ST64(c->sp + 0x40, c->x[8]);
+        ST64(c->sp + 0x48, c->x[16]);
+        c->x[19] = object;
+        svf(c, 8, coordinate);
+        return 1;  // tail-enter the recovered main+0x21fa110 continuation
+    }
     // ---- 骑马冲刺冷却 (w bits 20-21) ----
     case 49: {  // ldp x10, x11, [x11, #8]
         uint64_t a = LD64(c->x[11] + 8), b = LD64(c->x[11] + 16);
