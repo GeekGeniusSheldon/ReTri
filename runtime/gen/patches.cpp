@@ -447,16 +447,20 @@ std::string eowa_site(Module &m, uint64_t a) {
 
 // Replace the four original B.LT instructions with the exact EOW-Assist predicate.
 // The branch targets are inside their respective lifted functions (the original branch labels).
-std::string eowa_jump_branch(Module &m, uint64_t a, int site, uint32_t expected) {
+std::string eowa_jump_branch(Module &m, uint64_t a, int site, uint32_t expected, bool dispatch = false) {
     uint32_t w = m.image_word(a);
     check(w == expected, a, w);
     int64_t imm = (w >> 5) & 0x7FFFF;
     if (imm & (1 << 18)) imm -= 1 << 19;
     uint64_t target = a + (uint64_t)(imm * 4);
+    if (dispatch)
+        return cat("{ extern int rt_eowa_jump_branch(Cpu *, int); if (rt_eowa_jump_branch(c, ", site,
+                   ")) { c->pc = ", ax(target), "ull; rt_dispatch(c); return; } }",
+                   "  /* ", ax(a), ": EOW-Assist jump B.LT site ", site, " */");
     return cat("{ extern int rt_eowa_jump_branch(Cpu *, int); if (rt_eowa_jump_branch(c, ", site,
                ")) goto L_", hexs(target), "; }", "  /* ", ax(a), ": EOW-Assist jump B.LT site ", site, " */");
 }
-std::string eowa_jump_branch_42(Module &m, uint64_t a) { return eowa_jump_branch(m, a, 42, 0x54fffe6b); }
+std::string eowa_jump_branch_42(Module &m, uint64_t a) { return eowa_jump_branch(m, a, 42, 0x54fffe6b, true); }
 std::string eowa_jump_branch_43(Module &m, uint64_t a) { return eowa_jump_branch(m, a, 43, 0x540000eb); }
 std::string eowa_jump_branch_44(Module &m, uint64_t a) { return eowa_jump_branch(m, a, 44, 0x540000cb); }
 std::string eowa_jump_branch_45(Module &m, uint64_t a) { return eowa_jump_branch(m, a, 45, 0x540089eb); }
