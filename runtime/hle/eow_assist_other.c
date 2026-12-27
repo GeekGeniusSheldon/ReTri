@@ -71,6 +71,21 @@ static inline void svf(Cpu *c, int i, float f) {
     c->v[i] = 0;
     memcpy(&c->v[i], &f, 4);
 }
+
+// Re-evaluate the original B.LT at the four jump sites. The original subsdk2
+// helper's comparison is FCMP(s0+s0 or s1, s1); doing the predicate here also
+// avoids relying on NZCV surviving the generated-code call boundary.
+int rt_eowa_jump_branch(Cpu *c, int site) {
+    ea_sync();
+    uint32_t mode = (EA_W >> 16) & 3;
+    float value = vf(c, 0), threshold = vf(c, 1);
+    int take = eowa_jump_take_lt(value, threshold, mode);
+    const char *trace = getenv("EOWA_TRACE_JUMP");
+    if (trace && *trace && strcmp(trace, "0"))
+        fprintf(stderr, "[EOWA-JUMP] site=%d mode=%u s0=%.9g s1=%.9g take_lt=%d\\n",
+                site, mode, (double)value, (double)threshold, take);
+    return take;
+}
 static inline uint32_t coin_use(uint32_t v) {
     uint32_t m = EA_W & 3;
     if (m == 0) return v;
