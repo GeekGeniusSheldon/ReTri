@@ -1,0 +1,64 @@
+name: ReTri EOWA v5 Windows x64 build
+on:
+  push:
+    branches:
+      - build/eowa-v5-inspect
+permissions:
+  contents: read
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: LF line endings
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - name: Extract v5 source archive
+        shell: pwsh
+        run: |
+          $src = Join-Path $env:RUNNER_TEMP "ReTri-v5-src"
+          New-Item -ItemType Directory -Force -Path $src | Out-Null
+          Expand-Archive -LiteralPath "ReTri-nightly-EOWA-cheats-v5.zip" -DestinationPath $src -Force
+          $root = Join-Path $src "ReTri-nightly-EOWA-cheats"
+          foreach ($f in @("Makefile", "runtime/hle/eow_assist_other.c", "runtime/game_addresses/eow_v1_1_0.h", "docs/BUILD-windows.md")) {
+            if (!(Test-Path (Join-Path $root $f))) { throw "Required v5 source file missing: $f" }
+          }
+          Write-Host "=== v5 Windows build instructions ==="
+          Get-Content (Join-Path $root "docs/BUILD-windows.md")
+          Write-Host "=== v5 EOW Assist source ==="
+          Get-Item (Join-Path $root "runtime/hle/eow_assist_other.c") | Format-List FullName,Length
+          Write-Host "=== v5 game address header ==="
+          Get-Item (Join-Path $root "runtime/game_addresses/eow_v1_1_0.h") | Format-List FullName,Length
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          location: C:\\ci-msys2
+          update: true
+          install: make git curl tar xz diffutils zip unzip
+          pacboy: clang:p lld:p binutils:p sdl3:p vulkan-devel:p shaderc:p spirv-tools:p pkgconf:p vulkan-memory-allocator:p nasm:p cmake:p ninja:p uasm:p
+      - name: Windows dependencies
+        run: |
+          cd "$(cygpath -u "$RUNNER_TEMP")/ReTri-v5-src/ReTri-nightly-EOWA-cheats"
+          make deps-windows
+      - name: Compiler for the player's machine
+        run: |
+          cd "$(cygpath -u "$RUNNER_TEMP")/ReTri-v5-src/ReTri-nightly-EOWA-cheats"
+          tools/fetch_zig.sh
+      - name: Build Windows x64 package
+        run: |
+          cd "$(cygpath -u "$RUNNER_TEMP")/ReTri-v5-src/ReTri-nightly-EOWA-cheats"
+          make -j"$(nproc)" dist
+      - name: Verify package has no game files
+        run: |
+          cd "$(cygpath -u "$RUNNER_TEMP")/ReTri-v5-src/ReTri-nightly-EOWA-cheats"
+          tools/check_no_game_files.sh build/dist/*-windows-x64.zip
+          ls -lah build/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReTri-EOWA-v5-Windows-x64
+          path: ${{ runner.temp }}/ReTri-v5-src/ReTri-nightly-EOWA-cheats/build/dist/*-windows-x64.zip
+          if-no-files-found: error
+          compression-level: 0
