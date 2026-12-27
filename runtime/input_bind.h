@@ -116,7 +116,7 @@ int bind_pad_from_name(const char *name);
 // Button prompts (runtime/nvn/texpatch.c): the controller button now driving Switch input `slot` (BIND_A..)
 int bind_prompt_host(int slot);
 
-// Logical button masks: currently held, or newly pressed in this rendered frame.
+// Logical button masks: currently held, or newly pressed (one-shot, independent of game polling).
 uint64_t input_buttons_now(void);
 uint64_t input_buttons_pressed(void);
 
