@@ -8,7 +8,6 @@ typedef struct { uint64_t address[7], value[7]; size_t count; } MoonMap;
 static uint64_t moon_read64(uint64_t address, void *context) {
     MoonMap *m = context;
     for (size_t i = 0; i < m->count; i++) if (m->address[i] == address) return m->value[i];
-    test_moon_jump_chain();
     return 0;
 }
 static bool moon_valid(uint64_t address, size_t size, void *context) {
@@ -52,5 +51,6 @@ int main(void) {
     // FCMP unordered is NZCV=0011; ARM B.LT tests N != V, so it is taken.
     assert(eowa_jump_flags(NAN, 0.5f, 0) == 0x30000000u);
     assert(eowa_jump_take_lt(NAN, 0.5f, 0) == 1);
+    test_moon_jump_chain();
     return 0;
 }
