@@ -483,7 +483,9 @@ int rt_eowa_site(Cpu *c, int n) {
     case 43:
     case 44:
     case 45:
-        c->nzcv = eowa_jump_flags(vf(c, 0), vf(c, 1), (EA_W >> 16) & 3);
+        // The original FCMP instruction still executes after this hook. Change
+        // its left operand, rather than pre-setting NZCV which FCMP would erase.
+        svf(c, 0, eowa_jump_value(vf(c, 0), vf(c, 1), (EA_W >> 16) & 3));
         return 0;
     case 46: {  // capture the object and coordinate used by the shared grab/object filter
         float coordinate = vf(c, 8);
