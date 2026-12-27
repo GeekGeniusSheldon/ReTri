@@ -436,7 +436,7 @@ std::vector<uint64_t> eowa_site_targets(uint64_t a) {
     if (found == eowa_site_index.end()) return {};
     int idx = found->second;
     switch (idx) {
-    case 14: case 15: case 18: case 19: case 22: case 27: case 34: case 46: case 47:
+    case 14: case 15: case 18: case 19: case 22: case 27: case 34: case 42: case 43: case 44: case 45: case 46: case 47:
         return {a + 4};
     case 23:
         return {a + 0x2c};
