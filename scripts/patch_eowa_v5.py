@@ -237,8 +237,7 @@ glyph_text = "".join(sorted(glyphs))
 p = "runtime/ui/i18n.mm"
 s = read(p)
 if "EOWA literal UI CJK glyphs" not in s:
-    # Some v5 snapshots build the ranges from an immutable base_set(lang)
-    # rather than declaring a fresh vector<bool>. Make a mutable copy in-place.
+    # v5 archive compatibility: copy the base ranges before adding literal CJK glyphs.
     mutable = re.search(r"(?m)^\s*std::vector<bool>\s+set\s*\(\s*0x10000(?:\s*,\s*false)?\s*\)\s*;", s)
     if mutable:
         pos = mutable.end()
