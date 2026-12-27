@@ -430,17 +430,18 @@ std::vector<uint64_t> eow_aspect_sites, eow_spot_sites;
 static const uint32_t eowa_words[62] = { 0x34000428, 0xb9460508, 0x39162916, 0x3912ea68, 0x1e212800, 0x1f018800, 0x1f018800, 0x1f018800, 0x29402009, 0x6a0a029f, 0xf94b6260, 0xf8286a69, 0xbd501a80, 0x6b0a013f, 0x97fff5ad, 0x97fff3a6, 0xf9400660, 0xf9400408, 0xf9405ea8, 0x9102e2ab, 0x4b170129, 0x51001129, 0xf90c2b18, 0x3801fdff, 0x340012a8, 0xb9404268, 0xf9400268, 0xf94b0115, 0x0b170129, 0x0b140129, 0x12001d4a, 0x12001d4a, 0x1e270143, 0x1e270100, 0x390073a8, 0x394116e9, 0xf941f000, 0x3940eb5c, 0x1e23084a, 0x1e213841, 0x1f008500, 0x0b140129, 0x1e212000, 0x1e212000, 0x1e212000, 0x1e212000, 0xbd02f508, 0xf90a3128, 0xf9405be8, 0xa940ad6a, 0xa940a528, 0xa940a408, 0x0b160129, 0x1b152d4a, 0xf94006eb, 0xf94006e9, 0xf94006b6, 0x91004269, 0x4b160108, 0x7100051f, 0x1e2e1009, 0x7100451f };
 std::vector<uint64_t> eowa_sites;
 static std::map<uint64_t, int> eowa_site_index;
+static uint64_t eowa_resource_callback, eowa_mechanism_callback, eowa_accessory_refresh;
 
 std::vector<uint64_t> eowa_site_call_targets_internal(uint64_t a) {
     auto found = eowa_site_index.find(a);
     if (found == eowa_site_index.end()) return {};
     switch (found->second) {
     case 14: case 15: case 16:
-        return {A("EOWA_FN_RESOURCE_CALLBACK")};
+        return eowa_resource_callback ? std::vector<uint64_t>{eowa_resource_callback} : std::vector<uint64_t>{};
     case 27:
-        return {A("EOWA_FN_ACCESSORY_REFRESH")};
+        return eowa_accessory_refresh ? std::vector<uint64_t>{eowa_accessory_refresh} : std::vector<uint64_t>{};
     case 48:
-        return {A("EOWA_FN_MECHANISM_CALLBACK")};
+        return eowa_mechanism_callback ? std::vector<uint64_t>{eowa_mechanism_callback} : std::vector<uint64_t>{};
     default:
         return {};
     }
@@ -827,9 +828,12 @@ void build_other_patches(const std::string &game, const AddressTable *t, Module 
             if (a) P[a] = eow_aspect;
         for (uint64_t a : eow_spot_sites)
             if (a) P[a] = eow_spot;
-        // (EOW-Assist, runtime/hle/eow_assist_other.c) the mod's hooks that are ported (47 of its 62 sites)
+        // (EOW-Assist, runtime/hle/eow_assist_other.c) all 62 hooks from the v1.1.0 mod
         eowa_sites.assign(62, 0);
         eowa_site_index.clear();
+        eowa_resource_callback = T("EOWA_FN_RESOURCE_CALLBACK");
+        eowa_mechanism_callback = T("EOWA_FN_MECHANISM_CALLBACK");
+        eowa_accessory_refresh = T("EOWA_FN_ACCESSORY_REFRESH");
         for (auto &e : *t)
             if (!e.first.compare(0, 10, "EOWA_SITE_")) eowa_sites[atoi(e.first.c_str() + 10)] = e.second;
         for (int i = 0; i < (int)eowa_sites.size(); i++)
