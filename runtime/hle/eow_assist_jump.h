@@ -1,4 +1,4 @@
-// EOW-Assist jump comparison semantics, derived from the v1.1.0 settings table.
+// EOW-Assist jump comparison semantics, recovered from the v1.1.0 subsdk2 helper.
 #pragma once
 #include <stdint.h>
 
@@ -7,10 +7,22 @@ static inline uint32_t eowa_fcmp_flags(float a, float b) {
     return a == b ? 0x60000000u : a < b ? 0x80000000u : 0x20000000u;
 }
 
-// The mod's documented option is a doubled comparison threshold, not a doubled
-// measured value. Infinite jump makes the comparison equal unconditionally.
+// The original helper selects s1 for infinite jump, s0+s0 for double jump,
+// or s0 for normal jump, then executes FCMP against s1.
+static inline float eowa_jump_value(float value, float threshold, uint32_t mode) {
+    if (mode == 2) return threshold;
+    if (mode == 1) return value + value;
+    return value;
+}
+
 static inline uint32_t eowa_jump_flags(float value, float threshold, uint32_t mode) {
-    if (mode == 2) return 0x60000000u;
-    if (mode == 1) threshold *= 2.0f;
-    return eowa_fcmp_flags(value, threshold);
+    return eowa_fcmp_flags(eowa_jump_value(value, threshold, mode), threshold);
+}
+
+// The four original FCMP instructions are followed by B.LT. This evaluates
+// that exact branch predicate directly, avoiding dependence on NZCV transport.
+static inline int eowa_jump_take_lt(float value, float threshold, uint32_t mode) {
+    if (mode == 2) return 0;
+    if (mode == 1) value = value + value;
+    return value < threshold;
 }
