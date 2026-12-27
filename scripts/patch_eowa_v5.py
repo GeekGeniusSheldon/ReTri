@@ -69,8 +69,8 @@ p = "runtime/ui/cheats.mm"
 s = read(p)
 if '#include "imgui_internal.h"' not in s:
     s = s.replace('#include "imgui.h"\n', '#include "imgui.h"\n#include "imgui_internal.h"\n')
-if "bool ui_text_busy(void);" not in s:
-    s = s.replace("void hud_hearts_refresh(void);\n", "void hud_hearts_refresh(void);\nbool ui_text_busy(void);\n")
+if '#include "osk.h"' not in s:
+    s = s.replace('#include "i18n.h"\n', '#include "i18n.h"\n#include "osk.h"\n')
 start = s.find("// EOW-Assist (runtime/hle/eow_assist_other.c): the Switch mod's options, applied by the generated code patches")
 end = s.find('extern "C" void cheats_draw(float scale)', start)
 if start < 0 or end < 0:
