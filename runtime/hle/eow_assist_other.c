@@ -118,7 +118,7 @@ static inline void st32_set(int off, uint32_t v) { memcpy(ea + off, &v, 4); }
 #define EA_VT0 (OTHER(EOWA_VT0))
 
 // ---- the sites. Returns 0: the generated code runs the site's own instruction next (the hook already did what
-// it wanted); 1: the hook wants a branch to the site's first target (only sites 0 and 24).
+// it wanted); positive values select a recovered continuation in runtime/gen/patches.cpp.
 int rt_eowa_site(Cpu *c, int n) {
     ea_sync();
     eowa_trace_site(c, n);
