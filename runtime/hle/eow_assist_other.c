@@ -78,9 +78,12 @@ static void eowa_trace_site(Cpu *c, int n) {
     if (n != 11 && n != 12 && (n < 42 || n > 45)) return;
     const char *trace = getenv("EOWA_TRACE_SITES");
     if (!trace || !*trace || !strcmp(trace, "0")) return;
-    static uint64_t seen;
-    uint64_t bit = (uint64_t)1 << n;
-    if (__atomic_fetch_or(&seen, bit, __ATOMIC_RELAXED) & bit) return;
+    // Log once for each jump/oxygen setting combination, so toggling options
+    // after the game starts produces a second diagnostic line.
+    static uint8_t seen[62];
+    uint32_t key = ((EA_W >> 16) & 3u) | ((uint32_t)(EA_B & 1u) << 2);
+    uint8_t bit = (uint8_t)(1u << key);
+    if (__atomic_fetch_or(&seen[n], bit, __ATOMIC_RELAXED) & bit) return;
     fprintf(stderr,
             "[EOWA-SITE] site=%d jump=%u underwater=%u s0=%.9g s1=%.9g x19=%llx x20=%llx x8=%llx x9=%llx\n",
             n, (EA_W >> 16) & 3u, EA_B & 1u, (double)vf(c, 0), (double)vf(c, 1),
