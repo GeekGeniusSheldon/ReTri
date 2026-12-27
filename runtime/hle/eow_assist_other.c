@@ -235,7 +235,7 @@ int rt_eowa_site(Cpu *c, int n) {
         c->x[1] = resource;
         c->x[2] = mode;
         guest_call(c, MAIN_BASE + 0x2104490);
-        if (!(uint32_t)c->x[0] & 1u || (mode & 4u)) {
+        if (!((uint32_t)c->x[0] & 1u) || (mode & 4u)) {
             st64_set(0x170, 0);
             return 0;
         }
@@ -538,6 +538,7 @@ int rt_eowa_site(Cpu *c, int n) {
         ST64(c->sp + 0x40, c->x[8]);
         ST64(c->sp + 0x48, c->x[16]);
         c->x[19] = object;
+        c->x[17] = ea[0x18c];
         svf(c, 8, coordinate);
         return 1;  // tail-enter the recovered main+0x21fa110 continuation
     }
