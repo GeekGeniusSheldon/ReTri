@@ -277,12 +277,13 @@ int rt_eowa_site(Cpu *c, int n) {
     case 21:  // sub w9, w9, #4
         c->x[9] = (uint32_t)c->x[9] - ((EA_B & 4) ? 0u : 4u);
         return 0;
-    case 22:  // str x24, [x24, #0x1850]
-        // #23-27 own the companion state pointer in the original MOD. They are
-        // intentionally not hooked yet, so do not run the dead state-machine
-        // fragment that depended on that pointer; preserve the original store.
+    case 22:  // accessory object change: reset the remembered slot mask when the owner changes
         ST64(c->x[24] + 0x1850, c->x[24]);
-        return 0;
+        if (st64(0x20) == c->x[24]) {
+            st32_set(0x180, 0);
+            st64_set(0x20, 0);
+        }
+        return 1;  // original STR and companion-state reset are complete
     case 23: {  // accessory-slot scan: consume the selected slot when its bit is active
         if ((EA_B & 2u) && (st32(0x180) & (uint32_t)c->x[14])) {
             uint64_t address = c->x[15] + 0x1f;
