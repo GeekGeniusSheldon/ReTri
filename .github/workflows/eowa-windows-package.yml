@@ -66,7 +66,7 @@ jobs:
           MAIN_NSO="$(cygpath -u "$EOW_MAIN_NSO")"
           build/lasgen.exe main "$MAIN_NSO" 0x7000000000 build/eow-jump-check --game eow --simd c
           for SITE in 42 43 44 45; do
-            CHUNK="$(grep -rl "EOW-Assist jump B.LT site $SITE" build/eow-jump-check/main | head -n 1)"
+            CHUNK="$(grep -rl "EOW-Assist jump B.LT site $SITE" build/eow-jump-check | head -n 1)"
             test -n "$CHUNK"
             clang -std=gnu11 -fsyntax-only -Iruntime "$CHUNK"
           done
