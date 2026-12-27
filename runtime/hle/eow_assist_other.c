@@ -372,25 +372,43 @@ int rt_eowa_site(Cpu *c, int n) {
         // original routine performs multi-stage range filtering and callbacks.
         return -1;
     // ---- 骑马冲刺冷却 (w bits 20-21) ----
+    // Level 0 must be a byte-for-byte semantic equivalent of the original LDP.
+    // In particular, do not clamp the second loaded value when the cheat is off:
+    // the game may legitimately use a pair where the second value is below the first.
     case 49: {  // ldp x10, x11, [x11, #8]
         uint64_t a = LD64(c->x[11] + 8), b = LD64(c->x[11] + 16);
-        int64_t nb = (int64_t)b - ((int64_t)((EA_W >> 20) & 3) << 5);
-        if (nb < (int64_t)a) nb = (int64_t)a;
-        c->x[10] = a, c->x[11] = (uint64_t)nb;
+        uint32_t level = (EA_W >> 20) & 3;
+        uint64_t adjusted = b;
+        if (level) {
+            int64_t nb = (int64_t)b - ((int64_t)level << 5);
+            if (nb < (int64_t)a) nb = (int64_t)a;
+            adjusted = (uint64_t)nb;
+        }
+        c->x[10] = a, c->x[11] = adjusted;
         return 0;
     }
     case 50: {  // ldp x8, x9, [x9, #8]
         uint64_t a = LD64(c->x[9] + 8), b = LD64(c->x[9] + 16);
-        int64_t nb = (int64_t)b - ((int64_t)((EA_W >> 20) & 3) << 5);
-        if (nb < (int64_t)a) nb = (int64_t)a;
-        c->x[8] = a, c->x[9] = (uint64_t)nb;
+        uint32_t level = (EA_W >> 20) & 3;
+        uint64_t adjusted = b;
+        if (level) {
+            int64_t nb = (int64_t)b - ((int64_t)level << 5);
+            if (nb < (int64_t)a) nb = (int64_t)a;
+            adjusted = (uint64_t)nb;
+        }
+        c->x[8] = a, c->x[9] = adjusted;
         return 0;
     }
     case 51: {  // ldp x8, x9, [x0, #8]
         uint64_t a = LD64(c->x[0] + 8), b = LD64(c->x[0] + 16);
-        int64_t nb = (int64_t)b - ((int64_t)((EA_W >> 20) & 3) << 5);
-        if (nb < (int64_t)a) nb = (int64_t)a;
-        c->x[8] = a, c->x[9] = (uint64_t)nb;
+        uint32_t level = (EA_W >> 20) & 3;
+        uint64_t adjusted = b;
+        if (level) {
+            int64_t nb = (int64_t)b - ((int64_t)level << 5);
+            if (nb < (int64_t)a) nb = (int64_t)a;
+            adjusted = (uint64_t)nb;
+        }
+        c->x[8] = a, c->x[9] = adjusted;
         return 0;
     }
     case 52:  // add w9, w9, w22
