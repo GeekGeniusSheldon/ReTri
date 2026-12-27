@@ -12,11 +12,34 @@
 #include "../rt.h"
 #include "../game_addresses.h"
 #include "../settings.h"
+#include "../input_bind.h"
 #include "eow_assist_jump.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+extern uint64_t input_buttons_now(void);
+
+static uint64_t eowa_moon_read64(uint64_t address, void *context) {
+    (void)context;
+    return LD64(address);
+}
+static bool eowa_moon_address_valid(uint64_t address, size_t size, void *context) {
+    (void)context;
+    if (address < GUEST_LO || address > GUEST_HI || size > GUEST_HI - address) return false;
+    if (size == 8 && (address & 7u)) return false;
+    if (size == 4 && (address & 3u)) return false;
+    return true;
+}
+static void eowa_moon_jump_apply(void) {
+    // Atmosphere 80000002 is Switch B (bit 1). ReTri uses the same logical
+    // button bit, so this follows the player's remapped B binding on PC.
+    if (!g_settings.eowa.moon_jump || !(input_buttons_now() & (1ull << BIND_B))) return;
+    uint64_t target = eowa_moon_jump_resolve(OTHER(EOWA_MOON_JUMP_ROOT),
+                                              eowa_moon_read64, eowa_moon_address_valid, NULL);
+    if (target) ST32(target, EOWA_MOON_JUMP_VALUE);
+}
 
 // ---- the mod's scratch block (offsets are the mod's own, relative to +0xc00)
 static uint8_t ea[0x200] __attribute__((aligned(16)));  // (settings word / byte from g_settings.eowa; the rest: the mod's own state)
@@ -483,6 +506,7 @@ int rt_eowa_site(Cpu *c, int n) {
     case 43:
     case 44:
     case 45:
+        eowa_moon_jump_apply();
         // The subsdk2 helper compares its selected value in S31, restores Q31,
         // and returns NZCV; the hook then skips the original FCMP instruction.
         c->nzcv = eowa_jump_flags(vf(c, 0), vf(c, 1), (EA_W >> 16) & 3);
