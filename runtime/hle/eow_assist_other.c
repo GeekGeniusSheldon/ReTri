@@ -202,6 +202,7 @@ int rt_eowa_site(Cpu *c, int n) {
     case 15: {
         if (!(EA_B & 0x20)) return 0;  // leave the original BL intact when disabled
         uint64_t resource = c->x[0];
+        c->x[30] = MAIN_BASE + (n == 14 ? 0x2106de0 : 0x21075fc);
         guest_call(c, MAIN_BASE + 0x2104490);
         st64_set(0x170, 0);
         if ((uint32_t)c->x[0] & 1u) {
