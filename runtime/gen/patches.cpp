@@ -811,6 +811,11 @@ void build_other_patches(const std::string &game, const AddressTable *t, Module 
             if (!e.first.compare(0, 10, "EOWA_SITE_")) eowa_sites[atoi(e.first.c_str() + 10)] = e.second;
         for (int i = 0; i < (int)eowa_sites.size(); i++)
             if (eowa_sites[i]) eowa_site_index[eowa_sites[i]] = i;
+        // The v1.1.0 table must provide the complete recovered hook set. Older
+        // game tables leave EOWA_SITE_00 unset and intentionally skip this port.
+        if (eowa_sites[0])
+            for (int i = 0; i < (int)eowa_sites.size(); i++)
+                if (!eowa_sites[i]) throw GenError(cat("missing EOWA_SITE_", std::to_string(i)));
         for (uint64_t a : eowa_sites)
             if (a) P[a] = eowa_site;
         // (right-to-left text, runtime/arabic.cpp) hooks in the font code: the text reader's `mov w0, w8`, and calls,
