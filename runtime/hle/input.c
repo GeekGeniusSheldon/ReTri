@@ -262,7 +262,7 @@ static uint64_t pad_bits(int host) {   // the game buttons bound to host button 
 static void note_press(uint64_t down, uint64_t up) {
     if (down) {
         press_unseen |= down;
-        atomic_fetch_or(&press_pending, down);
+        if (!menu_input_captured()) atomic_fetch_or(&press_pending, down);
     }
     if (up) {
         uint64_t u = atomic_fetch_and(&press_unseen, ~up) & up;
