@@ -506,10 +506,7 @@ int rt_eowa_site(Cpu *c, int n) {
         if (st64(0x140) == object) st64_set(0x140, 0);
         if (st64(0x50) != object) return 0;
         uint16_t stage = (uint16_t)(LD16(object + 0x14aa) - 1u);
-        if (stage != 0) {
-            st64_set(0x50, 0);
-            return 0;
-        }
+        if (stage != 0) return 0;
         if (!(EA_B & 0xc0u)) return 0;
         if (!LD64(object + 0x3b8)) return 0;
         uint32_t surface = LD32(object + 0x17cc);
