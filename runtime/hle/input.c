@@ -941,6 +941,10 @@ extern bool menu_input_captured(void);  // runtime/ui/menu.mm: overlay menu or n
 // Buttons held right now (keyboard, gamepad, test script), independent of whether the game polls (movies).
 uint64_t input_buttons_now(void) { return (menu_input_captured() ? 0 : key_buttons | pad_buttons | touch_buttons()) | script_buttons; }
 uint64_t input_buttons_take_pressed(uint64_t mask) {
+    if (menu_input_captured()) {
+        atomic_fetch_and(&press_pending, ~mask);
+        return 0;
+    }
     return atomic_fetch_and(&press_pending, ~mask) & mask;
 }
 
