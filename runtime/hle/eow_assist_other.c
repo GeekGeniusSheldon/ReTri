@@ -12,6 +12,7 @@
 #include "../rt.h"
 #include "../game_addresses.h"
 #include "../settings.h"
+#include "eow_assist_jump.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -69,10 +70,6 @@ static inline float vf(Cpu *c, int i) {
 static inline void svf(Cpu *c, int i, float f) {
     c->v[i] = 0;
     memcpy(&c->v[i], &f, 4);
-}
-static inline uint32_t fcmp_flags(float a, float b) {
-    if (a != a || b != b) return 0x30000000u;  // NaN: NZCV = 0011
-    return a == b ? 0x60000000u : a < b ? 0x80000000u : 0x20000000u;
 }
 static inline uint32_t coin_use(uint32_t v) {
     uint32_t m = EA_W & 3;
@@ -336,17 +333,13 @@ int rt_eowa_site(Cpu *c, int n) {
         c->x[9] = (uint32_t)c->x[9] + w20 * mult;
         return 0;
     }
-    // ---- 跳跃强化 (w bits 16-17): fcmp s0, s1 ----
+    // ---- 跳跃强化 (w bits 16-17): replace FCMP s0, s1 with the option-aware comparison.
     case 42:
     case 43:
     case 44:
-    case 45: {
-        float a = vf(c, 0), b = vf(c, 1);
-        if (EA_W & (1u << 17)) a = b;
-        else if (EA_W & (1u << 16)) a = a * 2.0f;
-        c->nzcv = fcmp_flags(a, b);
+    case 45:
+        c->nzcv = eowa_jump_flags(vf(c, 0), vf(c, 1), (EA_W >> 16) & 3);
         return 0;
-    }
     case 46:  // str s8, [x8, #0x2f4]
     case 47:  // str x8, [x9, #0x1460]
     case 48:  // ldr x8, [sp, #0xb0]
