@@ -437,6 +437,8 @@ Scan Gen::scan(uint64_t entry, uint64_t end) {
         // generated entry so the hook can dispatch there with the live Cpu state.
         for (uint64_t t : eowa_site_targets(a))
             if (m.in_text(t)) r.ext.insert(t);
+        for (uint64_t t : eowa_site_call_targets(a))
+            if (m.in_text(t)) r.ext.insert(t);
         if (ins.kind == Kind::b || ins.kind == Kind::bcond) {
             uint64_t t = ins.target;
             if (entry <= t && t < end) r.labels.insert(t);
