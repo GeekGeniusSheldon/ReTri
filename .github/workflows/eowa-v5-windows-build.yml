@@ -32,6 +32,15 @@ jobs:
           Get-Item (Join-Path $root "runtime/hle/eow_assist_other.c") | Format-List FullName,Length
           Write-Host "=== v5 game address header ==="
           Get-Item (Join-Path $root "runtime/game_addresses/eow_v1_1_0.h") | Format-List FullName,Length
+      - name: Apply V5 categorized cheats menu and remove obsolete options
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP "ReTri-v5-src/ReTri-nightly-EOWA-cheats"
+          python scripts/patch_eowa_v5.py "$root"
+          if ($LASTEXITCODE -ne 0) { throw "V5 source patch failed" }
+          Write-Host "=== Confirm removed features ==="
+          $bad = Get-ChildItem (Join-Path $root "runtime") -Recurse -File -Include *.c,*.h,*.mm,*.cpp | Select-String -Pattern 'EOWA_UNDER_|eowa_under|offsetof\(EowAssist, jump\)|offsetof\(EowAssist, underwater\)|e\.jump|e\.underwater'
+          if ($bad) { $bad | Format-Table; throw "Obsolete jump/oxygen code remains" }
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
