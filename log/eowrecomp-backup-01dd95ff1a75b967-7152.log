@@ -1,0 +1,1226 @@
+[session] eowrecomp-backup-01dd95ff1a75b967-7152.log
+[info] ReTri v0.3.0, Windows 11 (10.0.26300, x64), Intel(R) Core(TM) i7-10700 CPU @ 2.90GHz 8 cores / 16 threads, 31.9 GB RAM, zip
+[paths] data: R:\ReTri
+[discord] Discord isn't running (or can't be reached): trying again quietly
+[vk] gpu 0: AMD Radeon RX 7900 XT (api 1.4.367)
+[vk] using AMD Radeon RX 7900 XT
+[settings] discrete / other GPU: upscaler fsr1 (default), resolution match (default), anti-aliasing off
+[vk] lean usage off, SMAA stencil off, per-frame target clears on (not an integrated GPU)
+[vk] driver AMD proprietary driver 26.12.1 (LLPC); graphics pipeline library: yes (fast linking yes, independent interpolation decoration yes); vertex input dynamic state: yes; extended dynamic state 3: polygon mode 1, samples 1, alpha to coverage 1, blend enable 1, blend equation 1, write mask 1
+[vk] ASTC as the driver lists it (default for this GPU)
+[vk] pipeline binaries: feature yes, internal cache 1 (control 0, prefers it 0, precompiled 0), compressed 0 -> stored by us (cache/vk_binaries)
+[vk] guest heap: imported in chunks (AMD on Windows: storage offsets past 2 GB; LARECOMP_VK_GMEM_LAZY=0: one import)
+[vk] vertex input: dynamic (VK_EXT_vertex_input_dynamic_state)
+[vk] memory (start) heap 0 system: 16353 MB, budget 15585 MB, in use 0 MB, ours 0 MB in 0 allocations
+[vk] memory (start) heap 1 device-local: 20464 MB, budget 19652 MB, in use 0 MB, ours 0 MB in 0 allocations
+[vk] swapchain 1280x720, 3 images, fifo
+[vk] GPU timer on (dynamic resolution goes by GPU time)
+[vk] guest heap bound to shaders in 16 MB chunks, imported as the game binds them (storage buffers up to 4095 MB here)
+[vk] shader branch stacks as arrays (default for this GPU)
+[vk] structured shaders on (default for this GPU)
+[vk] predicated forward skips as if off (default for this GPU)
+[vk] constant-buffer push constants off (default for this GPU)
+[vk] fragment quad shuffles as quad swaps, others the lane's own value (the driver has them in fragment shaders; subgroup stages 0x3fff, operations 0x7ff)
+[vk] early-exit shaders' sample LOD from the quad's live pixels: off (default for this GPU)
+[vk] recolour variants off (default for this GPU)
+[vk] late depth in discarding shaders off (default for this GPU)
+[vk] fast min / max off (default here)
+[vk] compute image stores on (default)
+[vk] depth-only draws without a fragment shader on (default for this GPU)
+[vk] recorder thread on
+[pcore] CPU not hybrid (16 logical processors, one efficiency class): power throttling off, no CPU sets
+[pcore] render thread: power throttling off (not hybrid: no CPU sets)
+[menu_sfx] no menu sounds: extracted/romfs/region_common/audio/edward.bfsar is missing
+[paths] data folder: E:\NS2\room\ReTri from the next start
+[paths] restarting
+[paths] data: E:\NS2\room\ReTri
+[settings] loaded larecomp.ini
+[discord] Discord isn't running (or can't be reached): trying again quietly
+[vk] gpu 0: AMD Radeon RX 7900 XT (api 1.4.367)
+[vk] using AMD Radeon RX 7900 XT
+[settings] discrete / other GPU: upscaler fsr1 (default), resolution match (default), anti-aliasing smaa
+[vk] lean usage off, SMAA stencil off, per-frame target clears on (not an integrated GPU)
+[vk] driver AMD proprietary driver 26.12.1 (LLPC); graphics pipeline library: yes (fast linking yes, independent interpolation decoration yes); vertex input dynamic state: yes; extended dynamic state 3: polygon mode 1, samples 1, alpha to coverage 1, blend enable 1, blend equation 1, write mask 1
+[vk] ASTC as the driver lists it (default for this GPU)
+[vk] pipeline binaries: feature yes, internal cache 1 (control 0, prefers it 0, precompiled 0), compressed 0 -> stored by us (cache/vk_binaries)
+[vk] guest heap: imported in chunks (AMD on Windows: storage offsets past 2 GB; LARECOMP_VK_GMEM_LAZY=0: one import)
+[vk] vertex input: dynamic (VK_EXT_vertex_input_dynamic_state)
+[vk] memory (start) heap 0 system: 16353 MB, budget 15585 MB, in use 0 MB, ours 0 MB in 0 allocations
+[vk] memory (start) heap 1 device-local: 20464 MB, budget 19652 MB, in use 0 MB, ours 0 MB in 0 allocations
+[vk] pipeline cache: loaded 52 bytes
+[vk] swapchain 3840x2160, 3 images, fifo
+[vk] GPU timer on (dynamic resolution goes by GPU time)
+[vk] guest heap bound to shaders in 16 MB chunks, imported as the game binds them (storage buffers up to 4095 MB here)
+[vk] shader branch stacks as arrays (default for this GPU)
+[vk] structured shaders on (default for this GPU)
+[vk] predicated forward skips as if off (default for this GPU)
+[vk] constant-buffer push constants off (default for this GPU)
+[vk] fragment quad shuffles as quad swaps, others the lane's own value (the driver has them in fragment shaders; subgroup stages 0x3fff, operations 0x7ff)
+[vk] early-exit shaders' sample LOD from the quad's live pixels: off (default for this GPU)
+[vk] recolour variants off (default for this GPU)
+[vk] late depth in discarding shaders off (default for this GPU)
+[vk] fast min / max off (default here)
+[vk] compute image stores on (default)
+[vk] depth-only draws without a fragment shader on (default for this GPU)
+[vk] recorder thread on
+[pcore] CPU not hybrid (16 logical processors, one efficiency class): power throttling off, no CPU sets
+[pcore] render thread: power throttling off (not hybrid: no CPU sets)
+[game] Echoes of Wisdom 1.1.0 (main build ID 9F221E1AFA65BA54): LA features off, sdk at 7008000000
+[vk] transient ring: memory type 2 (device-local host-visible )
+[launcher] game code out of date: building it
+[gamebuild] generator built in, compiler R:\ReTri\zig\zig.exe cc, 16 jobs
+[gamebuild] generated sdk: 204 files in 3.9s
+[gamebuild] generated main: 1257 files in 17.6s
+[gamebuild] reused 1453 objects, compiled 11 objects
+[gamebuild] done in 43s
+[vk] 1x1x1 compute workgroups packed into 64-wide ones: off (default for this GPU)
+[vk] set reuse: 8 dynamic uniform buffers allowed; a program with 8 dynamic, 8 left static
+[vk] depth24 stencil8: D32_SFLOAT_S8_UINT
+[vk] depth24 stencil8: D32_SFLOAT_S8_UINT
+[vk] set reuse: 8 dynamic uniform buffers allowed; a program with 8 dynamic, 7 left static
+[vk] set reuse: 8 dynamic uniform buffers allowed; a program with 8 dynamic, 7 left static
+[vk] set reuse: 8 dynamic uniform buffers allowed; a program with 8 dynamic, 9 left static
+[vk] set reuse: 8 dynamic uniform buffers allowed; a program with 8 dynamic, 9 left static
+[shader] static stacks: 500 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 500 shaders, 0 kept the state machine
+[shader] static stacks: 1000 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 1000 shaders, 0 kept the state machine
+[shader] static stacks: 1500 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 1500 shaders, 0 kept the state machine
+[shader] static stacks: 2000 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 2000 shaders, 0 kept the state machine
+[shader] static stacks: 2500 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 2500 shaders, 0 kept the state machine
+[shader] static stacks: 3000 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 3000 shaders, 0 kept the state machine
+[shader] static stacks: 3500 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 3500 shaders, 0 kept the state machine
+[shader] static stacks: 4000 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 4000 shaders, 0 kept the state machine
+[shader] static stacks: 4500 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 4500 shaders, 0 kept the state machine
+[vk] pipeline binaries: 3190 pipelines from stored binaries, 0 compiled and stored, 0 failed
+[vk] prepared 3163 pipelines (1845 records shared one, vertex input dynamic)
+[shader] prepared 4871 + 164 seen before, not found 6 (0 failed; index 9026 shaders in 1726 ms, total 16583 ms)
+[menu_sfx] SE_SYS_CURSOL_MOVE: ADPCM 48000 Hz 1 ch, 668 ms (program 27, key 60, gain 0.683)
+[menu_sfx] SE_SYS_CATEGORY_CHANGE: ADPCM 48000 Hz 1 ch, 892 ms (program 40, key 60, gain 0.732)
+[menu_sfx] SE_SYS_DECIDE: ADPCM 48000 Hz 1 ch, 1145 ms (program 28, key 60, gain 1.102)
+[menu_sfx] SE_SYS_CANCEL: ADPCM 48000 Hz 1 ch, 1279 ms (program 29, key 60, gain 1.339)
+[menu_sfx] SE_SYS_MENU_OPEN: ADPCM 48000 Hz 1 ch, 1652 ms (program 33, key 60, gain 1.024)
+[menu_sfx] SE_SYS_MENU_CLOSE: ADPCM 48000 Hz 1 ch, 1489 ms (program 34, key 60, gain 0.945)
+[menu_sfx] menu sounds loaded in 15.9 ms
+[game] Echoes of Wisdom 1.1.0 (main build ID 9F221E1AFA65BA54): LA features off, sdk at 7008000000
+[gamelib] extracted/eowgame.dll (229688 + 41787 functions)
+loaded main  at 7000000000 size 34d4000 syms 749
+loaded sdk   at 7008000000 size c54000 syms 23031
+relocated main  (67 imports bound to host stubs)
+relocated sdk   (0 imports bound to host stubs)
+main thread: prio 44, stack 0x100000
+[pcore] game thread: power throttling off (not hybrid: no CPU sets)
+init sdk (DT_INIT 7008000400, 83 init_array entries)
+[sm] GetService lm
+[ipc] control 3 on lm (handle 103)
+[ipc] control 0 on lm (handle 103)
+[sm] GetService apm
+[sm] GetService appletOE
+[ipc] control 3 on appletOE (handle 105)
+[ipc] control 0 on appletOE (handle 105)
+[am] ICommonStateGetter cmd 900 (unhandled, ok)
+[am] ISelfController cmd 91 (unhandled, ok)
+[kernel] CreateThread entry=7008148360 stack=7217a19fe0 prio=28 -> 10a
+[am] IWindowController cmd 10 (unhandled, ok)
+[am] ISelfController cmd 13 (unhandled, ok)
+[am] ISelfController cmd 16 (unhandled, ok)
+[sm] GetService aoc:u
+[sm] GetService ectx:aw
+[ipc] no HLE implementation for service 'ectx:aw', using logging stub
+[ipc] control 3 on ectx:aw (handle 10c)
+[ipc] control 0 on ectx:aw (handle 10c)
+[sm] GetService pctl
+[ipc] control 3 on pctl (handle 10d)
+[ipc] control 0 on pctl (handle 10d)
+[sm] GetService pctl:s
+[ipc] control 3 on pctl:s (handle 10e)
+[ipc] control 0 on pctl:s (handle 10e)
+[ipc] close session pctl:s (handle 10e)
+[sm] GetService pctl:a
+[ipc] control 3 on pctl:a (handle 10e)
+[ipc] control 0 on pctl:a (handle 10e)
+[ipc] close session pctl:a (handle 10e)
+[sm] GetService pctl:r
+[ipc] control 3 on pctl:r (handle 10e)
+[ipc] control 0 on pctl:r (handle 10e)
+[ipc] close session pctl:r (handle 10e)
+[pctl] IParentalControlService cmd 1 (ok)
+[sm] GetService time:u
+[ipc] control 3 on time:u (handle 10e)
+[ipc] control 0 on time:u (handle 10e)
+[time] shared memory mapped at 7074e17000
+init main (DT_INIT 7000000010, 1486 init_array entries)
+[am] ISelfController cmd 12 (unhandled, ok)
+[am] ISelfController cmd 11 (unhandled, ok)
+[am] ISelfController cmd 14 (unhandled, ok)
+[kernel] CreateThread entry=7008148360 stack=721db45fe0 prio=44 -> 110
+[am] ISelfController cmd 1 (unhandled, ok)
+[kernel] CreateThread entry=7008148360 stack=7216f65fe0 prio=45 -> 112
+[kernel] CreateThread entry=7008148360 stack=72090bffe0 prio=44 -> 113
+[kernel] CreateThread entry=7008148360 stack=722328ffe0 prio=44 -> 114
+[kernel] CreateThread entry=7008148360 stack=722bc45fe0 prio=47 -> 115
+[kernel] CreateThread entry=7008148360 stack=720f7aefe0 prio=46 -> 116
+[sm] GetService fsp-srv
+[ipc] control 3 on fsp-srv (handle 117)
+[ipc] control 0 on fsp-srv (handle 117)
+[ipc] control 2 on fsp-srv (handle 117)
+[ipc] control 2 on fsp-srv (handle 118)
+[fs] romfs: 10965 files served from extracted/romfs
+[fs] romfs index: 10965 files
+[fs] romfs reads: 1 (0 KB)
+[fs] romfs reads: 2 (0 KB)
+[fs] romfs reads: 4 (16 KB)
+[sm] GetService acc:u0
+[ipc] control 3 on acc:u0 (handle 11a)
+[ipc] control 0 on acc:u0 (handle 11a)
+[acc] acc:u0 cmd 160 (ok)
+[svc] aoc:u cmd 50 (ok)
+[sm] GetService hid
+[ipc] control 3 on hid (handle 11b)
+[input] style set update event bound
+[input] style set update event bound
+[input] style set update event bound
+[input] style set update event bound
+[input] style set update event bound
+[input] style set update event bound
+[input] style set update event bound
+[input] style set update event bound
+[input] style set update event bound
+[input] GetNpadStyleSet id 0
+[input] GetNpadStyleSet id 0x1
+[input] GetNpadStyleSet id 0x2
+[input] GetNpadStyleSet id 0x3
+[kernel] CreateThread entry=7008148360 stack=721a4f3fe0 prio=45 -> 130
+[kernel] CreateThread entry=7008148360 stack=723549efe0 prio=40 -> 131
+[kernel] CreateThread entry=7008148360 stack=720e8a6fe0 prio=40 -> 132
+[kernel] CreateThread entry=7008148360 stack=722b04efe0 prio=34 -> 133
+[kernel] CreateThread entry=7008148360 stack=722fa12fe0 prio=34 -> 134
+[kernel] CreateThread entry=7008148360 stack=72227f2fe0 prio=34 -> 135
+[kernel] CreateThread entry=7008148360 stack=723288afe0 prio=46 -> 136
+[kernel] CreateThread entry=7008148360 stack=723c0f0fe0 prio=46 -> 137
+[vk] AMD Radeon RX 7900 XT, swapchain 3840x2160
+[nvn] device initialized
+[nvn] GetInteger(66): unknown, 0x1000
+[nvn] GetInteger(67): unknown, 0x1000
+[nvn] GetInteger(68): unknown, 0x1000
+[nvn] GetInteger(69): unknown, 0x1000
+[nvn] GetInteger(71): unknown, 0x1000
+[nvn] GetInteger(72): unknown, 0x1000
+[nvn] GetInteger(73): unknown, 0x1000
+[nvn] GetInteger(74): unknown, 0x1000
+[nvn] GetInteger(75): unknown, 0x1000
+[nvn] GetInteger(76): unknown, 0x1000
+[nvn] GetInteger(87): unknown, 0x1000
+[nvn] GetInteger(90): unknown, 0x1000
+[nvn] window with 2 textures
+[pcore] vsync thread: power throttling off (not hybrid: no CPU sets)
+[kernel] CreateThread entry=7008148360 stack=7210b16fe0 prio=36 -> 13a
+[fs] romfs reads: 8 (767 KB)
+[nvn] depth mode 1
+[fs] romfs reads: 16 (3858 KB)
+[rq] render thread on (first asked by guest thread 80)
+[nvn] ReportCounter type 0
+[vk] GPU overlap on (the game's frame fence waited one frame late; LARECOMP_GPU_OVERLAP=0: off)
+[scale] frame 0 drawable 3840x2160 -> render scale 2.727x2.727 (reshape 0)
+[post] 1408x792 smaa fsr1 -> 3840x2160
+[vk] memory (playing) heap 0 system: 16353 MB, budget 15585 MB, in use 0 MB, ours 0 MB in 0 allocations
+[vk] memory (playing) heap 1 device-local: 20464 MB, budget 19652 MB, in use 224 MB, ours 128 MB in 11 allocations
+[post] 3840x2160 smaa -> 3840x2160
+[vk] storage buffers the CPU rewrites: copies at 7309400000 (64 MB ring after the game's heap)
+[vk] guest heap import: memory type 1, coherent
+[kernel] CreateThread entry=7008148360 stack=721e84afe0 prio=45 -> 13d
+[kernel] CreateThread entry=7008148360 stack=7227ecafe0 prio=44 -> 13e
+[kernel] CreateThread entry=7008148360 stack=720542ffe0 prio=44 -> 13f
+[kernel] CreateThread entry=7008148360 stack=720a36cfe0 prio=44 -> 140
+[kernel] CreateThread entry=7008148360 stack=7230c02fe0 prio=44 -> 141
+[pl] system font C:/Windows/Fonts/msyh.ttc (19583608 bytes)
+[pl] system font C:/Windows/Fonts/msyh.ttc (19583608 bytes)
+[pl] system font C:/Windows/Fonts/msjh.ttc (21341848 bytes)
+[pl] system font C:/Windows/Fonts/malgun.ttf (13459196 bytes)
+[pl] ChineseSimpleExt: Standard's font
+[pl] NintendoExt: Standard's font
+[kernel] CreateThread entry=7008148360 stack=720e6dffe0 prio=44 -> 142
+[sm] GetService audren:u
+[audren] renderer 48000 Hz, 240 samples/frame, 96 voices, 2 mixes, 30 mix buffers, 0 splitters, 14 effects
+[audren] first update: rev 15, in 66608 / out 10224 bytes, header 3f564552 10 31c0 9300 2a00 a80 950 140[audren] device 48000 Hz, 2 ch, 480 frames/period (wasapi); 2 ch out, queue target 1200 samples
+ 10 0 0 0 0 0 0 10430
+[audren] voice records 0x188 bytes (float biquads)
+[audren] mix 0 used 1 vol 1.000 bufs 6 dest 2147483647:
+[kernel] CreateThread entry=7008148360 stack=7209524fe0 prio=31 -> 144
+[kernel] CreateThread entry=7008148360 stack=72294c5fe0 prio=32 -> 148
+[audren] mix 1 used 1 vol 1.000 bufs 24 dest 0: 0>0=1.000 1>1=1.000 2>2=1.000 3>3=1.000 4>4=1.000 5>5=1.000 6>0=1.000 7>1=1.000 8>2=1.000 9>3=1.000 10>4=1.000 11>5=1.000 12>0=1.000 13>1=1.000 14>2=1.000 15>3=1.000 16>4=1.000 17>5=1.000 18>0=1.000 19>1=1.000 20>2=1.000 21>3=1.000 22>4=1.000 23>5=1.000
+[ipc] control 3 on IAudioDevice (handle 149)
+[ipc] close session IAudioDevice (handle 149)
+[ipc] control 3 on IAudioDevice (handle 149)
+[ipc] close session IAudioDevice (handle 149)
+[kernel] CreateThread entry=7008148360 stack=72246ccfe0 prio=44 -> 149
+[am] ICommonStateGetter cmd 66 (unhandled, ok)
+[input] GetNpadState id 0 lr 70016c2e74
+[qol] blur removal on
+[cheats] EoW: player status rupees at +0x1858
+[fs] romfs reads: 32 (6241 KB)
+[fs] romfs reads: 64 (115062 KB)
+[fs] romfs reads: 128 (116152 KB)
+[fs] romfs reads: 256 (121933 KB)
+[time] StandardUserSystemClock::GetCurrentTime (host clock)
+[time] StandardUserSystemClock::GetCurrentTime (host clock)
+[time] StandardUserSystemClock::GetCurrentTime (host clock)
+[kernel] CreateThread entry=7008148360 stack=720818afe0 prio=44 -> 14a
+[menu] hint shown (1.65 s after the first frame)
+[fs] mounted host directory save/save_0
+[am] ICommonStateGetter cmd 66 (unhandled, ok)
+[am] ICommonStateGetter cmd 66 (unhandled, ok)
+[vk] overlay: a secondary command buffer the recorder executes
+[am] ICommonStateGetter cmd 66 (unhandled, ok)
+[fs] mounted host directory save/save_0
+[nvn] texture 1920x1080 fmt 0x35 finalized while in 1 texture pool slot(s): emptied
+[nvn] texture 480x270 fmt 0x1 finalized while in 1 texture pool slot(s): emptied
+[nvn] texture 960x540 fmt 0x3f finalized while in 1 texture pool slot(s): emptied
+[nvn] texture 960x540 fmt 0x1 finalized while in 1 texture pool slot(s): emptied
+[nvn] texture 480x270 fmt 0x3f finalized while in 1 texture pool slot(s): emptied
+[nvn] texture 240x135 fmt 0x3f finalized while in 1 texture pool slot(s): emptied
+[nvn] texture 60x33 fmt 0x3f finalized while in 1 texture pool slot(s): emptied
+[kernel] CreateThread entry=7008148360 stack=723a839fe0 prio=28 -> 14b
+[nvn] video texture 00000158AD0540D0: 1920x1080 fmt 0x38 flags 0x6 target 1 addr 72ed49c000 stride 0
+[nvn] video texture 00000158AD053E60: 1920x1080 fmt 0x38 flags 0x6 target 1 addr 72ed49c000 stride 0
+[nvn] video texture 00000158AD0541A0: 1920x1080 fmt 0x38 flags 0x6 target 1 addr 72ecc1c000 stride 0
+[nvn] video texture 00000158782BDFC0: 1920x1080 fmt 0x38 flags 0x6 target 1 addr 72ecc1c000 stride 0
+[nvn] video texture 00000158782BE160: 1920x1080 fmt 0x38 flags 0x6 target 1 addr 72ec39c000 stride 0
+[nvn] video texture 00000158782BDBB0: 1920x1080 fmt 0x38 flags 0x6 target 1 addr 72ec39c000 stride 0
+[nvn] video texture 00000158782BDC80: 1920x1080 fmt 0x38 flags 0x6 target 1 addr 72ebb1c000 stride 0
+[nvn] video texture 000001580475A360: 1920x1080 fmt 0x38 flags 0x6 target 1 addr 72ebb1c000 stride 0
+[kernel] CreateThread entry=7008148360 stack=723db0dfe0 prio=40 -> 14c
+[kernel] CreateThread entry=7008148360 stack=7203441fe0 prio=40 -> 14d
+[kernel] CreateThread entry=7008148360 stack=722ce4cfe0 prio=40 -> 14e
+[movie] open rom:/region_common/movie/rd000_Title.webm -> extracted/romfs/region_common/movie/rd000_Title.webm
+[fs] mounted host directory save/save_0
+[vk] guest heap: 3 chunks shaders reached without a bind last time (cache/gmem_chunks.txt): imported at the start
+[movie] decoder vp9 configured: 1920x1080 0 Hz 0 ch
+[kernel] CreateThread entry=7008148360 stack=722c918fe0 prio=40 -> 14f
+[snap] compute 72a46d9000 stores into storage slots 0x3 (the GPU's report)
+[texpatch] Pictogram.bffnt: 10 button glyphs (cells 105x98, 9 x 10 a layer)
+[texpatch] 25 known textures (button glyphs, pictogram sheet, title, file select)
+[texpatch] 223 echo and item icons known
+[movie] acq_in 99 send 36 frames 33 acq_out 38 get_out 4 rel_out 28
+[movie] acq_in 197 send 68 frames 64 acq_out 76 get_out 4 rel_out 60
+[movie] acq_in 297 send 98 frames 96 acq_out 113 get_out 4 rel_out 92
+[recolour] eow: 339 textures from 272 files
+[recolour] game files read in 1692 ms
+[text] pane 1500x63 drawn at 3000x126
+[snap] 727e839600+1024 new: copy (a draw's storage read) (draw bind, frame 71)
+[text] glyph sheet 1024x2048 drawn at 2048x4096
+[text] pane 1500x63 drawn at 3000x126
+[vk] command counts: 0:216 2:144 3:73 4:264 5:264 6:264 7:206 8:200 9:200 10:61 11:61 12:61 13:139 14:13 15:1 16:129 17:72 18:72 19:540 20:368 21:512 22:368 23:264 24:824 27:206 28:200 33:200 35:144 36:94 39:61 42:24 45:1 47:81 52:463 55:144 58:2
+[vk] copy alias: 3 made, 2 renamed, 0 stencil-only, 0 copied later (live 1)
+[vk] t=119.7 frame 71 19.7 fps max 1757ms level - (61 draws, 0 skipped, 299 passes, 24 dispatches, 6901 flushes, wait 247ms, compile 6004, fbcopy 0, upload 20.2MB, deferred 72, snap 1KB/1)
+[movie] video frames converted to RGBA on the GPU
+[vk] transient ring: submission 6926 holds 2 chunks: submitted early
+[texpatch] TitleSC_00^t (1100x480 fmt 0x4b) uploaded
+[movie] acq_in 396 send 130 frames 127 acq_out 151 get_out 19 rel_out 123
+[vk] transient ring: submission 6986 holds 2 chunks: submitted early
+[vk] transient ring: submission 7044 holds 2 chunks: submitted early
+[movie] acq_in 496 send 162 frames 159 acq_out 187 get_out 51 rel_out 155
+[vk] transient ring: submission 7102 holds 2 chunks: submitted early
+[movie] acq_in 598 send 195 frames 192 acq_out 224 get_out 81 rel_out 185
+[vk] transient ring: submission 7160 holds 2 chunks: submitted early
+[movie] acq_in 697 send 226 frames 223 acq_out 261 get_out 113 rel_out 217
+[vk] command counts: 0:3512 2:3317 3:1032 4:4137 5:4137 6:4137 7:3502 8:3252 9:3252 10:532 11:532 12:298 13:1813 14:501 15:702 16:5375 17:195 18:195 19:7151 20:2705 21:3339 22:2705 23:4137 24:14008 27:3502 28:3252 33:3252 35:634 36:1077 39:760 42:1000 45:2 47:570 52:5481 55:390 58:4
+[vk] copy alias: 122 made, 122 renamed, 0 stencil-only, 0 copied later (live 1)
+[vk] t=121.8 frame 194 61.2 fps max 38ms level - (699 draws, 0 skipped, 1609 passes, 976 dispatches, 377 flushes, wait 257ms, compile 0, fbcopy 0, upload 417.3MB, deferred 122, snap 0KB/0)
+[movie] acq_in 795 send 257 frames 254 acq_out 299 get_out 145 rel_out 249
+[menu] hint gone after 4.96 s
+[movie] acq_in 897 send 289 frames 286 acq_out 334 get_out 177 rel_out 281
+[movie] acq_in 998 send 321 frames 318 acq_out 370 get_out 208 rel_out 312
+[movie] acq_in 1097 send 352 frames 349 acq_out 407 get_out 240 rel_out 344
+[vk] command counts: 0:6752 2:6437 3:1992 4:7977 5:7977 6:7977 7:6742 8:6252 9:6252 10:1012 11:1012 12:538 13:3493 14:981 15:1422 16:10535 17:315 18:315 19:13631 20:4985 21:6099 22:4985 23:7977 24:26968 27:6742 28:6252 33:6252 35:1114 36:2037 39:1480 42:1960 45:2 47:1050 52:10401 55:630 58:4
+[vk] copy alias: 120 made, 120 renamed, 0 stencil-only, 0 copied later (live 1)
+[vk] t=123.8 frame 314 60.0 fps max 17ms level - (720 draws, 0 skipped, 1566 passes, 960 dispatches, 366 flushes, wait 259ms, compile 0, fbcopy 0, upload 390.9MB, deferred 120, snap 0KB/0)
+[movie] acq_in 1194 send 384 frames 381 acq_out 447 get_out 272 rel_out 376
+[movie] acq_in 1293 send 416 frames 413 acq_out 485 get_out 304 rel_out 408
+[movie] acq_in 1399 send 448 frames 444 acq_out 515 get_out 334 rel_out 438
+[vk] copy alias: 120 made, 120 renamed, 0 stencil-only, 0 copied later (live 1)
+[vk] t=125.8 frame 434 60.0 fps max 18ms level - (720 draws, 0 skipped, 1566 passes, 960 dispatches, 366 flushes, wait 269ms, compile 0, fbcopy 0, upload 390.9MB, deferred 120, snap 0KB/0)
+[movie] acq_in 1501 send 478 frames 475 acq_out 550 get_out 367 rel_out 471
+[movie] acq_in 1606 send 511 frames 508 acq_out 582 get_out 397 rel_out 501
+[movie] acq_in 1708 send 541 frames 538 acq_out 617 get_out 430 rel_out 534
+[movie] acq_in 1812 send 573 frames 570 acq_out 651 get_out 460 rel_out 564
+[vk] copy alias: 120 made, 120 renamed, 0 stencil-only, 0 copied later (live 1)
+[vk] t=127.8 frame 554 60.0 fps max 17ms level - (720 draws, 0 skipped, 1566 passes, 960 dispatches, 366 flushes, wait 248ms, compile 0, fbcopy 0, upload 390.9MB, deferred 120, snap 0KB/0)
+[movie] acq_in 1915 send 604 frames 600 acq_out 685 get_out 492 rel_out 596
+[movie] acq_in 2020 send 635 frames 632 acq_out 718 get_out 523 rel_out 627
+[input] GetNpadState id 0 lr 70016c2e74
+[movie] acq_in 2125 send 667 frames 664 acq_out 751 get_out 554 rel_out 658
+[movie] acq_in 2227 send 698 frames 696 acq_out 786 get_out 586 rel_out 690
+[movie] acq_in 2326 send 730 frames 727 acq_out 823 get_out 590 rel_out 721
+[input] gamepad: Nintendo Switch Pro Controller
+[notice] controller connected: Nintendo Switch Pro Controller (057e:2009 \\?\HID#{00001124-0000-1000-8000-00805f9b34fb}_VID&0002057e_PID&2009#8&2d98d5ff&9&0000#{4d1e55b2-f16f-11cf-88cb-001111000030})
+[vk] copy alias: 105 made, 105 renamed, 0 stencil-only, 0 copied later (live 1)
+[vk] t=130.0 frame 659 46.6 fps max 520ms level - (630 draws, 0 skipped, 1371 passes, 840 dispatches, 321 flushes, wait 223ms, compile 0, fbcopy 0, upload 342.0MB, deferred 106, snap 0KB/0)
+[movie] acq_in 2423 send 762 frames 759 acq_out 861 get_out 619 rel_out 754
+[movie] acq_in 2520 send 794 frames 791 acq_out 902 get_out 650 rel_out 786
+[movie] acq_in 2616 send 826 frames 823 acq_out 941 get_out 682 rel_out 818
+[vk] t=132.0 frame 778 59.1 fps max 51ms level - (714 draws, 0 skipped, 1553 passes, 952 dispatches, 363 flushes, wait 1545ms, compile 0, fbcopy 0, upload 384.4MB, deferred 118, snap 0KB/0)
+[movie] acq_in 2718 send 858 frames 855 acq_out 977 get_out 713 rel_out 849
+[movie] acq_in 2809 send 890 frames 887 acq_out 1020 get_out 745 rel_out 881
+[cursor] hidden (controller): SDL cursor visible=0
+[movie] acq_in 2912 send 922 frames 919 acq_out 1055 get_out 777 rel_out 913
+[fs] mounted host directory save/save_0
+[fs] mounted host directory save/save_0
+[movie] decoder video stopped
+[fs] mounted host directory save/save_0
+[text] pane 1600x276 drawn at 3200x552
+[fs] mounted host directory save/save_0
+[text] pane 1600x276 drawn at 3200x552
+[texpatch] FileOperateCursor_00^q (62x62 fmt 0x48) uploaded
+[texpatch] FileOperateCursor_01^q (62x62 fmt 0x48) uploaded
+[fs] mounted host directory save/save_0
+[fs] mounted host directory save/save_0
+[text] pane 44x40 drawn at 88x80
+[snap] 727eac5800+192 new: copy (a draw's storage read) (draw bind, frame 876)
+[text] U+56DE (font 0, 36x38): the game's bitmap, enlarged
+[text] pane 44x40 drawn at 88x80
+[text] pane 38x42 drawn at 76x84
+[snap] 727eac6400+64 new: copy (a draw's storage read) (draw bind, frame 876)
+[text] pane 38x42 drawn at 76x84
+[snap] 727eabbb00+192 new: copy (a draw's storage read) (draw bind, frame 876)
+[texpatch] FileOperateWin_00^t (18x18 fmt 0x4b) uploaded
+[texpatch] FileOperateWin_02^r (18x18 fmt 0x49) uploaded
+[snap] 727eabf900+256 new: copy (a draw's storage read) (draw bind, frame 876)
+[recolour] 38x38 (1 levels) uploaded: class 4 (HpChip_03^w)
+[snap] 727eac3000+1024 new: copy (a draw's storage read) (draw bind, frame 876)
+[snap] 727eac3500+320 new: copy (a draw's storage read) (draw bind, frame 876)
+[snap] 727eaba100+512 new: copy (a draw's storage read) (draw bind, frame 876)
+[snap] 727eac8900+192 new: copy (a draw's storage read) (draw bind, frame 876)
+[snap] 727eacd000+1024 new: copy (a draw's storage read) (draw bind, frame 876)
+[snap] 727eacd500+320 new: copy (a draw's storage read) (draw bind, frame 876)
+[texpatch] ButtonX_00^w (48x48 fmt 0x87) uploaded
+[snap] 727eab7d00+128 new: copy (a draw's storage read) (draw bind, frame 876)
+[texpatch] ButtonY_00^w (48x48 fmt 0x87) uploaded
+[snap] 727eab8700+128 new: copy (a draw's storage read) (draw bind, frame 876)
+[texpatch] ButtonA_00^w (48x48 fmt 0x87) uploaded
+[snap] 727eab9100+128 new: copy (a draw's storage read) (draw bind, frame 876)
+[texpatch] ButtonB_00^w (48x48 fmt 0x87) uploaded
+[snap] 727eab9b00+128 new: copy (a draw's storage read) (draw bind, frame 876)
+[snap] 727e845800+192 new: copy (a draw's storage read) (draw bind, frame 877)
+[snap] 727e846400+64 new: copy (a draw's storage read) (draw bind, frame 877)
+[snap] 727e83bb00+192 new: copy (a draw's storage read) (draw bind, frame 877)
+[snap] 727e83f900+256 new: copy (a draw's storage read) (draw bind, frame 877)
+[snap] 727e843000+1024 new: copy (a draw's storage read) (draw bind, frame 877)
+[snap] 727e843500+320 new: copy (a draw's storage read) (draw bind, frame 877)
+[snap] 727e83a100+512 new: copy (a draw's storage read) (draw bind, frame 877)
+[snap] 727e848900+192 new: copy (a draw's storage read) (draw bind, frame 877)
+[snap] 727e84d000+1024 new: copy (a draw's storage read) (draw bind, frame 877)
+[snap] 727e84d500+320 new: copy (a draw's storage read) (draw bind, frame 877)
+[snap] 727e837d00+128 new: copy (a draw's storage read) (draw bind, frame 877)
+[snap] 727e838700+128 new: copy (a draw's storage read) (draw bind, frame 877)
+[snap] 727e839100+128 new: copy (a draw's storage read) (draw bind, frame 877)
+[snap] 727e839b00+128 new: copy (a draw's storage read) (draw bind, frame 877)
+[vk] storage write watch on (compute-bound ranges copied once the OS's page write tracking sees a CPU write; no page protection)
+[vk] t=134.0 frame 898 60.0 fps max 17ms level - (2767 draws, 0 skipped, 1814 passes, 912 dispatches, 407 flushes, wait 1841ms, compile 0, fbcopy 0, upload 346.7MB, deferred 120, snap 9KB/28)
+[snap] 727e845400+192 new: copy (a draw's storage read) (draw bind, frame 905)
+[snap] 727e846000+64 new: copy (a draw's storage read) (draw bind, frame 905)
+[snap] 727e83b700+192 new: copy (a draw's storage read) (draw bind, frame 905)
+[snap] 727e83f500+256 new: copy (a draw's storage read) (draw bind, frame 905)
+[snap] 727e842c00+1024 new: copy (a draw's storage read) (draw bind, frame 905)
+[snap] 727e843100+320 new: copy (a draw's storage read) (draw bind, frame 905)
+[snap] 727e839d00+512 new: copy (a draw's storage read) (draw bind, frame 905)
+[snap] 727e848500+192 new: copy (a draw's storage read) (draw bind, frame 905)
+[snap] 727e84cc00+1024 new: copy (a draw's storage read) (draw bind, frame 905)
+[snap] 727e84d100+320 new: copy (a draw's storage read) (draw bind, frame 905)
+[snap] 727e837900+128 new: copy (a draw's storage read) (draw bind, frame 905)
+[snap] 727e838300+128 new: copy (a draw's storage read) (draw bind, frame 905)
+[snap] 727e838d00+128 new: copy (a draw's storage read) (draw bind, frame 905)
+[snap] 727e839700+128 new: copy (a draw's storage read) (draw bind, frame 905)
+[snap] 727eac5400+192 new: copy (a draw's storage read) (draw bind, frame 906)
+[snap] 727eac6000+64 new: copy (a draw's storage read) (draw bind, frame 906)
+[snap] 727eabb700+192 new: copy (a draw's storage read) (draw bind, frame 906)
+[snap] 727eabf500+256 new: copy (a draw's storage read) (draw bind, frame 906)
+[snap] 727eac2c00+1024 new: copy (a draw's storage read) (draw bind, frame 906)
+[snap] 727eac3100+320 new: copy (a draw's storage read) (draw bind, frame 906)
+[snap] 727eab9d00+512 new: copy (a draw's storage read) (draw bind, frame 906)
+[snap] 727eac8500+192 new: copy (a draw's storage read) (draw bind, frame 906)
+[snap] 727eaccc00+1024 new: copy (a draw's storage read) (draw bind, frame 906)
+[snap] 727eacd100+320 new: copy (a draw's storage read) (draw bind, frame 906)
+[snap] 727eab7900+128 new: copy (a draw's storage read) (draw bind, frame 906)
+[snap] 727eab8300+128 new: copy (a draw's storage read) (draw bind, frame 906)
+[snap] 727eab8d00+128 new: copy (a draw's storage read) (draw bind, frame 906)
+[snap] 727eab9700+128 new: copy (a draw's storage read) (draw bind, frame 906)
+[nvn] texture 1920x1080 fmt 0x25 finalized while in 1 texture pool slot(s): emptied (further ones not logged)
+[text] pane 1900x968 drawn at 3800x1936
+[text] pane 1900x968 drawn at 3800x1936
+[text] U+636E (font 0, 41x40): the game's bitmap, enlarged
+[snap] 727e840900+512 new: copy (a draw's storage read) (draw bind, frame 929)
+[text] pane 44x40 drawn at 88x80
+[snap] 727eac4000+192 new: copy (a draw's storage read) (draw bind, frame 930)
+[text] pane 44x40 drawn at 88x80
+[text] pane 38x42 drawn at 76x84
+[snap] 727eac4c00+64 new: copy (a draw's storage read) (draw bind, frame 930)
+[text] pane 38x42 drawn at 76x84
+[text] pane 44x40 drawn at 88x80
+[snap] 727eacf100+192 new: copy (a draw's storage read) (draw bind, frame 930)
+[text] pane 44x40 drawn at 88x80
+[text] pane 38x42 drawn at 76x84
+[snap] 727eacfd00+64 new: copy (a draw's storage read) (draw bind, frame 930)
+[text] pane 38x42 drawn at 76x84
+[text] pane 44x40 drawn at 88x80
+[snap] 727eada200+192 new: copy (a draw's storage read) (draw bind, frame 930)
+[text] pane 44x40 drawn at 88x80
+[text] pane 38x42 drawn at 76x84
+[snap] 727eadae00+64 new: copy (a draw's storage read) (draw bind, frame 930)
+[text] pane 38x42 drawn at 76x84
+[text] pane 44x40 drawn at 88x80
+[snap] 727eae5300+192 new: copy (a draw's storage read) (draw bind, frame 930)
+[text] pane 44x40 drawn at 88x80
+[text] pane 38x42 drawn at 76x84
+[snap] 727eae5f00+64 new: copy (a draw's storage read) (draw bind, frame 930)
+[text] pane 38x42 drawn at 76x84
+[text] pane 44x40 drawn at 88x80
+[snap] 727eaeea00+192 new: copy (a draw's storage read) (draw bind, frame 930)
+[text] pane 44x40 drawn at 88x80
+[text] pane 38x42 drawn at 76x84
+[snap] 727eaef600+64 new: copy (a draw's storage read) (draw bind, frame 930)
+[text] pane 38x42 drawn at 76x84
+[text] pane 44x40 drawn at 88x80
+[snap] 727eaf9b00+192 new: copy (a draw's storage read) (draw bind, frame 930)
+[text] pane 44x40 drawn at 88x80
+[text] pane 38x42 drawn at 76x84
+[snap] 727eafa700+64 new: copy (a draw's storage read) (draw bind, frame 930)
+[text] pane 38x42 drawn at 76x84
+[snap] 727eabe100+256 new: copy (a draw's storage read) (draw bind, frame 930)
+[snap] 727eac1800+1024 new: copy (a draw's storage read) (draw bind, frame 930)
+[snap] 727eac1d00+320 new: copy (a draw's storage read) (draw bind, frame 930)
+[snap] 727eac9200+256 new: copy (a draw's storage read) (draw bind, frame 930)
+[recolour] 38x38 (1 levels) uploaded: class 4 (HpChip_00^w)
+[snap] 727eacc900+1024 new: copy (a draw's storage read) (draw bind, frame 930)
+[snap] 727eacce00+320 new: copy (a draw's storage read) (draw bind, frame 930)
+[snap] 727ead4300+256 new: copy (a draw's storage read) (draw bind, frame 930)
+[recolour] 38x38 (1 levels) uploaded: class 4 (HpChip_01^w)
+[snap] 727ead7a00+1024 new: copy (a draw's storage read) (draw bind, frame 930)
+[snap] 727ead7f00+320 new: copy (a draw's storage read) (draw bind, frame 930)
+[snap] 727eadf400+256 new: copy (a draw's storage read) (draw bind, frame 930)
+[snap] 727eae2b00+1024 new: copy (a draw's storage read) (draw bind, frame 930)
+[snap] 727eae3000+448 new: copy (a draw's storage read) (draw bind, frame 930)
+[snap] 727eaec200+1024 new: copy (a draw's storage read) (draw bind, frame 930)
+[snap] 727eaec700+448 new: copy (a draw's storage read) (draw bind, frame 930)
+[snap] 727eaf3c00+256 new: copy (a draw's storage read) (draw bind, frame 930)
+[snap] 727eaf7300+1024 new: copy (a draw's storage read) (draw bind, frame 930)
+[snap] 727eaf7800+320 new: copy (a draw's storage read) (draw bind, frame 930)
+[snap] 727eafb100+512 new: copy (a draw's storage read) (draw bind, frame 930)
+[snap] 727e844000+192 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e844c00+64 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e84f100+192 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e84fd00+64 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e85a200+192 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e85ae00+64 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e865300+192 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e865f00+64 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e86ea00+192 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e86f600+64 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e879b00+192 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e87a700+64 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e83e100+256 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e841800+1024 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e841d00+320 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e849200+256 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e84c900+1024 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e84ce00+320 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e854300+256 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e857a00+1024 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e857f00+320 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e85f400+256 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e862b00+1024 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e863000+448 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e86c200+1024 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e86c700+448 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e873c00+256 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e877300+1024 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e877800+320 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727e87b100+512 new: copy (a draw's storage read) (draw bind, frame 931)
+[snap] 727eac6200+192 new: copy (a draw's storage read) (draw bind, frame 984)
+[snap] 727eac6e00+64 new: copy (a draw's storage read) (draw bind, frame 984)
+[snap] 727ead1300+192 new: copy (a draw's storage read) (draw bind, frame 984)
+[snap] 727ead1f00+64 new: copy (a draw's storage read) (draw bind, frame 984)
+[snap] 727eac3a00+1024 new: copy (a draw's storage read) (draw bind, frame 984)
+[snap] 727eac3f00+448 new: copy (a draw's storage read) (draw bind, frame 984)
+[snap] 727eacb400+256 new: copy (a draw's storage read) (draw bind, frame 984)
+[snap] 727eaceb00+1024 new: copy (a draw's storage read) (draw bind, frame 984)
+[snap] 727eacf000+320 new: copy (a draw's storage read) (draw bind, frame 984)
+[snap] 727e847600+192 new: copy (a draw's storage read) (draw bind, frame 985)
+[snap] 727e848200+64 new: copy (a draw's storage read) (draw bind, frame 985)
+[snap] 727e852700+192 new: copy (a draw's storage read) (draw bind, frame 985)
+[snap] 727e853300+64 new: copy (a draw's storage read) (draw bind, frame 985)
+[snap] 727e844e00+1024 new: copy (a draw's storage read) (draw bind, frame 985)
+[snap] 727e845300+448 new: copy (a draw's storage read) (draw bind, frame 985)
+[snap] 727e84c800+256 new: copy (a draw's storage read) (draw bind, frame 985)
+[snap] 727e84ff00+1024 new: copy (a draw's storage read) (draw bind, frame 985)
+[snap] 727e850400+320 new: copy (a draw's storage read) (draw bind, frame 985)
+[text] pane 44x40 drawn at 88x80
+[snap] 727e85db00+192 new: copy (a draw's storage read) (draw bind, frame 985)
+[text] pane 44x40 drawn at 88x80
+[text] pane 38x42 drawn at 76x84
+[snap] 727e85e700+64 new: copy (a draw's storage read) (draw bind, frame 985)
+[text] pane 38x42 drawn at 76x84
+[text] pane 1600x276 drawn at 3200x552
+[snap] 727e857c00+256 new: copy (a draw's storage read) (draw bind, frame 985)
+[snap] 727e85b300+1024 new: copy (a draw's storage read) (draw bind, frame 985)
+[snap] 727e85b800+320 new: copy (a draw's storage read) (draw bind, frame 985)
+[snap] 727e853d00+512 new: copy (a draw's storage read) (draw bind, frame 985)
+[texpatch] ListButton_00_L^q (77x110 fmt 0x48) uploaded
+[texpatch] ListButton_02_L^t (77x110 fmt 0x4b) uploaded
+[snap] 727e861f00+64 new: copy (a draw's storage read) (draw bind, frame 985)
+[snap] 727e863700+64 new: copy (a draw's storage read) (draw bind, frame 985)
+[texpatch] ComCursor_00^q (62x62 fmt 0x48) uploaded
+[texpatch] ComCursor_01^q (62x62 fmt 0x48) uploaded
+[snap] 727eac7600+192 new: copy (a draw's storage read) (draw bind, frame 986)
+[snap] 727eac8200+64 new: copy (a draw's storage read) (draw bind, frame 986)
+[snap] 727ead2700+192 new: copy (a draw's storage read) (draw bind, frame 986)
+[snap] 727ead3300+64 new: copy (a draw's storage read) (draw bind, frame 986)
+[snap] 727eac4e00+1024 new: copy (a draw's storage read) (draw bind, frame 986)
+[snap] 727eac5300+448 new: copy (a draw's storage read) (draw bind, frame 986)
+[snap] 727eacc800+256 new: copy (a draw's storage read) (draw bind, frame 986)
+[snap] 727eacff00+1024 new: copy (a draw's storage read) (draw bind, frame 986)
+[snap] 727ead0400+320 new: copy (a draw's storage read) (draw bind, frame 986)
+[snap] 727eaddb00+192 new: copy (a draw's storage read) (draw bind, frame 986)
+[snap] 727eade700+64 new: copy (a draw's storage read) (draw bind, frame 986)
+[snap] 727ead7c00+256 new: copy (a draw's storage read) (draw bind, frame 986)
+[snap] 727eadb300+1024 new: copy (a draw's storage read) (draw bind, frame 986)
+[snap] 727eadb800+320 new: copy (a draw's storage read) (draw bind, frame 986)
+[snap] 727ead3d00+512 new: copy (a draw's storage read) (draw bind, frame 986)
+[snap] 727eae1f00+64 new: copy (a draw's storage read) (draw bind, frame 986)
+[snap] 727eae3700+64 new: copy (a draw's storage read) (draw bind, frame 986)
+[snap] 727eae4b00+64 new: copy (a draw's storage read) (draw bind, frame 1014)
+[snap] 727e864b00+64 new: copy (a draw's storage read) (draw bind, frame 1015)
+[vk] t=136.0 frame 1018 60.0 fps max 23ms level - (22443 draws, 0 skipped, 5511 passes, 0 dispatches, 905 flushes, wait 714ms, compile 0, fbcopy 0, upload 225.0MB, deferred 120, snap 48KB/138)
+[fs] mounted host directory save/save_0
+[texpatch] ListButton_01_L^w (77x110 fmt 0x87) uploaded
+[snap] 727eae2a00+64 new: copy (a draw's storage read) (draw bind, frame 1040)
+[snap] 727eae5600+64 new: copy (a draw's storage read) (draw bind, frame 1040)
+[snap] 727e862a00+64 new: copy (a draw's storage read) (draw bind, frame 1041)
+[snap] 727e865600+64 new: copy (a draw's storage read) (draw bind, frame 1041)
+[snap] 727e847a00+192 new: copy (a draw's storage read) (draw bind, frame 1043)
+[snap] 727e848600+64 new: copy (a draw's storage read) (draw bind, frame 1043)
+[snap] 727e852b00+192 new: copy (a draw's storage read) (draw bind, frame 1043)
+[snap] 727e853700+64 new: copy (a draw's storage read) (draw bind, frame 1043)
+[snap] 727e845200+1024 new: copy (a draw's storage read) (draw bind, frame 1043)
+[snap] 727e845700+448 new: copy (a draw's storage read) (draw bind, frame 1043)
+[snap] 727e84cc00+256 new: copy (a draw's storage read) (draw bind, frame 1043)
+[snap] 727e850300+1024 new: copy (a draw's storage read) (draw bind, frame 1043)
+[snap] 727e850800+320 new: copy (a draw's storage read) (draw bind, frame 1043)
+[snap] 727e85df00+192 new: copy (a draw's storage read) (draw bind, frame 1043)
+[snap] 727e85eb00+64 new: copy (a draw's storage read) (draw bind, frame 1043)
+[snap] 727e858000+256 new: copy (a draw's storage read) (draw bind, frame 1043)
+[snap] 727e85b700+1024 new: copy (a draw's storage read) (draw bind, frame 1043)
+[snap] 727e85bc00+320 new: copy (a draw's storage read) (draw bind, frame 1043)
+[snap] 727e854100+512 new: copy (a draw's storage read) (draw bind, frame 1043)
+[snap] 727e862300+64 new: copy (a draw's storage read) (draw bind, frame 1043)
+[snap] 727e864f00+64 new: copy (a draw's storage read) (draw bind, frame 1043)
+[snap] 727eac7a00+192 new: copy (a draw's storage read) (draw bind, frame 1044)
+[snap] 727eac8600+64 new: copy (a draw's storage read) (draw bind, frame 1044)
+[snap] 727ead2b00+192 new: copy (a draw's storage read) (draw bind, frame 1044)
+[snap] 727ead3700+64 new: copy (a draw's storage read) (draw bind, frame 1044)
+[snap] 727eac5200+1024 new: copy (a draw's storage read) (draw bind, frame 1044)
+[snap] 727eac5700+448 new: copy (a draw's storage read) (draw bind, frame 1044)
+[snap] 727eaccc00+256 new: copy (a draw's storage read) (draw bind, frame 1044)
+[snap] 727ead0300+1024 new: copy (a draw's storage read) (draw bind, frame 1044)
+[snap] 727ead0800+320 new: copy (a draw's storage read) (draw bind, frame 1044)
+[snap] 727eaddf00+192 new: copy (a draw's storage read) (draw bind, frame 1044)
+[snap] 727eadeb00+64 new: copy (a draw's storage read) (draw bind, frame 1044)
+[snap] 727ead8000+256 new: copy (a draw's storage read) (draw bind, frame 1044)
+[snap] 727eadb700+1024 new: copy (a draw's storage read) (draw bind, frame 1044)
+[snap] 727eadbc00+320 new: copy (a draw's storage read) (draw bind, frame 1044)
+[snap] 727ead4100+512 new: copy (a draw's storage read) (draw bind, frame 1044)
+[snap] 727eae2300+64 new: copy (a draw's storage read) (draw bind, frame 1044)
+[am] ICommonStateGetter cmd 66 (unhandled, ok)
+[fs] romfs reads: 512 (461963 KB)
+[kernel] CreateThread entry=7008148360 stack=721859ffe0 prio=44 -> 14c
+[kernel] CreateThread entry=7008148360 stack=722e467fe0 prio=44 -> 14d
+[vk] t=138.0 frame 1115 48.4 fps max 416ms level - (8302 draws, 0 skipped, 2374 passes, 16 dispatches, 471 flushes, wait 236ms, compile 0, fbcopy 0, upload 95.9MB, deferred 97, snap 12KB/42)
+[input] GetNpadState id 0 lr 70016c2e74
+[vk] t=140.0 frame 1236 60.1 fps max 30ms level - (619 draws, 0 skipped, 484 passes, 0 dispatches, 242 flushes, wait 4ms, compile 0, fbcopy 0, upload 17.7MB, deferred 121, snap 0KB/4)
+[am] ICommonStateGetter cmd 66 (unhandled, ok)
+
+*** exception c0000005 accessing 0x1601
+    host pc 7ff7933f9525 (?+0)
+    host lr 2b8fffe2c0 (?)
+host backtrace (guest functions are f_<addr>):
+  #0  00007ff79348d678 eowrecomp+13d678
+  #1  00007ff793354c01 eowrecomp+4c01
+  #2  00007ff7933554a2 eowrecomp+54a2
+  #3  00007ff7933554c9 eowrecomp+54c9
+  #4  00007ff79348d9f4 eowrecomp+13d9f4
+  #5  00007ffe8603fac3 KERNELBASE.dll+10fac3
+  #6  00007ffe88dbf93d ntdll.dll+16f93d
+  #7  00007ffe88d77733 ntdll.dll+127733
+  #8  00007ffe88dbab4f ntdll.dll+16ab4f
+  #9  00007ffe88d16995 ntdll.dll+c6995
+  #10 00007ffe88dba48e ntdll.dll+16a48e
+  #11 00007ff7933f9525 eowrecomp+a9525
+  #12 00007ffdca2b9e99 f_70021427c0+cc19 (eowgame.dll+e379e99)
+  #13 00007ffdca2ac82d f_70021424e0+18d (eowgame.dll+e36c82d)
+  #14 00007ffdcbf3dfe4 f_7002722a20+444 (eowgame.dll+fffdfe4)
+  #15 00007ffdbfd70ee5 f_7000353c70+cc5 (eowgame.dll+3e30ee5)
+  #16 00007ffdbfd84bf1 f_7000356a5c+b1 (eowgame.dll+3e44bf1)
+  #17 00007ffdbfd86cdb f_7000357070+3ab (eowgame.dll+3e46cdb)
+  #18 00007ffdbfd85eee f_7000356ec8+ae (eowgame.dll+3e45eee)
+  #19 00007ffdbfd86cdb f_7000357070+3ab (eowgame.dll+3e46cdb)
+  #20 00007ffdbfdaed71 f_7000360b70+1341 (eowgame.dll+3e6ed71)
+  #21 00007ffdbc3f4331 f_7008110dd0+1b1 (eowgame.dll+4b4331)
+  #22 00007ff793354968 eowrecomp+4968
+  #23 00007ff79339b4de eowrecomp+4b4de
+  #24 00007ff79339b567 eowrecomp+4b567
+  #25 00007ffe8662cd30 ucrtbase.dll+2cd30
+  #26 00007ffe8758dda7 KERNEL32.DLL+2dda7
+  #27 00007ffe88d19c6c ntdll.dll+c9c6c
+guest: sp=723ffff550 lr=70021453ec
+  x0  0000000000000000  x1  000000723ffff4f8  x2  00000070021e5d44  x3  000000000000000d
+  x4  000000723ffff608  x5  0000000000000030  x6  000000723ffff480  x7  0000000031657267
+  x8  0000000000000001  x9  0000000000000000  x10 0401400400000100  x11 0000000000000000
+  x12 0000000000000000  x13 0000000000000006  x14 0000000000000002  x15 0000000000000000
+  x16 0000007008b6d8b8  x17 00000070081498e0  x18 0000000000000000  x19 0000007245248000
+  x20 00000072452494a0  x21 0000000000000002  x22 0000007245251500  x23 00000072452e3038
+  x24 000000724524946c  x25 000000000000ffff  x26 00ffffffff00ff00  x27 0000000000000000
+  x28 000000723ffff820  x29 000000723ffffb10  x30 00000070021453ec  x31 0000000000000000
+[crash] ReTri stopped because of an error
+[cursor] shown (mouse moved): SDL cursor visible=1
+[vk] pipeline cache: saved 52 bytes
+[vk] pipeline binaries: 0 pipelines from stored binaries, 0 compiled and stored, 0 failed
+[hang] ===== presenting stopped =====
+[hang] render thread on; queued 3444, done 3444, running 0 (for 0 ms), presents pending 0, presents done 1259, game frames 1259, backend submissions 11129
+[hang] render queue, last items: 3421:exec 3422:present 3423:exec 3424:present 3425:exec 3426:present 3427:exec 3428:present 3429:exec 3430:present 3431:exec 3432:present 3433:exec 3434:present 3435:exec 3436:present 3437:exec 3438:present 3439:exec 3440:present 3441:exec 3442:present 3443:exec 3444:present
+[hang] host thread #0: no noted wait
+[hang] host thread #1: no noted wait
+[hang] guest thread 80: no noted wait
+[hang] render thread: no noted wait
+[hang] thread 113 h 14d prio 44 core 1 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 70034a9c9c mutex 70034a9c94 tag 14d for 30416 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 700179b11c
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 112 h 14c prio 44 core 2 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 70034a9c9c mutex 70034a9c94 tag 14c for 30416 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 700179b11c
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 107 h 14b prio 28 core 1 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 70034ba9c4 mutex 70034ba9bc tag 14b for 37195 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 106 h 14a prio 44 core 1 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 7240ce7754 mutex 7240ce774c tag 14a for 34446 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 105 h 149 prio 44 core 2 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 72409a1264 mutex 72409a126c tag 149 for 33214 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70027084d0
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 104 h 148 prio 32 core 2 entry 7008148360 pc 70081421c8 lr 7008148e24 wait - addr 0 mutex 0 tag 0 in WaitSynchronization for 2 ms
+[hang]   handle 146 type 2
+[hang]   frame 0: lr 70000b8a9c
+[hang]   frame 1: lr 70000c660c
+[hang]   frame 2: lr 7008141c30
+[hang]   frame 3: lr 70081483b4
+[hang]   frame 4: lr 0
+[hang] thread 103 h 144 prio 31 core 1 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 7003486320 mutex 7003486318 tag 144 for 54537 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700813d46c
+[hang]   frame 1: lr 70000b91a8
+[hang]   frame 2: lr 70000b942c
+[hang]   frame 3: lr 70000c660c
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 102 h 142 prio 44 core 1 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 70034bcee4 mutex 70034bcedc tag 142 for 30940 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 101 h 141 prio 44 core 2 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 70034c10dc mutex 70034c10d4 tag 141 for 31350 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 100 h 140 prio 44 core 2 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 7240724e94 mutex 7240724e8c tag 140 for 32183 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 99 h 13f prio 44 core 1 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 7240724e94 mutex 7240724e8c tag 13f for 32183 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 98 h 13e prio 44 core 0 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 7240724e94 mutex 7240724e8c tag 13e for 32183 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 97 h 13d prio 45 core 2 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 70034d2b7c mutex 70034d2b74 tag 13d for 30401 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 96 h 13a prio 36 core 1 entry 7008148360 pc 7008148c70 lr 7008148ca8 wait - addr 0 mutex 0 tag 0 in WaitSynchronization for 2 ms
+[hang]   handle 139 type 2
+[hang]   frame 0: lr 700277c18c
+[hang]   frame 1: lr 7000359184
+[hang]   frame 2: lr 7008141c30
+[hang]   frame 3: lr 70081483b4
+[hang]   frame 4: lr 0
+[hang] thread 95 h 137 prio 46 core 2 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 7275c3209c mutex 7275c32094 tag 137 for 30418 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 94 h 136 prio 46 core 1 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 7275c3209c mutex 7275c32094 tag 136 for 30433 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 93 h 135 prio 34 core 2 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 7275c3203c mutex 7275c32034 tag 135 for 30431 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 92 h 134 prio 34 core 1 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 7275c3203c mutex 7275c32034 tag 134 for 30431 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 91 h 133 prio 34 core 0 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 7275c3203c mutex 7275c32034 tag 133 for 30431 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 90 h 132 prio 40 core 2 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 7275c31fbc mutex 7275c31fb4 tag 132 for 54841 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 89 h 131 prio 40 core 1 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 7275c31fbc mutex 7275c31fb4 tag 131 for 54841 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 88 h 130 prio 45 core 2 entry 7008148360 pc 7008140b10 lr 70081492a8 wait condvar addr 70034bac1c mutex 70034bac18 tag 130 for 1 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700813c8e4
+[hang]   frame 1: lr 70016c4628
+[hang]   frame 2: lr 7000359184
+[hang]   frame 3: lr 7008141c30
+[hang]   frame 4: lr 70081483b4
+[hang]   frame 5: lr 0
+[hang] thread 87 h 116 prio 46 core 1 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 72408210bc mutex 72408210b4 tag 116 for 55016 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 86 h 115 prio 47 core 1 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 724082105c mutex 7240821054 tag 115 for 30410 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 85 h 114 prio 44 core 2 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 724073a054 mutex 724073a04c tag 114 for 30418 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 700272cfac
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 84 h 113 prio 44 core 1 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 724073a054 mutex 724073a04c tag 113 for 30418 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 700272cfac
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 83 h 112 prio 45 core 1 entry 7008148360 pc 7008140b10 lr 7008149220 wait condvar addr 724073a0c4 mutex 724073a0bc tag 112 for 30410 ms
+[hang]   mutex word 0
+[hang]   frame 0: lr 700814b2bc
+[hang]   frame 1: lr 70085c7430
+[hang]   frame 2: lr 70003588e4
+[hang]   frame 3: lr 7000359184
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 82 h 110 prio 44 core 2 entry 7008148360 pc 7008147cb4 lr 7008147cd8 wait - addr 0 mutex 0 tag 0 in WaitSynchronization for 2 ms
+[hang]   handle 107 type 2
+[hang]   frame 0: lr 7008142550
+[hang]   frame 1: lr 70081428d4
+[hang]   frame 2: lr 700813f1c0
+[hang]   frame 3: lr 70027468a4
+[hang]   frame 4: lr 7000359184
+[hang]   frame 5: lr 7008141c30
+[hang]   frame 6: lr 70081483b4
+[hang]   frame 7: lr 0
+[hang] thread 81 h 10a prio 28 core 3 entry 7008148360 pc 7008147cb4 lr 7008147cd8 wait - addr 0 mutex 0 tag 0 in WaitSynchronization for 2 ms
+[hang]   handle 109 type 2
+[hang]   frame 0: lr 7008142550
+[hang]   frame 1: lr 70081428d4
+[hang]   frame 2: lr 700813f1c0
+[hang]   frame 3: lr 7008143df8
+[hang]   frame 4: lr 7008141c30
+[hang]   frame 5: lr 70081483b4
+[hang]   frame 6: lr 0
+[hang] thread 80 h 101 prio 44 core 0 entry 7008110dd0 pc 70021e575c lr 70021453ec wait - addr 724071d474 mutex 724071d46c tag 101 for 0 ms
+[hang]   frame 0: lr 7002142534
+[hang]   frame 1: lr 7002722ad8
+[hang]   frame 2: lr 7000353fac
+[hang]   frame 3: lr 7000356a80
+[hang]   frame 4: lr 7000357138
+[hang]   frame 5: lr 7000356eec
+[hang]   frame 6: lr 7000357138
+[hang]   frame 7: lr 7000361168
+[hang]   frame 8: lr 7008110e24
+[hang]   frame 9: lr 0
+[hang] kernel trace, last 256 of 305225 (ms before now; words before -> after):
+[hang]  -30431 t91 cv-wait-end key 7275c3203c (1) mutex 7275c32034 (40000133) r 0
+[hang]  -30431 t91 cv-wait key 7275c3203c (1) mutex 7275c32034 40000133 -> 40000101
+[hang]  -30431 t80 arb-lock-end mutex 7275c32034 40000101 -> 0 owner 0 tag/r 0
+[hang]  -30431 t80 arb-unlock mutex 7275c32034 40000101 -> 0 owner 0 tag/r 0
+[hang]  -30431 t80 cv-signal key 7275c3203c 1 -> 1 count 1 woke 1
+[hang]  -30431 t92 cv-wait-end key 7275c3203c (1) mutex 7275c32034 (40000134) r 0
+[hang]  -30431 t93 arb-lock mutex 7275c32034 40000134 -> 0 owner 101 tag/r 135
+[hang]  -30431 t93 arb-lock mutex 7275c32034 40000134 -> 0 owner 134 tag/r 135
+[hang]  -30431 t92 arb-unlock mutex 7275c32034 40000134 -> 135 owner 0 tag/r 0
+[hang]  -30431 t80 arb-lock mutex 7275c32034 135 -> 0 owner 134 tag/r 101
+[hang]  -30431 t80 arb-lock mutex 7275c32034 40000135 -> 0 owner 135 tag/r 101
+[hang]  -30431 t93 arb-lock-end mutex 7275c32034 40000135 -> 0 owner 0 tag/r 0
+[hang]  -30431 t93 cv-wait key 7275c3203c (1) mutex 7275c32034 40000135 -> 40000101
+[hang]  -30431 t92 arb-lock mutex 7275c32034 40000101 -> 0 owner 101 tag/r 134
+[hang]  -30431 t80 arb-lock-end mutex 7275c32034 40000101 -> 0 owner 0 tag/r 0
+[hang]  -30431 t80 arb-unlock mutex 7275c32034 40000101 -> 134 owner 0 tag/r 0
+[hang]  -30431 t80 cv-signal key 7275c3203c 1 -> 1 count 1 woke 1
+[hang]  -30431 t80 arb-lock mutex 7275c32034 40000134 -> 0 owner 134 tag/r 101
+[hang]  -30431 t92 arb-lock-end mutex 7275c32034 40000134 -> 0 owner 0 tag/r 0
+[hang]  -30431 t92 arb-unlock mutex 7275c32034 40000134 -> 40000133 owner 0 tag/r 0
+[hang]  -30431 t91 cv-wait-end key 7275c3203c (1) mutex 7275c32034 (40000133) r 0
+[hang]  -30431 t91 cv-wait key 7275c3203c (1) mutex 7275c32034 40000133 -> 101
+[hang]  -30431 t80 arb-lock-end mutex 7275c32034 101 -> 0 owner 0 tag/r 0
+[hang]  -30431 t92 arb-lock mutex 7275c32034 0 -> 0 owner 133 tag/r 134
+[hang]  -30431 t80 cv-signal key 7275c3203c 1 -> 1 count 1 woke 1
+[hang]  -30431 t92 arb-unlock mutex 7275c32034 40000134 -> 40000135 owner 0 tag/r 0
+[hang]  -30431 t93 cv-wait-end key 7275c3203c (1) mutex 7275c32034 (40000135) r 0
+[hang]  -30431 t93 cv-wait key 7275c3203c (1) mutex 7275c32034 40000135 -> 0
+[hang]  -30431 t80 arb-lock mutex 7275c32034 0 -> 0 owner 135 tag/r 101
+[hang]  -30431 t80 cv-signal key 7275c3203c 1 -> 1 count 1 woke 1
+[hang]  -30431 t80 arb-lock mutex 7275c32034 40000133 -> 0 owner 133 tag/r 101
+[hang]  -30431 t91 cv-wait-end key 7275c3203c (1) mutex 7275c32034 (40000133) r 0
+[hang]  -30431 t92 arb-lock mutex 7275c32034 40000133 -> 0 owner 133 tag/r 134
+[hang]  -30431 t91 arb-unlock mutex 7275c32034 40000133 -> 40000134 owner 0 tag/r 0
+[hang]  -30431 t92 arb-lock-end mutex 7275c32034 40000134 -> 0 owner 0 tag/r 0
+[hang]  -30431 t92 cv-wait key 7275c3203c (1) mutex 7275c32034 40000134 -> 101
+[hang]  -30431 t91 arb-lock mutex 7275c32034 40000101 -> 0 owner 101 tag/r 133
+[hang]  -30431 t80 arb-lock-end mutex 7275c32034 40000101 -> 0 owner 0 tag/r 0
+[hang]  -30431 t80 arb-unlock mutex 7275c32034 40000101 -> 133 owner 0 tag/r 0
+[hang]  -30431 t80 cv-signal key 7275c3203c 1 -> 1 count 1 woke 1
+[hang]  -30431 t80 arb-lock mutex 7275c32034 40000133 -> 0 owner 133 tag/r 101
+[hang]  -30431 t91 arb-lock-end mutex 7275c32034 40000133 -> 0 owner 0 tag/r 0
+[hang]  -30431 t91 arb-unlock mutex 7275c32034 40000133 -> 40000135 owner 0 tag/r 0
+[hang]  -30431 t93 cv-wait-end key 7275c3203c (1) mutex 7275c32034 (40000135) r 0
+[hang]  -30431 t93 cv-wait key 7275c3203c (1) mutex 7275c32034 40000135 -> 40000101
+[hang]  -30431 t80 arb-lock-end mutex 7275c32034 40000101 -> 0 owner 0 tag/r 0
+[hang]  -30431 t80 arb-unlock mutex 7275c32034 40000101 -> 0 owner 0 tag/r 0
+[hang]  -30431 t80 cv-signal key 7275c3203c 1 -> 1 count 1 woke 1
+[hang]  -30431 t92 cv-wait-end key 7275c3203c (1) mutex 7275c32034 (40000134) r 0
+[hang]  -30431 t91 arb-lock mutex 7275c32034 40000134 -> 0 owner 101 tag/r 133
+[hang]  -30431 t91 arb-lock mutex 7275c32034 40000134 -> 0 owner 134 tag/r 133
+[hang]  -30431 t92 arb-unlock mutex 7275c32034 40000134 -> 133 owner 0 tag/r 0
+[hang]  -30431 t80 arb-lock mutex 7275c32034 133 -> 0 owner 134 tag/r 101
+[hang]  -30431 t80 arb-lock mutex 7275c32034 40000133 -> 0 owner 133 tag/r 101
+[hang]  -30431 t91 arb-lock-end mutex 7275c32034 40000133 -> 0 owner 0 tag/r 0
+[hang]  -30431 t91 cv-wait key 7275c3203c (1) mutex 7275c32034 40000133 -> 40000101
+[hang]  -30431 t80 arb-lock-end mutex 7275c32034 40000101 -> 0 owner 0 tag/r 0
+[hang]  -30431 t80 arb-unlock mutex 7275c32034 40000101 -> 0 owner 0 tag/r 0
+[hang]  -30431 t80 cv-signal key 7275c3203c 1 -> 1 count 1 woke 1
+[hang]  -30431 t93 cv-wait-end key 7275c3203c (1) mutex 7275c32034 (135) r 0
+[hang]  -30431 t80 arb-lock mutex 7275c32034 40000135 -> 0 owner 135 tag/r 101
+[hang]  -30431 t93 arb-unlock mutex 7275c32034 40000135 -> 101 owner 0 tag/r 0
+[hang]  -30431 t80 arb-lock-end mutex 7275c32034 101 -> 0 owner 0 tag/r 0
+[hang]  -30431 t92 arb-lock mutex 7275c32034 0 -> 0 owner 101 tag/r 134
+[hang]  -30431 t93 cv-wait key 7275c3203c (1) mutex 7275c32034 135 -> 0
+[hang]  -30431 t92 cv-wait key 7275c3203c (1) mutex 7275c32034 134 -> 0
+[hang]  -30431 t80 cv-signal key 7275c3203c 1 -> 1 count 1 woke 1
+[hang]  -30431 t91 cv-wait-end key 7275c3203c (1) mutex 7275c32034 (133) r 0
+[hang]  -30431 t91 cv-wait key 7275c3203c (1) mutex 7275c32034 133 -> 0
+[hang]  -30418 t80 cv-signal key 724073a054 1 -> 0 count -1 woke 2
+[hang]  -30418 t80 arb-unlock mutex 724073a04c 40000101 -> 40000114 owner 0 tag/r 0
+[hang]  -30418 t80 arb-lock mutex 724073a04c 40000114 -> 0 owner 114 tag/r 101
+[hang]  -30418 t85 cv-wait-end key 724073a054 (0) mutex 724073a04c (40000114) r 0
+[hang]  -30418 t85 arb-unlock mutex 724073a04c 40000114 -> 40000113 owner 0 tag/r 0
+[hang]  -30418 t85 arb-lock mutex 724073a04c 40000113 -> 0 owner 113 tag/r 114
+[hang]  -30418 t84 cv-wait-end key 724073a054 (0) mutex 724073a04c (40000113) r 0
+[hang]  -30418 t84 arb-unlock mutex 724073a04c 40000113 -> 40000101 owner 0 tag/r 0
+[hang]  -30418 t84 arb-lock mutex 724073a04c 40000101 -> 0 owner 101 tag/r 113
+[hang]  -30418 t80 arb-lock-end mutex 724073a04c 40000101 -> 0 owner 0 tag/r 0
+[hang]  -30418 t80 cv-wait key 724073a054 (0) mutex 724073a04c 40000101 -> 40000114
+[hang]  -30418 t85 arb-lock-end mutex 724073a04c 40000114 -> 0 owner 0 tag/r 0
+[hang]  -30418 t85 cv-wait key 724073a054 (1) mutex 724073a04c 40000114 -> 113
+[hang]  -30418 t84 arb-lock-end mutex 724073a04c 113 -> 0 owner 0 tag/r 0
+[hang]  -30418 t84 cv-signal key 724073a054 1 -> 0 count -1 woke 2
+[hang]  -30418 t84 arb-unlock mutex 724073a04c 40000113 -> 40000101 owner 0 tag/r 0
+[hang]  -30418 t84 arb-lock mutex 724073a04c 40000101 -> 0 owner 101 tag/r 113
+[hang]  -30418 t80 cv-wait-end key 724073a054 (0) mutex 724073a04c (40000101) r 0
+[hang]  -30418 t80 arb-unlock mutex 724073a04c 40000101 -> 40000114 owner 0 tag/r 0
+[hang]  -30418 t80 arb-lock mutex 724073a04c 40000114 -> 0 owner 114 tag/r 101
+[hang]  -30418 t85 cv-wait-end key 724073a054 (0) mutex 724073a04c (40000114) r 0
+[hang]  -30418 t85 arb-unlock mutex 724073a04c 40000114 -> 40000113 owner 0 tag/r 0
+[hang]  -30418 t85 arb-lock mutex 724073a04c 40000113 -> 0 owner 113 tag/r 114
+[hang]  -30418 t84 arb-lock-end mutex 724073a04c 40000113 -> 0 owner 0 tag/r 0
+[hang]  -30418 t84 cv-wait key 724073a054 (0) mutex 724073a04c 40000113 -> 40000101
+[hang]  -30418 t80 arb-lock-end mutex 724073a04c 40000101 -> 0 owner 0 tag/r 0
+[hang]  -30418 t80 cv-wait key 724073a054 (1) mutex 724073a04c 40000101 -> 114
+[hang]  -30418 t85 arb-lock-end mutex 724073a04c 114 -> 0 owner 0 tag/r 0
+[hang]  -30418 t85 cv-signal key 724073a054 1 -> 0 count -1 woke 2
+[hang]  -30418 t85 arb-unlock mutex 724073a04c 40000114 -> 40000113 owner 0 tag/r 0
+[hang]  -30418 t85 arb-lock mutex 724073a04c 40000113 -> 0 owner 113 tag/r 114
+[hang]  -30418 t84 cv-wait-end key 724073a054 (0) mutex 724073a04c (40000113) r 0
+[hang]  -30418 t84 arb-unlock mutex 724073a04c 40000113 -> 40000101 owner 0 tag/r 0
+[hang]  -30418 t84 arb-lock mutex 724073a04c 40000101 -> 0 owner 101 tag/r 113
+[hang]  -30418 t80 cv-wait-end key 724073a054 (0) mutex 724073a04c (40000101) r 0
+[hang]  -30418 t80 arb-unlock mutex 724073a04c 40000101 -> 40000114 owner 0 tag/r 0
+[hang]  -30418 t80 arb-lock mutex 724073a04c 40000114 -> 0 owner 114 tag/r 101
+[hang]  -30418 t85 arb-lock-end mutex 724073a04c 40000114 -> 0 owner 0 tag/r 0
+[hang]  -30418 t85 cv-wait key 724073a054 (0) mutex 724073a04c 40000114 -> 40000113
+[hang]  -30418 t84 arb-lock-end mutex 724073a04c 40000113 -> 0 owner 0 tag/r 0
+[hang]  -30418 t84 cv-wait key 724073a054 (1) mutex 724073a04c 40000113 -> 101
+[hang]  -30418 t80 arb-lock-end mutex 724073a04c 101 -> 0 owner 0 tag/r 0
+[hang]  -30418 t80 cv-signal key 724073a054 1 -> 0 count -1 woke 2
+[hang]  -30418 t80 arb-unlock mutex 724073a04c 40000101 -> 40000114 owner 0 tag/r 0
+[hang]  -30418 t85 cv-wait-end key 724073a054 (0) mutex 724073a04c (40000114) r 0
+[hang]  -30418 t85 arb-unlock mutex 724073a04c 40000114 -> 113 owner 0 tag/r 0
+[hang]  -30418 t85 arb-lock mutex 724073a04c 40000113 -> 0 owner 113 tag/r 114
+[hang]  -30418 t84 cv-wait-end key 724073a054 (0) mutex 724073a04c (40000113) r 0
+[hang]  -30418 t84 arb-unlock mutex 724073a04c 40000113 -> 114 owner 0 tag/r 0
+[hang]  -30418 t84 arb-lock mutex 724073a04c 40000114 -> 0 owner 114 tag/r 113
+[hang]  -30418 t85 arb-lock-end mutex 724073a04c 40000114 -> 0 owner 0 tag/r 0
+[hang]  -30418 t85 cv-wait key 724073a054 (0) mutex 724073a04c 40000114 -> 113
+[hang]  -30418 t84 arb-lock-end mutex 724073a04c 113 -> 0 owner 0 tag/r 0
+[hang]  -30418 t84 cv-wait key 724073a054 (1) mutex 724073a04c 113 -> 0
+[hang]  -30418 t80 cv-signal key 7275c3209c 1 -> 1 count 1 woke 1
+[hang]  -30418 t95 cv-wait-end key 7275c3209c (1) mutex 7275c32094 (137) r 0
+[hang]  -30418 t95 cv-wait key 7275c3209c (1) mutex 7275c32094 137 -> 0
+[hang]  -30418 t80 cv-signal key 70034a9c9c 1 -> 0 count -1 woke 2
+[hang]  -30418 t80 arb-unlock mutex 70034a9c94 40000101 -> 4000014d owner 0 tag/r 0
+[hang]  -30418 t113 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (4000014d) r 0
+[hang]  -30418 t113 arb-unlock mutex 70034a9c94 4000014d -> 14c owner 0 tag/r 0
+[hang]  -30418 t112 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (14c) r 0
+[hang]  -30418 t80 arb-lock mutex 70034a9c94 4000014c -> 0 owner 14c tag/r 101
+[hang]  -30418 t112 arb-unlock mutex 70034a9c94 4000014c -> 101 owner 0 tag/r 0
+[hang]  -30418 t113 arb-lock mutex 70034a9c94 40000101 -> 0 owner 101 tag/r 14d
+[hang]  -30418 t80 arb-lock-end mutex 70034a9c94 40000101 -> 0 owner 0 tag/r 0
+[hang]  -30418 t80 cv-wait key 70034a9c9c (0) mutex 70034a9c94 40000101 -> 14d
+[hang]  -30418 t112 arb-lock mutex 70034a9c94 4000014d -> 0 owner 14d tag/r 14c
+[hang]  -30418 t113 arb-lock-end mutex 70034a9c94 4000014d -> 0 owner 0 tag/r 0
+[hang]  -30418 t113 cv-wait key 70034a9c9c (1) mutex 70034a9c94 4000014d -> 14c
+[hang]  -30418 t112 arb-lock-end mutex 70034a9c94 14c -> 0 owner 0 tag/r 0
+[hang]  -30418 t112 cv-signal key 70034a9c9c 1 -> 0 count -1 woke 2
+[hang]  -30418 t112 arb-unlock mutex 70034a9c94 4000014c -> 40000101 owner 0 tag/r 0
+[hang]  -30418 t112 arb-lock mutex 70034a9c94 40000101 -> 0 owner 101 tag/r 14c
+[hang]  -30418 t80 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (40000101) r 0
+[hang]  -30418 t80 arb-unlock mutex 70034a9c94 40000101 -> 4000014d owner 0 tag/r 0
+[hang]  -30418 t80 arb-lock mutex 70034a9c94 4000014d -> 0 owner 14d tag/r 101
+[hang]  -30418 t113 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (4000014d) r 0
+[hang]  -30418 t113 arb-unlock mutex 70034a9c94 4000014d -> 4000014c owner 0 tag/r 0
+[hang]  -30418 t113 arb-lock mutex 70034a9c94 4000014c -> 0 owner 14c tag/r 14d
+[hang]  -30418 t112 arb-lock-end mutex 70034a9c94 4000014c -> 0 owner 0 tag/r 0
+[hang]  -30418 t112 cv-wait key 70034a9c9c (0) mutex 70034a9c94 4000014c -> 40000101
+[hang]  -30418 t80 arb-lock-end mutex 70034a9c94 40000101 -> 0 owner 0 tag/r 0
+[hang]  -30418 t80 cv-wait key 70034a9c9c (1) mutex 70034a9c94 40000101 -> 14d
+[hang]  -30418 t113 arb-lock-end mutex 70034a9c94 14d -> 0 owner 0 tag/r 0
+[hang]  -30418 t113 cv-signal key 70034a9c9c 1 -> 0 count -1 woke 2
+[hang]  -30418 t113 arb-unlock mutex 70034a9c94 4000014d -> 4000014c owner 0 tag/r 0
+[hang]  -30418 t112 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (4000014c) r 0
+[hang]  -30418 t112 arb-unlock mutex 70034a9c94 4000014c -> 40000101 owner 0 tag/r 0
+[hang]  -30418 t80 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (40000101) r 0
+[hang]  -30418 t112 arb-lock mutex 70034a9c94 40000101 -> 0 owner 101 tag/r 14c
+[hang]  -30418 t80 arb-unlock mutex 70034a9c94 40000101 -> 14c owner 0 tag/r 0
+[hang]  -30418 t112 arb-lock-end mutex 70034a9c94 14c -> 0 owner 0 tag/r 0
+[hang]  -30418 t113 arb-lock mutex 70034a9c94 14c -> 0 owner 101 tag/r 14d
+[hang]  -30418 t112 cv-wait key 70034a9c9c (0) mutex 70034a9c94 14c -> 0
+[hang]  -30418 t113 cv-wait key 70034a9c9c (1) mutex 70034a9c94 14d -> 0
+[hang]  -30418 t80 cv-signal key 70034a9c9c 1 -> 0 count -1 woke 2
+[hang]  -30418 t80 arb-unlock mutex 70034a9c94 40000101 -> 4000014c owner 0 tag/r 0
+[hang]  -30418 t112 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (4000014c) r 0
+[hang]  -30418 t112 arb-unlock mutex 70034a9c94 4000014c -> 14d owner 0 tag/r 0
+[hang]  -30418 t112 arb-lock mutex 70034a9c94 4000014d -> 0 owner 14d tag/r 14c
+[hang]  -30418 t80 arb-lock mutex 70034a9c94 4000014d -> 0 owner 14d tag/r 101
+[hang]  -30418 t113 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (4000014d) r 0
+[hang]  -30418 t113 arb-unlock mutex 70034a9c94 4000014d -> 4000014c owner 0 tag/r 0
+[hang]  -30418 t113 arb-lock mutex 70034a9c94 4000014c -> 0 owner 14c tag/r 14d
+[hang]  -30418 t112 arb-lock-end mutex 70034a9c94 4000014c -> 0 owner 0 tag/r 0
+[hang]  -30418 t112 cv-wait key 70034a9c9c (0) mutex 70034a9c94 4000014c -> 40000101
+[hang]  -30418 t80 arb-lock-end mutex 70034a9c94 40000101 -> 0 owner 0 tag/r 0
+[hang]  -30417 t80 cv-wait key 70034a9c9c (1) mutex 70034a9c94 40000101 -> 14d
+[hang]  -30417 t113 arb-lock-end mutex 70034a9c94 14d -> 0 owner 0 tag/r 0
+[hang]  -30417 t113 cv-signal key 70034a9c9c 1 -> 0 count -1 woke 2
+[hang]  -30417 t113 arb-unlock mutex 70034a9c94 4000014d -> 4000014c owner 0 tag/r 0
+[hang]  -30417 t112 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (4000014c) r 0
+[hang]  -30417 t112 arb-unlock mutex 70034a9c94 4000014c -> 101 owner 0 tag/r 0
+[hang]  -30417 t80 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (101) r 0
+[hang]  -30417 t112 cv-wait key 70034a9c9c (0) mutex 70034a9c94 4000014c -> 0
+[hang]  -30417 t80 arb-lock mutex 70034a9c94 0 -> 0 owner 14c tag/r 101
+[hang]  -30417 t80 cv-wait key 70034a9c9c (1) mutex 70034a9c94 101 -> 0
+[hang]  -30417 t113 arb-lock mutex 70034a9c94 0 -> 0 owner 14c tag/r 14d
+[hang]  -30417 t113 cv-signal key 70034a9c9c 1 -> 0 count -1 woke 2
+[hang]  -30417 t113 arb-unlock mutex 70034a9c94 4000014d -> 4000014c owner 0 tag/r 0
+[hang]  -30417 t113 arb-lock mutex 70034a9c94 4000014c -> 0 owner 14c tag/r 14d
+[hang]  -30417 t112 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (4000014c) r 0
+[hang]  -30417 t112 arb-unlock mutex 70034a9c94 4000014c -> 40000101 owner 0 tag/r 0
+[hang]  -30417 t112 arb-lock mutex 70034a9c94 40000101 -> 0 owner 101 tag/r 14c
+[hang]  -30417 t80 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (40000101) r 0
+[hang]  -30417 t80 arb-unlock mutex 70034a9c94 40000101 -> 4000014d owner 0 tag/r 0
+[hang]  -30417 t80 arb-lock mutex 70034a9c94 4000014d -> 0 owner 14d tag/r 101
+[hang]  -30417 t113 arb-lock-end mutex 70034a9c94 4000014d -> 0 owner 0 tag/r 0
+[hang]  -30417 t113 cv-wait key 70034a9c9c (0) mutex 70034a9c94 4000014d -> 4000014c
+[hang]  -30417 t112 arb-lock-end mutex 70034a9c94 4000014c -> 0 owner 0 tag/r 0
+[hang]  -30417 t112 cv-wait key 70034a9c9c (1) mutex 70034a9c94 4000014c -> 101
+[hang]  -30417 t80 arb-lock-end mutex 70034a9c94 101 -> 0 owner 0 tag/r 0
+[hang]  -30417 t80 cv-signal key 70034a9c9c 1 -> 0 count -1 woke 2
+[hang]  -30417 t80 arb-unlock mutex 70034a9c94 40000101 -> 4000014d owner 0 tag/r 0
+[hang]  -30417 t113 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (4000014d) r 0
+[hang]  -30417 t113 arb-unlock mutex 70034a9c94 4000014d -> 14c owner 0 tag/r 0
+[hang]  -30417 t112 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (14c) r 0
+[hang]  -30417 t80 cv-wait key 70034a9c9c (0) mutex 70034a9c94 101 -> 0
+[hang]  -30417 t112 cv-wait key 70034a9c9c (1) mutex 70034a9c94 14c -> 0
+[hang]  -30417 t113 cv-signal key 70034a9c9c 1 -> 0 count -1 woke 2
+[hang]  -30417 t113 arb-unlock mutex 70034a9c94 4000014d -> 40000101 owner 0 tag/r 0
+[hang]  -30417 t113 arb-lock mutex 70034a9c94 40000101 -> 0 owner 101 tag/r 14d
+[hang]  -30417 t80 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (40000101) r 0
+[hang]  -30417 t80 arb-unlock mutex 70034a9c94 40000101 -> 4000014c owner 0 tag/r 0
+[hang]  -30417 t112 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (4000014c) r 0
+[hang]  -30417 t112 arb-unlock mutex 70034a9c94 4000014c -> 14d owner 0 tag/r 0
+[hang]  -30417 t112 arb-lock mutex 70034a9c94 4000014d -> 0 owner 14d tag/r 14c
+[hang]  -30416 t113 arb-lock-end mutex 70034a9c94 4000014d -> 0 owner 0 tag/r 0
+[hang]  -30416 t113 cv-wait key 70034a9c9c (0) mutex 70034a9c94 4000014d -> 4000014c
+[hang]  -30416 t112 arb-lock-end mutex 70034a9c94 4000014c -> 0 owner 0 tag/r 0
+[hang]  -30416 t112 cv-wait key 70034a9c9c (1) mutex 70034a9c94 4000014c -> 0
+[hang]  -30416 t80 arb-lock mutex 70034a9c94 0 -> 0 owner 14c tag/r 101
+[hang]  -30416 t80 cv-signal key 70034a9c9c 1 -> 0 count -1 woke 2
+[hang]  -30416 t80 arb-unlock mutex 70034a9c94 40000101 -> 4000014d owner 0 tag/r 0
+[hang]  -30416 t113 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (4000014d) r 0
+[hang]  -30416 t113 arb-unlock mutex 70034a9c94 4000014d -> 14c owner 0 tag/r 0
+[hang]  -30416 t112 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (14c) r 0
+[hang]  -30416 t80 cv-wait key 70034a9c9c (0) mutex 70034a9c94 101 -> 0
+[hang]  -30416 t113 cv-wait key 70034a9c9c (1) mutex 70034a9c94 14d -> 0
+[hang]  -30416 t112 cv-signal key 70034a9c9c 1 -> 0 count -1 woke 2
+[hang]  -30416 t112 arb-unlock mutex 70034a9c94 4000014c -> 40000101 owner 0 tag/r 0
+[hang]  -30416 t112 arb-lock mutex 70034a9c94 40000101 -> 0 owner 101 tag/r 14c
+[hang]  -30416 t80 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (40000101) r 0
+[hang]  -30416 t80 arb-unlock mutex 70034a9c94 40000101 -> 4000014d owner 0 tag/r 0
+[hang]  -30416 t113 cv-wait-end key 70034a9c9c (0) mutex 70034a9c94 (4000014d) r 0
+[hang]  -30416 t113 arb-unlock mutex 70034a9c94 4000014d -> 14c owner 0 tag/r 0
+[hang]  -30416 t113 arb-lock mutex 70034a9c94 4000014c -> 0 owner 14c tag/r 14d
+[hang]  -30416 t112 arb-lock-end mutex 70034a9c94 4000014c -> 0 owner 0 tag/r 0
+[hang]  -30416 t112 cv-wait key 70034a9c9c (0) mutex 70034a9c94 4000014c -> 14d
+[hang]  -30416 t113 arb-lock-end mutex 70034a9c94 14d -> 0 owner 0 tag/r 0
+[hang]  -30416 t113 cv-wait key 70034a9c9c (1) mutex 70034a9c94 14d -> 0
+[hang]  -30415 t80 cv-signal key 724073a0c4 1 -> 0 count 1 woke 1
+[hang]  -30415 t83 cv-wait-end key 724073a0c4 (0) mutex 724073a0bc (112) r 0
+[hang]  -30415 t80 cv-wait key 724071d474 (0) mutex 724071d46c 101 -> 0
+[hang]  -30415 t83 cv-signal key 724082105c 1 -> 0 count 1 woke 1
+[hang]  -30415 t86 cv-wait-end key 724082105c (0) mutex 7240821054 (115) r 0
+[hang]  -30415 t83 cv-wait key 72407399c4 (0) mutex 72407399bc 112 -> 0
+[hang]  -30410 t86 cv-signal key 72407399c4 1 -> 0 count -1 woke 1
+[hang]  -30410 t83 cv-wait-end key 72407399c4 (0) mutex 72407399bc (112) r 0
+[hang]  -30410 t86 cv-wait key 724082105c (0) mutex 7240821054 115 -> 0
+[hang]  -30410 t83 cv-signal key 724071d474 1 -> 0 count -1 woke 1
+[hang]  -30410 t83 cv-wait key 724073a0c4 (0) mutex 724073a0bc 112 -> 0
+[hang]  -30410 t80 cv-wait-end key 724071d474 (0) mutex 724071d46c (101) r 0
+[hang]  -30401 t80 cv-signal key 70034d2b7c 1 -> 0 count 1 woke 1
+[hang]  -30401 t97 cv-wait-end key 70034d2b7c (0) mutex 70034d2b74 (13d) r 0
+[hang]  -30401 t97 cv-wait key 70034d2b7c (0) mutex 70034d2b74 13d -> 0
+[hang] =====

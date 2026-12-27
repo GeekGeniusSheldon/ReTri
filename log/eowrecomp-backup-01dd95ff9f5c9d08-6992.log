@@ -1,0 +1,634 @@
+[session] eowrecomp-backup-01dd95ff9f5c9d08-6992.log
+[info] ReTri v0.3.0, Windows 11 (10.0.26300, x64), Intel(R) Core(TM) i7-10700 CPU @ 2.90GHz 8 cores / 16 threads, 31.9 GB RAM, zip
+[paths] data: E:\NS2\room\ReTri
+[settings] loaded larecomp.ini
+[discord] Discord isn't running (or can't be reached): trying again quietly
+[vk] gpu 0: AMD Radeon RX 7900 XT (api 1.4.367)
+[vk] using AMD Radeon RX 7900 XT
+[settings] discrete / other GPU: upscaler fsr1 (default), resolution match (default), anti-aliasing smaa
+[vk] lean usage off, SMAA stencil off, per-frame target clears on (not an integrated GPU)
+[vk] driver AMD proprietary driver 26.12.1 (LLPC); graphics pipeline library: yes (fast linking yes, independent interpolation decoration yes); vertex input dynamic state: yes; extended dynamic state 3: polygon mode 1, samples 1, alpha to coverage 1, blend enable 1, blend equation 1, write mask 1
+[vk] ASTC as the driver lists it (default for this GPU)
+[vk] pipeline binaries: feature yes, internal cache 1 (control 0, prefers it 0, precompiled 0), compressed 0 -> stored by us (cache/vk_binaries)
+[vk] guest heap: imported in chunks (AMD on Windows: storage offsets past 2 GB; LARECOMP_VK_GMEM_LAZY=0: one import)
+[vk] vertex input: dynamic (VK_EXT_vertex_input_dynamic_state)
+[vk] memory (start) heap 0 system: 16353 MB, budget 15585 MB, in use 0 MB, ours 0 MB in 0 allocations
+[vk] memory (start) heap 1 device-local: 20464 MB, budget 19652 MB, in use 0 MB, ours 0 MB in 0 allocations
+[vk] pipeline cache: loaded 52 bytes
+[vk] swapchain 3840x2160, 3 images, fifo
+[vk] GPU timer on (dynamic resolution goes by GPU time)
+[vk] guest heap bound to shaders in 16 MB chunks, imported as the game binds them (storage buffers up to 4095 MB here)
+[vk] shader branch stacks as arrays (default for this GPU)
+[vk] structured shaders on (default for this GPU)
+[vk] predicated forward skips as if off (default for this GPU)
+[vk] constant-buffer push constants off (default for this GPU)
+[vk] fragment quad shuffles as quad swaps, others the lane's own value (the driver has them in fragment shaders; subgroup stages 0x3fff, operations 0x7ff)
+[vk] early-exit shaders' sample LOD from the quad's live pixels: off (default for this GPU)
+[vk] recolour variants off (default for this GPU)
+[vk] late depth in discarding shaders off (default for this GPU)
+[vk] fast min / max off (default here)
+[vk] compute image stores on (default)
+[vk] depth-only draws without a fragment shader on (default for this GPU)
+[vk] recorder thread on
+[pcore] CPU not hybrid (16 logical processors, one efficiency class): power throttling off, no CPU sets
+[pcore] render thread: power throttling off (not hybrid: no CPU sets)
+[game] Echoes of Wisdom 1.1.0 (main build ID 9F221E1AFA65BA54): LA features off, sdk at 7008000000
+[vk] transient ring: memory type 2 (device-local host-visible )
+[notice] controller at launch: Nintendo Switch Pro Controller (057e:2009 \\?\HID#{00001124-0000-1000-8000-00805f9b34fb}_VID&0002057e_PID&2009#8&2d98d5ff&9&0000#{4d1e55b2-f16f-11cf-88cb-001111000030})
+[vk] 1x1x1 compute workgroups packed into 64-wide ones: off (default for this GPU)
+[vk] set reuse: 8 dynamic uniform buffers allowed; a program with 8 dynamic, 8 left static
+[vk] depth24 stencil8: D32_SFLOAT_S8_UINT
+[vk] depth24 stencil8: D32_SFLOAT_S8_UINT
+[vk] set reuse: 8 dynamic uniform buffers allowed; a program with 8 dynamic, 7 left static
+[vk] set reuse: 8 dynamic uniform buffers allowed; a program with 8 dynamic, 7 left static
+[vk] set reuse: 8 dynamic uniform buffers allowed; a program with 8 dynamic, 9 left static
+[vk] set reuse: 8 dynamic uniform buffers allowed; a program with 8 dynamic, 9 left static
+[shader] static stacks: 500 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 500 shaders, 0 kept the state machine
+[cursor] hidden (controller): SDL cursor visible=0
+[menu_sfx] SE_SYS_CURSOL_MOVE: ADPCM 48000 Hz 1 ch, 668 ms (program 27, key 60, gain 0.683)
+[menu_sfx] SE_SYS_CATEGORY_CHANGE: ADPCM 48000 Hz 1 ch, 892 ms (program 40, key 60, gain 0.732)
+[menu_sfx] SE_SYS_DECIDE: ADPCM 48000 Hz 1 ch, 1145 ms (program 28, key 60, gain 1.102)
+[menu_sfx] SE_SYS_CANCEL: ADPCM 48000 Hz 1 ch, 1279 ms (program 29, key 60, gain 1.339)
+[menu_sfx] SE_SYS_MENU_OPEN: ADPCM 48000 Hz 1 ch, 1652 ms (program 33, key 60, gain 1.024)
+[menu_sfx] SE_SYS_MENU_CLOSE: ADPCM 48000 Hz 1 ch, 1489 ms (program 34, key 60, gain 0.945)
+[menu_sfx] menu sounds loaded in 4.6 ms
+[shader] static stacks: 1000 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 1000 shaders, 0 kept the state machine
+[shader] static stacks: 1500 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 1500 shaders, 0 kept the state machine
+[shader] static stacks: 2000 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 2000 shaders, 0 kept the state machine
+[shader] static stacks: 2500 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 2500 shaders, 0 kept the state machine
+[shader] static stacks: 3000 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 3000 shaders, 0 kept the state machine
+[shader] static stacks: 3500 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 3500 shaders, 0 kept the state machine
+[shader] static stacks: 4000 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 4000 shaders, 0 kept the state machine
+[shader] static stacks: 4500 branchy shaders resolved, 0 kept their stacks (no label 0, paths disagree 0, overflow 0, call / indirect 0, empty pop 0, pop target 0)
+[shader] structured: 4500 shaders, 0 kept the state machine
+[vk] pipeline binaries: 3190 pipelines from stored binaries, 0 compiled and stored, 0 failed
+[vk] prepared 3163 pipelines (1845 records shared one, vertex input dynamic)
+[shader] prepared 4871 + 164 seen before, not found 6 (0 failed; index 9026 shaders in 847 ms, total 15589 ms)
+[launcher] background shader preparation: 866 frames meanwhile, longest 1114 ms
+[game] Echoes of Wisdom 1.1.0 (main build ID 9F221E1AFA65BA54): LA features off, sdk at 7008000000
+[gamelib] extracted/eowgame.dll (229688 + 41787 functions)
+loaded main  at 7000000000 size 34d4000 syms 749
+loaded sdk   at 7008000000 size c54000 syms 23031
+relocated main  (67 imports bound to host stubs)
+relocated sdk   (0 imports bound to host stubs)
+main thread: prio 44, stack 0x100000
+[input] gamepad: Nintendo Switch Pro Controller
+[pcore] game thread: power throttling off (not hybrid: no CPU sets)
+init sdk (DT_INIT 7008000400, 83 init_array entries)
+[sm] GetService lm
+[ipc] control 3 on lm (handle 103)
+[ipc] control 0 on lm (handle 103)
+[sm] GetService apm
+[sm] GetService appletOE
+[ipc] control 3 on appletOE (handle 105)
+[ipc] control 0 on appletOE (handle 105)
+[am] ICommonStateGetter cmd 900 (unhandled, ok)
+[am] ISelfController cmd 91 (unhandled, ok)
+[kernel] CreateThread entry=7008148360 stack=723412efe0 prio=28 -> 10a
+[am] IWindowController cmd 10 (unhandled, ok)
+[am] ISelfController cmd 13 (unhandled, ok)
+[am] ISelfController cmd 16 (unhandled, ok)
+[sm] GetService aoc:u
+[sm] GetService ectx:aw
+[ipc] no HLE implementation for service 'ectx:aw', using logging stub
+[ipc] control 3 on ectx:aw (handle 10c)
+[ipc] control 0 on ectx:aw (handle 10c)
+[sm] GetService pctl
+[ipc] control 3 on pctl (handle 10d)
+[ipc] control 0 on pctl (handle 10d)
+[sm] GetService pctl:s
+[ipc] control 3 on pctl:s (handle 10e)
+[ipc] control 0 on pctl:s (handle 10e)
+[ipc] close session pctl:s (handle 10e)
+[sm] GetService pctl:a
+[ipc] control 3 on pctl:a (handle 10e)
+[ipc] control 0 on pctl:a (handle 10e)
+[ipc] close session pctl:a (handle 10e)
+[sm] GetService pctl:r
+[ipc] control 3 on pctl:r (handle 10e)
+[ipc] control 0 on pctl:r (handle 10e)
+[ipc] close session pctl:r (handle 10e)
+[pctl] IParentalControlService cmd 1 (ok)
+[sm] GetService time:u
+[ipc] control 3 on time:u (handle 10e)
+[ipc] control 0 on time:u (handle 10e)
+[time] shared memory mapped at 70e1b58000
+init main (DT_INIT 7000000010, 1486 init_array entries)
+[am] ISelfController cmd 12 (unhandled, ok)
+[am] ISelfController cmd 11 (unhandled, ok)
+[am] ISelfController cmd 14 (unhandled, ok)
+[kernel] CreateThread entry=7008148360 stack=7221160fe0 prio=44 -> 110
+[am] ISelfController cmd 1 (unhandled, ok)
+[kernel] CreateThread entry=7008148360 stack=7200f57fe0 prio=45 -> 112
+[kernel] CreateThread entry=7008148360 stack=720fa7dfe0 prio=44 -> 113
+[kernel] CreateThread entry=7008148360 stack=7215885fe0 prio=44 -> 114
+[kernel] CreateThread entry=7008148360 stack=720c3affe0 prio=47 -> 115
+[kernel] CreateThread entry=7008148360 stack=722f51ffe0 prio=46 -> 116
+[sm] GetService fsp-srv
+[ipc] control 3 on fsp-srv (handle 117)
+[ipc] control 0 on fsp-srv (handle 117)
+[ipc] control 2 on fsp-srv (handle 117)
+[ipc] control 2 on fsp-srv (handle 118)
+[fs] romfs: 10965 files served from extracted/romfs
+[fs] romfs index: 10965 files
+[fs] romfs reads: 1 (0 KB)
+[fs] romfs reads: 2 (0 KB)
+[fs] romfs reads: 4 (16 KB)
+[sm] GetService acc:u0
+[ipc] control 3 on acc:u0 (handle 11a)
+[ipc] control 0 on acc:u0 (handle 11a)
+[acc] acc:u0 cmd 160 (ok)
+[svc] aoc:u cmd 50 (ok)
+[sm] GetService hid
+[ipc] control 3 on hid (handle 11b)
+[input] style set update event bound
+[input] style set update event bound
+[input] style set update event bound
+[input] style set update event bound
+[input] style set update event bound
+[input] style set update event bound
+[input] style set update event bound
+[input] style set update event bound
+[input] style set update event bound
+[input] GetNpadStyleSet id 0
+[input] GetNpadStyleSet id 0x1
+[input] GetNpadStyleSet id 0x2
+[input] GetNpadStyleSet id 0x3
+[kernel] CreateThread entry=7008148360 stack=7222c02fe0 prio=45 -> 130
+[kernel] CreateThread entry=7008148360 stack=720a4dcfe0 prio=40 -> 131
+[kernel] CreateThread entry=7008148360 stack=720d058fe0 prio=40 -> 132
+[kernel] CreateThread entry=7008148360 stack=7218906fe0 prio=34 -> 133
+[kernel] CreateThread entry=7008148360 stack=7228ff6fe0 prio=34 -> 134
+[kernel] CreateThread entry=7008148360 stack=72072fbfe0 prio=34 -> 135
+[kernel] CreateThread entry=7008148360 stack=7237bf6fe0 prio=46 -> 136
+[kernel] CreateThread entry=7008148360 stack=720a70afe0 prio=46 -> 137
+[vk] AMD Radeon RX 7900 XT, swapchain 3840x2160
+[nvn] device initialized
+[nvn] GetInteger(66): unknown, 0x1000
+[nvn] GetInteger(67): unknown, 0x1000
+[nvn] GetInteger(68): unknown, 0x1000
+[nvn] GetInteger(69): unknown, 0x1000
+[nvn] GetInteger(71): unknown, 0x1000
+[nvn] GetInteger(72): unknown, 0x1000
+[nvn] GetInteger(73): unknown, 0x1000
+[nvn] GetInteger(74): unknown, 0x1000
+[nvn] GetInteger(75): unknown, 0x1000
+[nvn] GetInteger(76): unknown, 0x1000
+[nvn] GetInteger(87): unknown, 0x1000
+[nvn] GetInteger(90): unknown, 0x1000
+[nvn] window with 2 textures
+[pcore] vsync thread: power throttling off (not hybrid: no CPU sets)
+[kernel] CreateThread entry=7008148360 stack=720455efe0 prio=36 -> 13a
+[fs] romfs reads: 8 (767 KB)
+[nvn] depth mode 1
+[fs] romfs reads: 16 (3858 KB)
+[rq] render thread on (first asked by guest thread 80)
+[nvn] ReportCounter type 0
+[vk] GPU overlap on (the game's frame fence waited one frame late; LARECOMP_GPU_OVERLAP=0: off)
+[scale] frame 0 drawable 3840x2160 -> render scale 2.727x2.727 (reshape 0)
+[post] 1408x792 smaa fsr1 -> 3840x2160
+[post] 3840x2160 smaa -> 3840x2160
+[vk] storage buffers the CPU rewrites: copies at 7309400000 (64 MB ring after the game's heap)
+[vk] guest heap import: memory type 1, coherent
+[kernel] CreateThread entry=7008148360 stack=7238643fe0 prio=45 -> 13d
+[kernel] CreateThread entry=7008148360 stack=722099bfe0 prio=44 -> 13e
+[kernel] CreateThread entry=7008148360 stack=722de56fe0 prio=44 -> 13f
+[kernel] CreateThread entry=7008148360 stack=7204130fe0 prio=44 -> 140
+[kernel] CreateThread entry=7008148360 stack=72220c2fe0 prio=44 -> 141
+[pl] system font C:/Windows/Fonts/msyh.ttc (19583608 bytes)
+[pl] system font C:/Windows/Fonts/msyh.ttc (19583608 bytes)
+[pl] system font C:/Windows/Fonts/msjh.ttc (21341848 bytes)
+[pl] system font C:/Windows/Fonts/malgun.ttf (13459196 bytes)
+[pl] ChineseSimpleExt: Standard's font
+[pl] NintendoExt: Standard's font
+[kernel] CreateThread entry=7008148360 stack=722750dfe0 prio=44 -> 142
+[sm] GetService audren:u
+[audren] renderer 48000 Hz, 240 samples/frame, 96 voices, 2 mixes, 30 mix buffers, 0 splitters, 14 effects
+[audren] first update: rev 15, in 66608 / out 10224 bytes, header 3f564552 10 31c0 9300 2a00 a80 950 140 10[audren] device 48000 Hz, 2 ch, 480 frames/period (wasapi); 2 ch out, queue target 1200 samples
+ 0 0 0 0 0 0 10430
+[audren] voice records 0x188 bytes (float biquads)
+[audren] mix 0 used 1 vol 1.000 bufs 6 dest 2147483647:
+[kernel] CreateThread entry=7008148360 stack=72258d0fe0 prio=31 -> 144
+[kernel] CreateThread entry=7008148360 stack=72054b4fe0 prio=32 -> 148
+[audren] mix 1 used 1 vol 1.000 bufs 24 dest 0: 0>0=1.000 1>1=1.000 2>2=1.000 3>3=1.000 4>4=1.000 5>5=1.000 6>0=1.000 7>1=1.000 8>2=1.000 9>3=1.000 10>4=1.000 11>5=1.000 12>0=1.000 13>1=1.000 14>2=1.000 15>3=1.000 16>4=1.000 17>5=1.000 18>0=1.000 19>1=1.000 20>2=1.000 21>3=1.000 22>4=1.000 23>5=1.000
+[ipc] control 3 on IAudioDevice (handle 149)
+[ipc] close session IAudioDevice (handle 149)
+[ipc] control 3 on IAudioDevice (handle 149)
+[ipc] close session IAudioDevice (handle 149)
+[kernel] CreateThread entry=7008148360 stack=723511bfe0 prio=44 -> 149
+[am] ICommonStateGetter cmd 66 (unhandled, ok)
+[fs] romfs reads: 32 (6241 KB)
+[input] GetNpadState id 0 lr 70016c2e74
+[qol] blur removal on
+[cheats] EoW: player status rupees at +0x1858
+[fs] romfs reads: 64 (16662 KB)
+[fs] romfs reads: 128 (17783 KB)
+[fs] romfs reads: 256 (121933 KB)
+[time] StandardUserSystemClock::GetCurrentTime (host clock)
+[time] StandardUserSystemClock::GetCurrentTime (host clock)
+[time] StandardUserSystemClock::GetCurrentTime (host clock)
+[kernel] CreateThread entry=7008148360 stack=723d589fe0 prio=44 -> 14a
+[fs] mounted host directory save/save_0
+[am] ICommonStateGetter cmd 66 (unhandled, ok)
+[am] ICommonStateGetter cmd 66 (unhandled, ok)
+[am] ICommonStateGetter cmd 66 (unhandled, ok)
+[nvn] texture 1920x1080 fmt 0x3f finalized while in 1 texture pool slot(s): emptied
+[nvn] texture 1920x1080 fmt 0x35 finalized while in 1 texture pool slot(s): emptied
+[nvn] texture 960x540 fmt 0x1 finalized while in 1 texture pool slot(s): emptied
+[nvn] texture 480x270 fmt 0x1 finalized while in 1 texture pool slot(s): emptied
+[nvn] texture 960x540 fmt 0x35 finalized while in 1 texture pool slot(s): emptied
+[nvn] texture 240x135 fmt 0x3f finalized while in 1 texture pool slot(s): emptied
+[fs] mounted host directory save/save_0
+[fs] mounted host directory save/save_0
+[vk] guest heap: 3 chunks shaders reached without a bind last time (cache/gmem_chunks.txt): imported at the start
+[kernel] CreateThread entry=7008148360 stack=72389e8fe0 prio=28 -> 14b
+[nvn] video texture 0000027CFB401B60: 1920x1080 fmt 0x38 flags 0x6 target 1 addr 72ed49c000 stride 0
+[nvn] video texture 0000027CFB402110: 1920x1080 fmt 0x38 flags 0x6 target 1 addr 72ed49c000 stride 0
+[nvn] video texture 0000027CFB402380: 1920x1080 fmt 0x38 flags 0x6 target 1 addr 72ecc1c000 stride 0
+[nvn] video texture 0000027CFB401C30: 1920x1080 fmt 0x38 flags 0x6 target 1 addr 72ecc1c000 stride 0
+[nvn] video texture 0000027CFB4025F0: 1920x1080 fmt 0x38 flags 0x6 target 1 addr 72ec39c000 stride 0
+[nvn] video texture 0000027CFB401D00: 1920x1080 fmt 0x38 flags 0x6 target 1 addr 72ec39c000 stride 0
+[nvn] video texture 0000027CFB401F70: 1920x1080 fmt 0x38 flags 0x6 target 1 addr 72ebb1c000 stride 0
+[nvn] video texture 0000027CFB401820: 1920x1080 fmt 0x38 flags 0x6 target 1 addr 72ebb1c000 stride 0
+[kernel] CreateThread entry=7008148360 stack=723af1dfe0 prio=40 -> 14c
+[kernel] CreateThread entry=7008148360 stack=7216753fe0 prio=40 -> 14d
+[kernel] CreateThread entry=7008148360 stack=721841efe0 prio=40 -> 14e
+[movie] open rom:/region_common/movie/rd000_Title.webm -> extracted/romfs/region_common/movie/rd000_Title.webm
+[snap] compute 72a46d9000 stores into storage slots 0x3 (the GPU's report)
+[movie] decoder vp9 configured: 1920x1080 0 Hz 0 ch
+[kernel] CreateThread entry=7008148360 stack=723896afe0 prio=40 -> 14f
+[texpatch] Pictogram.bffnt: 10 button glyphs (cells 105x98, 9 x 10 a layer)
+[texpatch] 25 known textures (button glyphs, pictogram sheet, title, file select)
+[texpatch] 223 echo and item icons known
+[recolour] eow: 339 textures from 272 files
+[recolour] game files read in 188 ms
+[text] pane 1500x63 drawn at 3000x126
+[snap] 727e839600+1024 new: copy (a draw's storage read) (draw bind, frame 13)
+[text] glyph sheet 1024x2048 drawn at 2048x4096
+[text] pane 1500x63 drawn at 3000x126
+[movie] video frames converted to RGBA on the GPU
+[vk] transient ring: submission 1308 holds 2 chunks: submitted early
+[movie] acq_in 99 send 36 frames 33 acq_out 37 get_out 28 rel_out 28
+[vk] transient ring: submission 1366 holds 2 chunks: submitted early
+[vk] transient ring: submission 1427 holds 2 chunks: submitted early
+[menu] hint shown (1.51 s after the first frame)
+[movie] acq_in 198 send 68 frames 65 acq_out 75 get_out 57 rel_out 59
+[vk] overlay: a secondary command buffer the recorder executes
+[vk] transient ring: submission 1488 holds 2 chunks: submitted early
+[vk] command counts: 0:2287 2:2192 3:426 4:2289 5:2289 6:2289 7:2283 8:2115 9:2115 10:90 11:90 12:90 13:683 14:337 15:81 16:3612 17:95 18:95 19:4580 20:1631 21:1983 22:1631 23:2289 24:9132 27:2283 28:2115 33:2115 35:352 36:684 39:90 42:672 45:2 47:347 52:3495 55:190 58:4
+[vk] copy alias: 84 made, 83 renamed, 0 stencil-only, 0 copied later (live 1)
+[vk] t=26.8 frame 94 46.8 fps max 225ms level - (90 draws, 0 skipped, 1126 passes, 672 dispatches, 1520 flushes, wait 440ms, compile 6004, fbcopy 0, upload 288.3MB, deferred 94, snap 1KB/1)
+[movie] acq_in 299 send 100 frames 97 acq_out 110 get_out 85 rel_out 91
+[vk] transient ring: submission 1552 holds 2 chunks: submitted early
+[texpatch] TitleSC_00^t (1100x480 fmt 0x4b) uploaded
+[movie] acq_in 399 send 131 frames 128 acq_out 147 get_out 118 rel_out 124
+[movie] acq_in 503 send 162 frames 159 acq_out 180 get_out 149 rel_out 155
+[movie] acq_in 608 send 193 frames 190 acq_out 213 get_out 180 rel_out 186
+[fs] mounted host directory save/save_0
+[fs] mounted host directory save/save_0
+[fs] mounted host directory save/save_0
+[fs] mounted host directory save/save_0
+[fs] mounted host directory save/save_0
+[movie] decoder video stopped
+[fs] mounted host directory save/save_0
+[text] pane 1600x276 drawn at 3200x552
+[text] pane 1600x276 drawn at 3200x552
+[texpatch] FileOperateCursor_00^q (62x62 fmt 0x48) uploaded
+[texpatch] FileOperateCursor_01^q (62x62 fmt 0x48) uploaded
+[text] pane 44x40 drawn at 88x80
+[snap] 727eac5800+192 new: copy (a draw's storage read) (draw bind, frame 200)
+[text] U+56DE (font 0, 36x38): the game's bitmap, enlarged
+[text] pane 44x40 drawn at 88x80
+[text] pane 38x42 drawn at 76x84
+[snap] 727eac6400+64 new: copy (a draw's storage read) (draw bind, frame 200)
+[text] pane 38x42 drawn at 76x84
+[snap] 727eabbb00+192 new: copy (a draw's storage read) (draw bind, frame 200)
+[texpatch] FileOperateWin_00^t (18x18 fmt 0x4b) uploaded
+[texpatch] FileOperateWin_02^r (18x18 fmt 0x49) uploaded
+[snap] 727eabf900+256 new: copy (a draw's storage read) (draw bind, frame 200)
+[recolour] 38x38 (1 levels) uploaded: class 4 (HpChip_03^w)
+[snap] 727eac3000+1024 new: copy (a draw's storage read) (draw bind, frame 200)
+[snap] 727eac3500+320 new: copy (a draw's storage read) (draw bind, frame 200)
+[snap] 727eaba100+512 new: copy (a draw's storage read) (draw bind, frame 200)
+[snap] 727eac8900+192 new: copy (a draw's storage read) (draw bind, frame 200)
+[snap] 727eacd000+1024 new: copy (a draw's storage read) (draw bind, frame 200)
+[snap] 727eacd500+320 new: copy (a draw's storage read) (draw bind, frame 200)
+[texpatch] ButtonX_00^w (48x48 fmt 0x87) uploaded
+[snap] 727eab7d00+128 new: copy (a draw's storage read) (draw bind, frame 200)
+[texpatch] ButtonY_00^w (48x48 fmt 0x87) uploaded
+[snap] 727eab8700+128 new: copy (a draw's storage read) (draw bind, frame 200)
+[texpatch] ButtonA_00^w (48x48 fmt 0x87) uploaded
+[snap] 727eab9100+128 new: copy (a draw's storage read) (draw bind, frame 200)
+[texpatch] ButtonB_00^w (48x48 fmt 0x87) uploaded
+[snap] 727eab9b00+128 new: copy (a draw's storage read) (draw bind, frame 200)
+[snap] 727e845800+192 new: copy (a draw's storage read) (draw bind, frame 201)
+[snap] 727e846400+64 new: copy (a draw's storage read) (draw bind, frame 201)
+[snap] 727e83bb00+192 new: copy (a draw's storage read) (draw bind, frame 201)
+[snap] 727e83f900+256 new: copy (a draw's storage read) (draw bind, frame 201)
+[snap] 727e843000+1024 new: copy (a draw's storage read) (draw bind, frame 201)
+[snap] 727e843500+320 new: copy (a draw's storage read) (draw bind, frame 201)
+[snap] 727e83a100+512 new: copy (a draw's storage read) (draw bind, frame 201)
+[snap] 727e848900+192 new: copy (a draw's storage read) (draw bind, frame 201)
+[snap] 727e84d000+1024 new: copy (a draw's storage read) (draw bind, frame 201)
+[snap] 727e84d500+320 new: copy (a draw's storage read) (draw bind, frame 201)
+[snap] 727e837d00+128 new: copy (a draw's storage read) (draw bind, frame 201)
+[snap] 727e838700+128 new: copy (a draw's storage read) (draw bind, frame 201)
+[snap] 727e839100+128 new: copy (a draw's storage read) (draw bind, frame 201)
+[snap] 727e839b00+128 new: copy (a draw's storage read) (draw bind, frame 201)
+[vk] storage write watch on (compute-bound ranges copied once the OS's page write tracking sees a CPU write; no page protection)
+[vk] command counts: 0:5502 2:5287 3:2118 4:7085 5:7085 6:7085 7:5498 8:5092 9:5092 10:1306 11:1306 12:722 13:4879 14:1023 15:2745 16:8729 17:215 18:215 19:11280 20:4162 21:4992 22:4162 23:7085 24:21992 26:30 27:5498 28:5092 33:5092 35:830 36:1720 39:2018 42:1624 45:7 47:872 52:8548 55:430 58:14
+[vk] copy alias: 119 made, 119 renamed, 0 stencil-only, 0 copied later (live 1)
+[vk] t=28.8 frame 214 60.0 fps max 26ms level - (1928 draws, 0 skipped, 1767 passes, 952 dispatches, 398 flushes, wait 642ms, compile 0, fbcopy 0, upload 357.6MB, deferred 120, snap 9KB/28)
+[snap] 727e845400+192 new: copy (a draw's storage read) (draw bind, frame 229)
+[snap] 727e846000+64 new: copy (a draw's storage read) (draw bind, frame 229)
+[snap] 727e83b700+192 new: copy (a draw's storage read) (draw bind, frame 229)
+[snap] 727e83f500+256 new: copy (a draw's storage read) (draw bind, frame 229)
+[snap] 727e842c00+1024 new: copy (a draw's storage read) (draw bind, frame 229)
+[snap] 727e843100+320 new: copy (a draw's storage read) (draw bind, frame 229)
+[snap] 727e839d00+512 new: copy (a draw's storage read) (draw bind, frame 229)
+[snap] 727e848500+192 new: copy (a draw's storage read) (draw bind, frame 229)
+[snap] 727e84cc00+1024 new: copy (a draw's storage read) (draw bind, frame 229)
+[snap] 727e84d100+320 new: copy (a draw's storage read) (draw bind, frame 229)
+[snap] 727e837900+128 new: copy (a draw's storage read) (draw bind, frame 229)
+[snap] 727e838300+128 new: copy (a draw's storage read) (draw bind, frame 229)
+[snap] 727e838d00+128 new: copy (a draw's storage read) (draw bind, frame 229)
+[snap] 727e839700+128 new: copy (a draw's storage read) (draw bind, frame 229)
+[snap] 727eac5400+192 new: copy (a draw's storage read) (draw bind, frame 230)
+[snap] 727eac6000+64 new: copy (a draw's storage read) (draw bind, frame 230)
+[snap] 727eabb700+192 new: copy (a draw's storage read) (draw bind, frame 230)
+[snap] 727eabf500+256 new: copy (a draw's storage read) (draw bind, frame 230)
+[snap] 727eac2c00+1024 new: copy (a draw's storage read) (draw bind, frame 230)
+[snap] 727eac3100+320 new: copy (a draw's storage read) (draw bind, frame 230)
+[snap] 727eab9d00+512 new: copy (a draw's storage read) (draw bind, frame 230)
+[snap] 727eac8500+192 new: copy (a draw's storage read) (draw bind, frame 230)
+[snap] 727eaccc00+1024 new: copy (a draw's storage read) (draw bind, frame 230)
+[snap] 727eacd100+320 new: copy (a draw's storage read) (draw bind, frame 230)
+[snap] 727eab7900+128 new: copy (a draw's storage read) (draw bind, frame 230)
+[snap] 727eab8300+128 new: copy (a draw's storage read) (draw bind, frame 230)
+[snap] 727eab8d00+128 new: copy (a draw's storage read) (draw bind, frame 230)
+[snap] 727eab9700+128 new: copy (a draw's storage read) (draw bind, frame 230)
+[fs] mounted host directory save/save_0
+[fs] mounted host directory save/save_0
+[fs] mounted host directory save/save_0
+[nvn] texture 256x144 fmt 0x3f finalized while in 1 texture pool slot(s): emptied
+[nvn] texture 256x144 fmt 0x3f finalized while in 1 texture pool slot(s): emptied (further ones not logged)
+[fs] mounted host directory save/save_0
+[fs] mounted host directory save/save_0
+[fs] mounted host directory save/save_0
+[fs] mounted host directory save/save_0
+[fs] mounted host directory save/save_0
+[fs] mounted host directory save/save_0
+[fs] mounted host directory save/save_0
+[fs] mounted host directory save/save_0
+[fs] mounted host directory save/save_0
+[text] pane 1900x968 drawn at 3800x1936
+[text] pane 1900x968 drawn at 3800x1936
+[text] U+636E (font 0, 41x40): the game's bitmap, enlarged
+[snap] 727eac0900+512 new: copy (a draw's storage read) (draw bind, frame 334)
+[vk] command counts: 0:6717 2:6382 3:8916 4:17501 5:17501 6:17501 7:6713 8:6229 9:6229 10:7948 11:7948 12:3936 13:26548 14:2836 15:19873 16:10406 17:335 18:335 19:15846 20:7282 21:8430 22:7282 23:17501 24:26852 26:266 27:6713 28:6229 33:6229 35:1148 36:2705 39:13028 42:1936 45:20 47:1465 52:11953 55:670 58:40
+[vk] copy alias: 39 made, 39 renamed, 0 stencil-only, 0 copied later (live 1)
+[vk] t=30.8 frame 334 60.0 fps max 24ms level - (11010 draws, 0 skipped, 2369 passes, 312 dispatches, 516 flushes, wait 653ms, compile 0, fbcopy 0, upload 113.7MB, deferred 120, snap 9KB/29)
+[text] pane 44x40 drawn at 88x80
+[snap] 727e844000+192 new: copy (a draw's storage read) (draw bind, frame 335)
+[text] pane 44x40 drawn at 88x80
+[text] pane 38x42 drawn at 76x84
+[snap] 727e844c00+64 new: copy (a draw's storage read) (draw bind, frame 335)
+[text] pane 38x42 drawn at 76x84
+[text] pane 44x40 drawn at 88x80
+[snap] 727e84f100+192 new: copy (a draw's storage read) (draw bind, frame 335)
+[text] pane 44x40 drawn at 88x80
+[text] pane 38x42 drawn at 76x84
+[snap] 727e84fd00+64 new: copy (a draw's storage read) (draw bind, frame 335)
+[text] pane 38x42 drawn at 76x84
+[text] pane 44x40 drawn at 88x80
+[snap] 727e85a200+192 new: copy (a draw's storage read) (draw bind, frame 335)
+[text] pane 44x40 drawn at 88x80
+[text] pane 38x42 drawn at 76x84
+[snap] 727e85ae00+64 new: copy (a draw's storage read) (draw bind, frame 335)
+[text] pane 38x42 drawn at 76x84
+[text] pane 44x40 drawn at 88x80
+[snap] 727e865300+192 new: copy (a draw's storage read) (draw bind, frame 335)
+[text] pane 44x40 drawn at 88x80
+[text] pane 38x42 drawn at 76x84
+[snap] 727e865f00+64 new: copy (a draw's storage read) (draw bind, frame 335)
+[text] pane 38x42 drawn at 76x84
+[text] pane 44x40 drawn at 88x80
+[snap] 727e86ea00+192 new: copy (a draw's storage read) (draw bind, frame 335)
+[text] pane 44x40 drawn at 88x80
+[text] pane 38x42 drawn at 76x84
+[snap] 727e86f600+64 new: copy (a draw's storage read) (draw bind, frame 335)
+[text] pane 38x42 drawn at 76x84
+[text] pane 44x40 drawn at 88x80
+[snap] 727e879b00+192 new: copy (a draw's storage read) (draw bind, frame 335)
+[text] pane 44x40 drawn at 88x80
+[text] pane 38x42 drawn at 76x84
+[snap] 727e87a700+64 new: copy (a draw's storage read) (draw bind, frame 335)
+[text] pane 38x42 drawn at 76x84
+[snap] 727e83e100+256 new: copy (a draw's storage read) (draw bind, frame 335)
+[snap] 727e841800+1024 new: copy (a draw's storage read) (draw bind, frame 335)
+[snap] 727e841d00+320 new: copy (a draw's storage read) (draw bind, frame 335)
+[snap] 727e849200+256 new: copy (a draw's storage read) (draw bind, frame 335)
+[recolour] 38x38 (1 levels) uploaded: class 4 (HpChip_00^w)
+[snap] 727e84c900+1024 new: copy (a draw's storage read) (draw bind, frame 335)
+[snap] 727e84ce00+320 new: copy (a draw's storage read) (draw bind, frame 335)
+[snap] 727e854300+256 new: copy (a draw's storage read) (draw bind, frame 335)
+[recolour] 38x38 (1 levels) uploaded: class 4 (HpChip_01^w)
+[snap] 727e857a00+1024 new: copy (a draw's storage read) (draw bind, frame 335)
+[snap] 727e857f00+320 new: copy (a draw's storage read) (draw bind, frame 335)
+[snap] 727e85f400+256 new: copy (a draw's storage read) (draw bind, frame 335)
+[snap] 727e862b00+1024 new: copy (a draw's storage read) (draw bind, frame 335)
+[snap] 727e863000+448 new: copy (a draw's storage read) (draw bind, frame 335)
+[snap] 727e86c200+1024 new: copy (a draw's storage read) (draw bind, frame 335)
+[snap] 727e86c700+448 new: copy (a draw's storage read) (draw bind, frame 335)
+[snap] 727e873c00+256 new: copy (a draw's storage read) (draw bind, frame 335)
+[snap] 727e877300+1024 new: copy (a draw's storage read) (draw bind, frame 335)
+[snap] 727e877800+320 new: copy (a draw's storage read) (draw bind, frame 335)
+[snap] 727e87b100+512 new: copy (a draw's storage read) (draw bind, frame 335)
+[snap] 727eac4000+192 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eac4c00+64 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eacf100+192 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eacfd00+64 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eada200+192 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eadae00+64 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eae5300+192 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eae5f00+64 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eaeea00+192 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eaef600+64 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eaf9b00+192 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eafa700+64 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eabe100+256 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eac1800+1024 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eac1d00+320 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eac9200+256 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eacc900+1024 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eacce00+320 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727ead4300+256 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727ead7a00+1024 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727ead7f00+320 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eadf400+256 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eae2b00+1024 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eae3000+448 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eaec200+1024 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eaec700+448 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eaf3c00+256 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eaf7300+1024 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eaf7800+320 new: copy (a draw's storage read) (draw bind, frame 336)
+[snap] 727eafb100+512 new: copy (a draw's storage read) (draw bind, frame 336)
+[menu] hint gone after 4.96 s
+[vk] t=32.8 frame 454 60.0 fps max 17ms level - (32376 draws, 0 skipped, 8044 passes, 0 dispatches, 1204 flushes, wait 667ms, compile 0, fbcopy 0, upload 313.0MB, deferred 120, snap 23KB/64)
+[snap] 727e846200+192 new: copy (a draw's storage read) (draw bind, frame 565)
+[snap] 727e846e00+64 new: copy (a draw's storage read) (draw bind, frame 565)
+[snap] 727e851300+192 new: copy (a draw's storage read) (draw bind, frame 565)
+[snap] 727e851f00+64 new: copy (a draw's storage read) (draw bind, frame 565)
+[snap] 727e843a00+1024 new: copy (a draw's storage read) (draw bind, frame 565)
+[snap] 727e843f00+448 new: copy (a draw's storage read) (draw bind, frame 565)
+[snap] 727e84b400+256 new: copy (a draw's storage read) (draw bind, frame 565)
+[snap] 727e84eb00+1024 new: copy (a draw's storage read) (draw bind, frame 565)
+[snap] 727e84f000+320 new: copy (a draw's storage read) (draw bind, frame 565)
+[snap] 727eac7600+192 new: copy (a draw's storage read) (draw bind, frame 566)
+[snap] 727eac8200+64 new: copy (a draw's storage read) (draw bind, frame 566)
+[snap] 727ead2700+192 new: copy (a draw's storage read) (draw bind, frame 566)
+[snap] 727ead3300+64 new: copy (a draw's storage read) (draw bind, frame 566)
+[snap] 727eac4e00+1024 new: copy (a draw's storage read) (draw bind, frame 566)
+[snap] 727eac5300+448 new: copy (a draw's storage read) (draw bind, frame 566)
+[snap] 727eacc800+256 new: copy (a draw's storage read) (draw bind, frame 566)
+[snap] 727eacff00+1024 new: copy (a draw's storage read) (draw bind, frame 566)
+[snap] 727ead0400+320 new: copy (a draw's storage read) (draw bind, frame 566)
+[text] pane 44x40 drawn at 88x80
+[snap] 727eaddb00+192 new: copy (a draw's storage read) (draw bind, frame 566)
+[text] pane 44x40 drawn at 88x80
+[text] pane 38x42 drawn at 76x84
+[snap] 727eade700+64 new: copy (a draw's storage read) (draw bind, frame 566)
+[text] pane 38x42 drawn at 76x84
+[text] pane 1600x276 drawn at 3200x552
+[snap] 727ead7c00+256 new: copy (a draw's storage read) (draw bind, frame 566)
+[snap] 727eadb300+1024 new: copy (a draw's storage read) (draw bind, frame 566)
+[snap] 727eadb800+320 new: copy (a draw's storage read) (draw bind, frame 566)
+[snap] 727ead3d00+512 new: copy (a draw's storage read) (draw bind, frame 566)
+[texpatch] ListButton_00_L^q (77x110 fmt 0x48) uploaded
+[texpatch] ListButton_02_L^t (77x110 fmt 0x4b) uploaded
+[snap] 727eae1f00+64 new: copy (a draw's storage read) (draw bind, frame 566)
+[snap] 727eae3700+64 new: copy (a draw's storage read) (draw bind, frame 566)
+[texpatch] ComCursor_00^q (62x62 fmt 0x48) uploaded
+[texpatch] ComCursor_01^q (62x62 fmt 0x48) uploaded
+[snap] 727e847600+192 new: copy (a draw's storage read) (draw bind, frame 567)
+[snap] 727e848200+64 new: copy (a draw's storage read) (draw bind, frame 567)
+[snap] 727e852700+192 new: copy (a draw's storage read) (draw bind, frame 567)
+[snap] 727e853300+64 new: copy (a draw's storage read) (draw bind, frame 567)
+[snap] 727e844e00+1024 new: copy (a draw's storage read) (draw bind, frame 567)
+[snap] 727e845300+448 new: copy (a draw's storage read) (draw bind, frame 567)
+[snap] 727e84c800+256 new: copy (a draw's storage read) (draw bind, frame 567)
+[snap] 727e84ff00+1024 new: copy (a draw's storage read) (draw bind, frame 567)
+[snap] 727e850400+320 new: copy (a draw's storage read) (draw bind, frame 567)
+[snap] 727e85db00+192 new: copy (a draw's storage read) (draw bind, frame 567)
+[snap] 727e85e700+64 new: copy (a draw's storage read) (draw bind, frame 567)
+[snap] 727e857c00+256 new: copy (a draw's storage read) (draw bind, frame 567)
+[snap] 727e85b300+1024 new: copy (a draw's storage read) (draw bind, frame 567)
+[snap] 727e85b800+320 new: copy (a draw's storage read) (draw bind, frame 567)
+[snap] 727e853d00+512 new: copy (a draw's storage read) (draw bind, frame 567)
+[snap] 727e861f00+64 new: copy (a draw's storage read) (draw bind, frame 567)
+[snap] 727e863700+64 new: copy (a draw's storage read) (draw bind, frame 567)
+[vk] t=34.8 frame 574 60.0 fps max 17ms level - (31125 draws, 0 skipped, 7759 passes, 0 dispatches, 1172 flushes, wait 663ms, compile 0, fbcopy 0, upload 302.8MB, deferred 120, snap 15KB/43)
+[snap] 727eae4b00+64 new: copy (a draw's storage read) (draw bind, frame 602)
+[snap] 727e864b00+64 new: copy (a draw's storage read) (draw bind, frame 603)
+[input] GetNpadState id 0 lr 70016c2e74
+[fs] mounted host directory save/save_0
+[texpatch] ListButton_01_L^w (77x110 fmt 0x87) uploaded
+[snap] 727e862a00+64 new: copy (a draw's storage read) (draw bind, frame 637)
+[snap] 727e865600+64 new: copy (a draw's storage read) (draw bind, frame 637)
+[snap] 727eae2a00+64 new: copy (a draw's storage read) (draw bind, frame 638)
+[snap] 727eae5600+64 new: copy (a draw's storage read) (draw bind, frame 638)
+[snap] 727e847a00+192 new: copy (a draw's storage read) (draw bind, frame 641)
+[snap] 727e848600+64 new: copy (a draw's storage read) (draw bind, frame 641)
+[snap] 727e852b00+192 new: copy (a draw's storage read) (draw bind, frame 641)
+[snap] 727e853700+64 new: copy (a draw's storage read) (draw bind, frame 641)
+[snap] 727e845200+1024 new: copy (a draw's storage read) (draw bind, frame 641)
+[snap] 727e845700+448 new: copy (a draw's storage read) (draw bind, frame 641)
+[snap] 727e84cc00+256 new: copy (a draw's storage read) (draw bind, frame 641)
+[snap] 727e850300+1024 new: copy (a draw's storage read) (draw bind, frame 641)
+[snap] 727e850800+320 new: copy (a draw's storage read) (draw bind, frame 641)
+[snap] 727e85df00+192 new: copy (a draw's storage read) (draw bind, frame 641)
+[snap] 727e85eb00+64 new: copy (a draw's storage read) (draw bind, frame 641)
+[snap] 727e858000+256 new: copy (a draw's storage read) (draw bind, frame 641)
+[snap] 727e85b700+1024 new: copy (a draw's storage read) (draw bind, frame 641)
+[snap] 727e85bc00+320 new: copy (a draw's storage read) (draw bind, frame 641)
+[snap] 727e854100+512 new: copy (a draw's storage read) (draw bind, frame 641)
+[snap] 727e862300+64 new: copy (a draw's storage read) (draw bind, frame 641)
+[snap] 727e864f00+64 new: copy (a draw's storage read) (draw bind, frame 641)
+[snap] 727eac7a00+192 new: copy (a draw's storage read) (draw bind, frame 642)
+[snap] 727eac8600+64 new: copy (a draw's storage read) (draw bind, frame 642)
+[snap] 727ead2b00+192 new: copy (a draw's storage read) (draw bind, frame 642)
+[snap] 727ead3700+64 new: copy (a draw's storage read) (draw bind, frame 642)
+[snap] 727eac5200+1024 new: copy (a draw's storage read) (draw bind, frame 642)
+[snap] 727eac5700+448 new: copy (a draw's storage read) (draw bind, frame 642)
+[snap] 727eaccc00+256 new: copy (a draw's storage read) (draw bind, frame 642)
+[snap] 727ead0300+1024 new: copy (a draw's storage read) (draw bind, frame 642)
+[snap] 727ead0800+320 new: copy (a draw's storage read) (draw bind, frame 642)
+[snap] 727eaddf00+192 new: copy (a draw's storage read) (draw bind, frame 642)
+[snap] 727eadeb00+64 new: copy (a draw's storage read) (draw bind, frame 642)
+[snap] 727ead8000+256 new: copy (a draw's storage read) (draw bind, frame 642)
+[snap] 727eadb700+1024 new: copy (a draw's storage read) (draw bind, frame 642)
+[snap] 727eadbc00+320 new: copy (a draw's storage read) (draw bind, frame 642)
+[snap] 727ead4100+512 new: copy (a draw's storage read) (draw bind, frame 642)
+[snap] 727eae2300+64 new: copy (a draw's storage read) (draw bind, frame 642)
+[am] ICommonStateGetter cmd 66 (unhandled, ok)
+[fs] romfs reads: 512 (461963 KB)
+[vk] copy alias: 2 made, 2 renamed, 0 stencil-only, 0 copied later (live 1)
+[vk] t=36.8 frame 694 60.0 fps max 18ms level - (14364 draws, 0 skipped, 3943 passes, 16 dispatches, 720 flushes, wait 658ms, compile 0, fbcopy 0, upload 159.9MB, deferred 120, snap 12KB/44)
+[kernel] CreateThread entry=7008148360 stack=7211da7fe0 prio=44 -> 14c
+[kernel] CreateThread entry=7008148360 stack=722bd9dfe0 prio=44 -> 14d
+[fs] romfs reads: 1024 (880038 KB)
+[vk] t=38.8 frame 807 56.2 fps max 173ms level - (339 draws, 0 skipped, 452 passes, 0 dispatches, 226 flushes, wait 36ms, compile 0, fbcopy 0, upload 14.3MB, deferred 113, snap 0KB/0)
+[am] ICommonStateGetter cmd 66 (unhandled, ok)
+
+*** exception c0000005 accessing 0x1601
+    host pc 7ff7933f9525 (?+0)
+    host lr c50fffde80 (?)
+host backtrace (guest functions are f_<addr>):
+  #0  00007ff79348d678 eowrecomp+13d678
+  #1  00007ff793354c01 eowrecomp+4c01
+  #2  00007ff7933554a2 eowrecomp+54a2
+  #3  00007ff7933554c9 eowrecomp+54c9
+  #4  00007ff79348d9f4 eowrecomp+13d9f4
+  #5  00007ffe8603fac3 KERNELBASE.dll+10fac3
+  #6  00007ffe88dbf93d ntdll.dll+16f93d
+  #7  00007ffe88d77733 ntdll.dll+127733
+  #8  00007ffe88dbab4f ntdll.dll+16ab4f
+  #9  00007ffe88d16995 ntdll.dll+c6995
+  #10 00007ffe88dba48e ntdll.dll+16a48e
+  #11 00007ff7933f9525 eowrecomp+a9525
+  #12 00007ffdca2b9e99 f_70021427c0+cc19 (eowgame.dll+e379e99)
+  #13 00007ffdca2ac82d f_70021424e0+18d (eowgame.dll+e36c82d)
+  #14 00007ffdcbf3dfe4 f_7002722a20+444 (eowgame.dll+fffdfe4)
+  #15 00007ffdbfd70ee5 f_7000353c70+cc5 (eowgame.dll+3e30ee5)
+  #16 00007ffdbfd84bf1 f_7000356a5c+b1 (eowgame.dll+3e44bf1)
+  #17 00007ffdbfd86cdb f_7000357070+3ab (eowgame.dll+3e46cdb)
+  #18 00007ffdbfd85eee f_7000356ec8+ae (eowgame.dll+3e45eee)
+  #19 00007ffdbfd86cdb f_7000357070+3ab (eowgame.dll+3e46cdb)
+  #20 00007ffdbfdaed71 f_7000360b70+1341 (eowgame.dll+3e6ed71)
+  #21 00007ffdbc3f4331 f_7008110dd0+1b1 (eowgame.dll+4b4331)
+  #22 00007ff793354968 eowrecomp+4968
+  #23 00007ff79339b4de eowrecomp+4b4de
+  #24 00007ff79339b567 eowrecomp+4b567
+  #25 00007ffe8662cd30 ucrtbase.dll+2cd30
+  #26 00007ffe8758dda7 KERNEL32.DLL+2dda7
+  #27 00007ffe88d19c6c ntdll.dll+c9c6c
+guest: sp=723ffff550 lr=70021453ec
+  x0  0000000000000000  x1  00000070021f2ce4  x2  00000070021f3300  x3  0000000000000003
+  x4  0000000000000005  x5  0000000000000000  x6  000000723ffffa16  x7  000000723ffff970
+  x8  0000000000000001  x9  0000000000000000  x10 0401600400000100  x11 0000000000000000
+  x12 0401600400000000  x13 0000000001000000  x14 0000000000000002  x15 0000000000000000
+  x16 0000007008b6d8b8  x17 00000070081498e0  x18 0000000000000000  x19 00000072450bd000
+  x20 00000072450be4a0  x21 0000000000000000  x22 0000007244fcec60  x23 0000007245125728
+  x24 00000072450be46c  x25 000000000000ffff  x26 00ffffffff00ff00  x27 0000000000000000
+  x28 000000723ffff820  x29 000000723ffffb10  x30 00000070021453ec  x31 0000000000000000
+[crash] ReTri stopped because of an error
+[cursor] shown (mouse moved): SDL cursor visible=1
