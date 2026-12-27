@@ -27,7 +27,7 @@ static void test_moon_jump_chain(void) {
 }
 
 int main(void) {
-    // Atmosphere 80000002 tests Switch B (bit 1); ReTri's BIND_B uses that bit.
+    // Atmosphere 80000002 tests newly pressed Switch B (bit 1); ReTri's BIND_B uses that bit.
     assert(BIND_B == 1);
     assert((1u << BIND_B) == 0x2u);
     assert(EOWA_MOON_JUMP_VALUE == 0x41095551u);
