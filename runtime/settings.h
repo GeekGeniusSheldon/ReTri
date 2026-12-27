@@ -55,6 +55,8 @@ typedef struct {
     uint8_t full_hp_beam;   // 1: sword beam at any health
     uint8_t mechanism;      // 1: mechanisms never wear out
     uint8_t ice_no_slip;    // 1: bypass the game's slippery-surface type check (main + 0x21efbb0)
+    uint8_t sword_bow;      // 1: restore Swordfighter attack / triple-arrow resource callbacks
+    uint8_t accessory_slots; // 1: enable the mod's accessory-slot state manager
 } EowAssist;
 
 typedef struct {
