@@ -19,10 +19,9 @@ static inline uint32_t eowa_jump_flags(float value, float threshold, uint32_t mo
     return eowa_fcmp_flags(eowa_jump_value(value, threshold, mode), threshold);
 }
 
-// The four original FCMP instructions are followed by B.LT. This evaluates
-// that exact branch predicate directly, avoiding dependence on NZCV transport.
+// The original code executes B.LT after FCMP. Evaluate its ARM condition
+// (N != V) from the packed NZCV flags; this also preserves FCMP's unordered case.
 static inline int eowa_jump_take_lt(float value, float threshold, uint32_t mode) {
-    if (mode == 2) return 0;
-    if (mode == 1) value = value + value;
-    return value < threshold;
+    uint32_t flags = eowa_jump_flags(value, threshold, mode);
+    return ((flags >> 31) & 1u) != ((flags >> 28) & 1u);
 }
