@@ -1,0 +1,26 @@
+name: Inspect EOWA v5 archive
+on:
+  push:
+    branches:
+      - build/eowa-v5-inspect
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect v5 archive
+        shell: pwsh
+        run: |
+          $zip = "ReTri-nightly-EOWA-cheats-v5.zip"
+          if (!(Test-Path $zip)) { throw "v5 archive missing" }
+          Get-FileHash $zip -Algorithm SHA256 | Format-List
+          tar -tf $zip | Tee-Object -FilePath v5-archive-list.txt
+          if ($LASTEXITCODE -ne 0) { throw "Cannot list v5 archive" }
+          "Archive entries: $((Get-Content v5-archive-list.txt).Count)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EOWA-v5-archive-inspection
+          path: v5-archive-list.txt
+          if-no-files-found: error
