@@ -42,6 +42,7 @@ static const struct { const char *name; size_t off; int max; } k_eowa_keys[] = {
     {"ice_no_slip", offsetof(EowAssist, ice_no_slip), 1},
     {"sword_bow", offsetof(EowAssist, sword_bow), 1},
     {"accessory_slots", offsetof(EowAssist, accessory_slots), 1},
+    {"moon_jump", offsetof(EowAssist, moon_jump), 1},
 };
 
 #define SETTINGS_FILE settings_file()
