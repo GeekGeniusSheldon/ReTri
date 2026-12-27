@@ -3,7 +3,7 @@ name: EOW-Assist Windows build
 on:
   push:
     branches:
-      - feature/eowa-assist-package-win
+      - work/eowa-v1.1.0-full-port
     paths:
       - .github/workflows/eowa-assist-windows.yml
   workflow_dispatch:
