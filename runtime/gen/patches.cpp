@@ -431,7 +431,7 @@ static const uint32_t eowa_words[62] = { 0x34000428, 0xb9460508, 0x39162916, 0x3
 std::vector<uint64_t> eowa_sites;
 static std::map<uint64_t, int> eowa_site_index;
 
-std::vector<uint64_t> eowa_site_targets(uint64_t a) {
+std::vector<uint64_t> eowa_site_targets_internal(uint64_t a) {
     auto found = eowa_site_index.find(a);
     if (found == eowa_site_index.end()) return {};
     int idx = found->second;
@@ -464,7 +464,7 @@ std::string eowa_site(Module &m, uint64_t a) {
         return cat("{ extern int rt_eowa_site(Cpu *, int); if (rt_eowa_site(c, 0)) goto L_", hexs(a + imm * 4), "; }",
                    "  /* ", ax(a), ": cbz w8 (EOW-Assist site 0) */");
     }
-    auto targets = eowa_site_targets(a);
+    auto targets = eowa_site_targets_internal(a);
     if (targets.empty())
         return cat("{ extern int rt_eowa_site(Cpu *, int); rt_eowa_site(c, ", std::to_string(idx), "); }",
                    "  /* ", ax(a), ": EOW-Assist site ", std::to_string(idx), " */");
@@ -643,6 +643,10 @@ std::string trace_store(Module &m, uint64_t a) {
 }
 
 }  // namespace
+
+std::vector<uint64_t> eowa_site_targets(uint64_t a) {
+    return eowa_site_targets_internal(a);
+}
 
 PatchSet build_patches(const std::string &version_key) {
     PATCH_ADDRESSES = &address_table(version_key);
