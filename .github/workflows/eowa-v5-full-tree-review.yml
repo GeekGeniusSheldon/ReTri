@@ -1,0 +1,81 @@
+name: ReTri EOWA full source tree comparison
+on:
+  push:
+    branches:
+      - build/eowa-v5-tree-review
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download known-good source from successful dash build
+        uses: actions/download-artifact@v4
+        with:
+          name: EOWA-Original-Package-Source
+          repository: ${{ github.repository }}
+          run-id: 52210759444
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/known-good
+      - name: Compare every source file
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $src = Join-Path $env:RUNNER_TEMP "ReTri-v5-src"
+          New-Item -ItemType Directory -Force -Path $src | Out-Null
+          Expand-Archive -LiteralPath "ReTri-nightly-EOWA-cheats-v5.zip" -DestinationPath $src -Force
+          $root = Join-Path $src "ReTri-nightly-EOWA-cheats"
+          $old = Join-Path $env:RUNNER_TEMP "known-good"
+          $out = Join-Path $env:RUNNER_TEMP "full-tree-review"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          python scripts/patch_eowa_v5.py "$root"
+          if ($LASTEXITCODE -ne 0) { throw "V5 source/menu patch failed" }
+          python scripts/remove_eowa_horse_cooldown.py "$root"
+          if ($LASTEXITCODE -ne 0) { throw "Horse cooldown removal patch failed" }
+          @'
+          import os, sys, hashlib, difflib
+          old, new, out = sys.argv[1:4]
+          def files(root):
+              result = {}
+              for base, dirs, names in os.walk(root):
+                  dirs[:] = [d for d in dirs if d not in {".git", "__pycache__"}]
+                  for name in names:
+                      p = os.path.join(base, name)
+                      rel = os.path.relpath(p, root).replace("\\", "/")
+                      with open(p, "rb") as f: data = f.read()
+                      result[rel] = data
+              return result
+          a, b = files(old), files(new)
+          lines = []
+          changed = []
+          for rel in sorted(set(a) | set(b)):
+              if rel not in a: status = "ADDED"
+              elif rel not in b: status = "REMOVED"
+              elif hashlib.sha256(a[rel]).digest() != hashlib.sha256(b[rel]).digest(): status = "CHANGED"
+              else: continue
+              changed.append((status, rel))
+              lines.append(f"{status}\t{rel}\told={len(a.get(rel,b''))}\tnew={len(b.get(rel,b''))}")
+          with open(os.path.join(out, "all-file-differences.txt"), "w", encoding="utf-8") as f:
+              f.write("\n".join(lines) + "\n")
+          with open(os.path.join(out, "changed-source-diffs.txt"), "w", encoding="utf-8") as f:
+              for status, rel in changed:
+                  if status == "REMOVED" or not rel.lower().endswith((".c",".h",".cc",".cpp",".mm",".hpp")): continue
+                  try:
+                      x = a.get(rel,b"").decode("utf-8").splitlines(True)
+                      y = b.get(rel,b"").decode("utf-8").splitlines(True)
+                  except UnicodeDecodeError: continue
+                  f.writelines(difflib.unified_diff(x,y,fromfile="known-good/"+rel,tofile="v5/"+rel))
+          with open(os.path.join(out, "summary.txt"), "w", encoding="utf-8") as f:
+              f.write(f"known_good_files={len(a)}\nv5_files={len(b)}\ndifferences={len(changed)}\n")
+              for status, rel in changed: f.write(f"{status}: {rel}\n")
+          print(f"Compared {len(a)} known-good files with {len(b)} patched v5 files; differences={len(changed)}")
+          '@ | python - "$old" "$root" "$out"
+          if ($LASTEXITCODE -ne 0) { throw "Full source tree comparison failed" }
+          Compress-Archive -Path (Join-Path $out "*") -DestinationPath (Join-Path $env:RUNNER_TEMP "full-tree-review.zip") -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReTri-EOWA-full-source-tree-diff
+          path: ${{ runner.temp }}/full-tree-review.zip
+          if-no-files-found: error
+          compression-level: 0
