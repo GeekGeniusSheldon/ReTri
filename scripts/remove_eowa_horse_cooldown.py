@@ -34,15 +34,15 @@ edit("runtime/settings.c", settings_c)
 
 
 def eowa_runtime(s):
-    s2, n = re.subn(r"^\\s*w\\s*\\|=\\s*\\(uint32_t\\)\\(s->ride_cooldown\\s*&\\s*3\\)\\s*<<\\s*20;\\s*\\n", "", s, flags=re.M)
+    s2, n = re.subn(r"^\s*w\s*\|=\s*\(uint32_t\)\(s->ride_cooldown\s*&\s*3\)\s*<<\s*20;\s*\n", "", s, flags=re.M)
     if n != 1:
         raise SystemExit(f"Expected one ride_cooldown packed-bit write, found {n}")
     s2, n = re.subn(
-        r"// Horse cooldown sites: opt-in one-shot trace.*?\\n}\\n\\n(?=static inline uint32_t coin_use)",
+        r"// Horse cooldown sites: opt-in one-shot trace.*?\n}\n\n(?=static inline uint32_t coin_use)",
         "", s2, count=1, flags=re.S)
     if n > 1:
         raise SystemExit("Found multiple obsolete horse cooldown diagnostic helpers")
-    s2 = s2.replace("        eowa_trace_ride(n, base, a, b, adjusted, level);\\n", "")
+    s2 = s2.replace("        eowa_trace_ride(n, base, a, b, adjusted, level);\n", "")
     a = s2.find("    // ---- 骑马冲刺冷却 (w bits 20-21) ----")
     b = s2.find("    case 52:  // add w9, w9, w22", a)
     if a < 0 or b < 0:
@@ -101,14 +101,14 @@ for n in (49, 50, 51):
         raise SystemExit(f"Horse pass-through handler case {n} is incomplete")
 runtime = (root / "runtime/hle/eow_assist_other.c").read_text(encoding="utf-8")
 for n in (49, 50, 51):
-    if not re.search(rf"case {n}:\\s*\\{{.*?LD64\\(base \\+ 8\\).*?LD64\\(base \\+ 16\\).*?return 0;", runtime, re.S):
+    if not re.search(rf"case {n}:\s*\{{.*?LD64\(base \+ 8\).*?LD64\(base \+ 16\).*?return 0;", runtime, re.S):
         raise SystemExit(f"Horse pass-through handler case {n} is missing or incomplete")
 addr = (root / "runtime/game_addresses/eow_v1_1_0.h").read_text(encoding="utf-8")
 for n in (49, 50, 51):
-    if not re.search(rf"OTHER_ADDR\\(EOWA_SITE_{n},\\s*0x(?!0\\b)[0-9a-fA-F]+\\)", addr):
+    if not re.search(rf"OTHER_ADDR\(EOWA_SITE_{n},\s*0x(?!0\b)[0-9a-fA-F]+\)", addr):
         raise SystemExit(f"Original EOWA_SITE_{n} hook address was disabled")
 gen = (root / "runtime/gen/patches.cpp").read_text(encoding="utf-8")
-m = re.search(r"static const uint32_t eowa_words\\[62\\]\\s*=\\s*\\{(.*?)\\};", gen, re.S)
+m = re.search(r"static const uint32_t eowa_words\[62\]\s*=\s*\{(.*?)\};", gen, re.S)
 if not m or len(re.findall(r"0x[0-9a-fA-F]+", m.group(1))) != 62:
     raise SystemExit("Original 62-word EOWA instruction table is missing or malformed")
 print("PASS: cooldown option removed; horse dash hooks, original addresses and instruction table preserved")
