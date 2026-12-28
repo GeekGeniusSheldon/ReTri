@@ -17,10 +17,11 @@ for token in ("opt_split();", "opt_split_end();", "cheats_draw_other(scale)", "g
 
 if "EOWA literal UI CJK glyphs" not in i18n:
     raise SystemExit("CJK glyph extension was not injected into i18n.mm")
-match = re.search(r'add_text\\(set, R"CJK\\((.*?)\\)CJK"\\);  // EOWA literal UI CJK glyphs', i18n, re.S)
-if not match:
+start = i18n.find('R"CJK(')
+end = i18n.find(')CJK";  // EOWA literal UI CJK glyphs', start)
+if start < 0 or end < 0:
     raise SystemExit("Could not read the injected CJK glyph block")
-glyphs = set(match.group(1))
+glyphs = set(i18n[start + len('R"CJK('):end])
 if len(glyphs) < 500:
     raise SystemExit(f"CJK glyph block unexpectedly small: {len(glyphs)}")
 if "骑马冲刺冷却" in cheats or "ride_cooldown" in cheats:
