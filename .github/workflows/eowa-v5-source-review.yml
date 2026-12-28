@@ -34,8 +34,8 @@ jobs:
           New-Item -ItemType Directory -Force -Path $out | Out-Null
           python scripts/patch_eowa_v5.py "$root"
           if ($LASTEXITCODE -ne 0) { throw "V5 menu/source patch failed" }
-          python scripts/remove_eowa_horse_cooldown.py "$root"
-          if ($LASTEXITCODE -ne 0) { throw "Cooldown-removal patch failed" }
+          python scripts/fix_eowa_horse_cooldown.py "$root"
+          if ($LASTEXITCODE -ne 0) { throw "Horse cooldown hook restoration failed" }
           $files = @(
             "runtime/hle/eow_assist_other.c",
             "runtime/game_addresses/eow_v1_1_0.h",
