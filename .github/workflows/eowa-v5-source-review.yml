@@ -22,6 +22,9 @@ jobs:
       - name: Extract, patch, and compare source
         shell: pwsh
         run: |
+          # Git diff uses exit code 1 to mean "differences found". Do not let
+          # PowerShell's native-command error preference abort the review.
+          $PSNativeCommandUseErrorActionPreference = $false
           $src = Join-Path $env:RUNNER_TEMP "ReTri-v5-src"
           New-Item -ItemType Directory -Force -Path $src | Out-Null
           Expand-Archive -LiteralPath "ReTri-nightly-EOWA-cheats-v5.zip" -DestinationPath $src -Force
@@ -46,9 +49,10 @@ jobs:
             if (!(Test-Path $newFile)) { throw "Current file missing: $rel" }
             if (!(Test-Path $oldFile)) { "NO_OLD_BASELINE: $rel" | Add-Content (Join-Path $out "baseline-missing.txt"); continue }
             $diff = git diff --no-index --no-ext-diff -- "$oldFile" "$newFile"
-            $diff | Out-File -FilePath (Join-Path $out (($rel -replace '[\\/]', '_') + ".diff")) -Encoding utf8
-            # git diff --no-index returns 1 when differences are found; that is expected.
+            $diffExit = $LASTEXITCODE
+            if ($diffExit -gt 1) { throw "git diff failed for $rel with exit code $diffExit" }
             $global:LASTEXITCODE = 0
+            $diff | Out-File -FilePath (Join-Path $out (($rel -replace '[\\/]', '_') + ".diff")) -Encoding utf8
           }
           Copy-Item (Join-Path $old "runtime/hle/eow_assist_other.c") (Join-Path $out "known-good-eow_assist_other.c")
           Copy-Item (Join-Path $old "runtime/gen/patches.cpp") (Join-Path $out "known-good-patches.cpp")
@@ -56,6 +60,7 @@ jobs:
           Copy-Item (Join-Path $root "runtime/gen/patches.cpp") (Join-Path $out "patched-v5-patches.cpp")
           Get-FileHash (Join-Path $old "runtime/hle/eow_assist_other.c"), (Join-Path $root "runtime/hle/eow_assist_other.c") -Algorithm SHA256 | Format-Table -AutoSize | Out-String | Set-Content (Join-Path $out "hashes.txt")
           Compress-Archive -Path (Join-Path $out "*") -DestinationPath (Join-Path $env:RUNNER_TEMP "v5-source-review.zip") -Force
+          $global:LASTEXITCODE = 0
       - uses: actions/upload-artifact@v4
         with:
           name: ReTri-EOWA-v5-vs-known-good-source-diff
