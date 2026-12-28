@@ -75,17 +75,29 @@ static inline void svf(Cpu *c, int i, float f) {
 // One-shot diagnostics for the six hooks under investigation. Set
 // EOWA_TRACE_SITES=1 before launch; no logging or overhead beyond a branch otherwise.
 static void eowa_trace_site(Cpu *c, int n) {
-    if (n != 11 && n != 12 && (n < 42 || n > 45)) return;
     const char *trace = getenv("EOWA_TRACE_SITES");
     if (!trace || !*trace || !strcmp(trace, "0")) return;
+    static uint8_t seen[62];
+    if (n >= 49 && n <= 51) {
+        uint64_t base = n == 49 ? c->x[11] : n == 50 ? c->x[9] : c->x[0];
+        uint64_t first = LD64(base + 8), second = LD64(base + 16);
+        uint32_t level = (EA_W >> 20) & 3u;
+        uint8_t bit = (uint8_t)(1u << level);
+        if (__atomic_fetch_or(&seen[n], bit, __ATOMIC_RELAXED) & bit) return;
+        fprintf(stderr,
+                "[EOWA-RIDE] site=%d level=%u base=%llx first=%llx second=%llx\\n",
+                n, level, (unsigned long long)base,
+                (unsigned long long)first, (unsigned long long)second);
+        return;
+    }
+    if (n != 11 && n != 12 && (n < 42 || n > 45)) return;
     // Log once for each jump/oxygen setting combination, so toggling options
     // after the game starts produces a second diagnostic line.
-    static uint8_t seen[62];
     uint32_t key = ((EA_W >> 16) & 3u) | ((uint32_t)(EA_B & 1u) << 2);
     uint8_t bit = (uint8_t)(1u << key);
     if (__atomic_fetch_or(&seen[n], bit, __ATOMIC_RELAXED) & bit) return;
     fprintf(stderr,
-            "[EOWA-SITE] site=%d jump=%u underwater=%u s0=%.9g s1=%.9g x19=%llx x20=%llx x8=%llx x9=%llx\n",
+            "[EOWA-SITE] site=%d jump=%u underwater=%u s0=%.9g s1=%.9g x19=%llx x20=%llx x8=%llx x9=%llx\\n",
             n, (EA_W >> 16) & 3u, EA_B & 1u, (double)vf(c, 0), (double)vf(c, 1),
             (unsigned long long)c->x[19], (unsigned long long)c->x[20],
             (unsigned long long)c->x[8], (unsigned long long)c->x[9]);
@@ -377,37 +389,24 @@ int rt_eowa_site(Cpu *c, int n) {
     // the game may legitimately use a pair where the second value is below the first.
     case 49: {  // ldp x10, x11, [x11, #8]
         uint64_t a = LD64(c->x[11] + 8), b = LD64(c->x[11] + 16);
-        uint32_t level = (EA_W >> 20) & 3;
-        uint64_t adjusted = b;
-        if (level) {
-            int64_t nb = (int64_t)b - ((int64_t)level << 5);
-            if (nb < (int64_t)a) nb = (int64_t)a;
-            adjusted = (uint64_t)nb;
-        }
+        uint64_t adjusted = b - ((uint64_t)((EA_W >> 20) & 3) << 5);
+        // Match subsdk2 exactly: SUB x17, adjusted, a; TBZ x17, #63, skip.
+        // This is a wrapping 64-bit subtraction, not a signed C comparison.
+        if ((adjusted - a) & (UINT64_C(1) << 63)) adjusted = a;
         c->x[10] = a, c->x[11] = adjusted;
         return 0;
     }
     case 50: {  // ldp x8, x9, [x9, #8]
         uint64_t a = LD64(c->x[9] + 8), b = LD64(c->x[9] + 16);
-        uint32_t level = (EA_W >> 20) & 3;
-        uint64_t adjusted = b;
-        if (level) {
-            int64_t nb = (int64_t)b - ((int64_t)level << 5);
-            if (nb < (int64_t)a) nb = (int64_t)a;
-            adjusted = (uint64_t)nb;
-        }
+        uint64_t adjusted = b - ((uint64_t)((EA_W >> 20) & 3) << 5);
+        if ((adjusted - a) & (UINT64_C(1) << 63)) adjusted = a;
         c->x[8] = a, c->x[9] = adjusted;
         return 0;
     }
     case 51: {  // ldp x8, x9, [x0, #8]
         uint64_t a = LD64(c->x[0] + 8), b = LD64(c->x[0] + 16);
-        uint32_t level = (EA_W >> 20) & 3;
-        uint64_t adjusted = b;
-        if (level) {
-            int64_t nb = (int64_t)b - ((int64_t)level << 5);
-            if (nb < (int64_t)a) nb = (int64_t)a;
-            adjusted = (uint64_t)nb;
-        }
+        uint64_t adjusted = b - ((uint64_t)((EA_W >> 20) & 3) << 5);
+        if ((adjusted - a) & (UINT64_C(1) << 63)) adjusted = a;
         c->x[8] = a, c->x[9] = adjusted;
         return 0;
     }
