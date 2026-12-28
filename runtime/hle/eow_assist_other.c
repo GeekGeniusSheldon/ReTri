@@ -47,18 +47,6 @@ static void ea_sync(void) {
     b |= (uint8_t)((s->full_hp_beam & 1) << 4);
     b |= (uint8_t)((s->mechanism & 1) << 6);
     b |= (uint8_t)((s->ice_no_slip & 1) << 7);
-    static bool env_init, has_w, has_b;  // (tests: EOWA_SET_W / EOWA_SET_B override the options)
-    static uint32_t env_w;
-    static uint8_t env_b;
-    if (!env_init) {
-        env_init = true;
-        const char *e = getenv("EOWA_SET_W");
-        if (e) has_w = true, env_w = (uint32_t)strtoul(e, NULL, 0);
-        e = getenv("EOWA_SET_B");
-        if (e) has_b = true, env_b = (uint8_t)strtoul(e, NULL, 0);
-    }
-    if (has_w) w = env_w;
-    if (has_b) b = env_b;
     EA_W = w, EA_B = b;
 }
 
