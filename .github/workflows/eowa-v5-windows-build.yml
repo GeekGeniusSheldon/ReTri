@@ -53,11 +53,13 @@ jobs:
           $root = Join-Path $env:RUNNER_TEMP "ReTri-v5-src/ReTri-nightly-EOWA-cheats"
           python scripts/patch_eowa_v5.py "$root"
           if ($LASTEXITCODE -ne 0) { throw "V5 source patch failed" }
-          python scripts/remove_eowa_horse_cooldown.py "$root"
-          if ($LASTEXITCODE -ne 0) { throw "Horse cooldown removal failed" }
-          Write-Host "=== Confirm removed features ==="
-          $bad = Get-ChildItem (Join-Path $root "runtime") -Recurse -File -Include *.c,*.h,*.mm,*.cpp | Select-String -Pattern 'EOWA_UNDER_|eowa_under|offsetof\(EowAssist, jump\)|offsetof\(EowAssist, underwater\)|e\.jump|e\.underwater|ride_cooldown|骑马冲刺冷却|Ride dash cooldown'
+          python scripts/fix_eowa_horse_cooldown.py "$root"
+          if ($LASTEXITCODE -ne 0) { throw "Horse cooldown hook restoration failed" }
+          Write-Host "=== Confirm hidden features and retained cooldown ==="
+          $bad = Get-ChildItem (Join-Path $root "runtime") -Recurse -File -Include *.c,*.h,*.mm,*.cpp | Select-String -Pattern 'EOWA_UNDER_|eowa_under|offsetof\(EowAssist, jump\)|offsetof\(EowAssist, underwater\)|e\.jump|e\.underwater'
           if ($bad) { $bad | Format-Table; throw "Obsolete jump/oxygen code remains" }
+          $ride = Select-String -Path (Join-Path $root "runtime/ui/cheats.mm") -Pattern '骑马冲刺冷却'
+          if (!$ride) { throw "Ride cooldown option missing from categorized menu" }
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -84,9 +86,9 @@ jobs:
           ls -lah build/dist
       - uses: actions/upload-artifact@v4
         with:
-          name: ReTri-EOWA-v5-No-Horse-Cooldown-Windows-x64
+          name: ReTri-EOWA-v5-Categorized-Windows-x64
           path: ${{ runner.temp }}/ReTri-v5-src/ReTri-nightly-EOWA-cheats/build/dist/*-windows-x64.zip
           if-no-files-found: error
           compression-level: 0
 
-# Rebuild with known-good horse dash register flow; cooldown UI removed.
+# Build categorized EOWA menu; preserve ride cooldown setting with known-good horse dash register flow.
