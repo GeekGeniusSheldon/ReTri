@@ -47,6 +47,8 @@ jobs:
             if (!(Test-Path $oldFile)) { "NO_OLD_BASELINE: $rel" | Add-Content (Join-Path $out "baseline-missing.txt"); continue }
             $diff = git diff --no-index --no-ext-diff -- "$oldFile" "$newFile"
             $diff | Out-File -FilePath (Join-Path $out (($rel -replace '[\\/]', '_') + ".diff")) -Encoding utf8
+            # git diff --no-index returns 1 when differences are found; that is expected.
+            $global:LASTEXITCODE = 0
           }
           Copy-Item (Join-Path $old "runtime/hle/eow_assist_other.c") (Join-Path $out "known-good-eow_assist_other.c")
           Copy-Item (Join-Path $old "runtime/gen/patches.cpp") (Join-Path $out "known-good-patches.cpp")
