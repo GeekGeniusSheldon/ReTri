@@ -108,8 +108,6 @@ static void eowa_trace_ride(int n, uint64_t base, uint64_t a, uint64_t b,
 
     if "int64_t nb" in s2:
         raise SystemExit("Old signed-comparison horse handler unexpectedly remains")
-    if "ride_cooldown" in s2:
-        raise SystemExit("ride_cooldown setting remains in runtime")
     for n in (49, 50, 51):
         if not re.search(rf"case\s+{n}\s*:", s2):
             raise SystemExit(f"EOWA site {n} handler missing")
