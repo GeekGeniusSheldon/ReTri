@@ -1,9 +1,9 @@
-name: ReTri EOWA v5 Windows x64 build
+name: ReTri EOWA v5 Horse Dash Fixed Windows x64 build
 on:
   workflow_dispatch:
   push:
     branches:
-      - build/eowa-v5-inspect
+      - build/eowa-v5-horse-dash-fix
 permissions:
   contents: read
 jobs:
@@ -68,7 +68,7 @@ jobs:
           ls -lah build/dist
       - uses: actions/upload-artifact@v4
         with:
-          name: ReTri-EOWA-v5-Categorized-CJK-Windows-x64
+          name: ReTri-EOWA-v5-Horse-Dash-Fixed-Windows-x64
           path: ${{ runner.temp }}/ReTri-v5-src/ReTri-nightly-EOWA-cheats/build/dist/*-windows-x64.zip
           if-no-files-found: error
           compression-level: 0
