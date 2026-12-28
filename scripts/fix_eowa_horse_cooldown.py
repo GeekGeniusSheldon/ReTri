@@ -18,7 +18,7 @@ def edit(rel, fn):
 
 # Keep the user-facing ride_cooldown setting and its packed settings-word write.
 def runtime(s):
-    if len(re.findall(r"^\\s*w\\s*\\|=\\s*\\(uint32_t\\)\\(s->ride_cooldown\\s*&\\s*3\\)\\s*<<\\s*20;\\s*$", s, re.M)) != 1:
+    if len(re.findall(r"^\s*w\s*\|=\s*\(uint32_t\)\(s->ride_cooldown\s*&\s*3\)\s*<<\s*20;\s*$", s, re.M)) != 1:
         raise SystemExit("Expected the ride_cooldown settings-word write to remain exactly once")
 
     # Match the known-good build's storage layout: aligned settings word is
@@ -127,7 +127,7 @@ print("VERIFIED: EOWA sites 49-51 remain enabled")
 
 # Verify the cooldown option remains available in settings and the categorized UI.
 for rel, pattern in (
-    ("runtime/settings.h", r"uint8_t\\s+ride_cooldown\\s*;"),
+    ("runtime/settings.h", r"uint8_t\s+ride_cooldown\s*;"),
     ("runtime/settings.c", r'"ride_cooldown"'),
     ("runtime/hle/eow_assist_other.c", r"s->ride_cooldown"),
     ("runtime/ui/cheats.mm", r"骑马冲刺冷却"),
