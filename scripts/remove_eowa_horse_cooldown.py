@@ -81,7 +81,7 @@ for p in (root / "runtime/ui/lang").glob("*.inc"):
     old = p.read_text(encoding="utf-8")
     lines = [line for line in old.splitlines()
              if '"Ride dash cooldown"' not in line
-             and '"How much shorter the horse's dash cooldown is."' not in line]
+             and "How much shorter the horse" not in line]
     if len(lines) != len(old.splitlines()):
         p.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
         print(f"UPDATED {p.relative_to(root)} translations")
