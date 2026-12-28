@@ -85,7 +85,7 @@ static void eowa_trace_site(Cpu *c, int n) {
         uint8_t bit = (uint8_t)(1u << level);
         if (__atomic_fetch_or(&seen[n], bit, __ATOMIC_RELAXED) & bit) return;
         fprintf(stderr,
-                "[EOWA-RIDE] site=%d level=%u base=%llx first=%llx second=%llx\\n",
+                "[EOWA-RIDE] site=%d level=%u base=%llx first=%llx second=%llx\n",
                 n, level, (unsigned long long)base,
                 (unsigned long long)first, (unsigned long long)second);
         return;
@@ -97,7 +97,7 @@ static void eowa_trace_site(Cpu *c, int n) {
     uint8_t bit = (uint8_t)(1u << key);
     if (__atomic_fetch_or(&seen[n], bit, __ATOMIC_RELAXED) & bit) return;
     fprintf(stderr,
-            "[EOWA-SITE] site=%d jump=%u underwater=%u s0=%.9g s1=%.9g x19=%llx x20=%llx x8=%llx x9=%llx\\n",
+            "[EOWA-SITE] site=%d jump=%u underwater=%u s0=%.9g s1=%.9g x19=%llx x20=%llx x8=%llx x9=%llx\n",
             n, (EA_W >> 16) & 3u, EA_B & 1u, (double)vf(c, 0), (double)vf(c, 1),
             (unsigned long long)c->x[19], (unsigned long long)c->x[20],
             (unsigned long long)c->x[8], (unsigned long long)c->x[9]);
