@@ -1,9 +1,9 @@
-name: ReTri EOWA v5 Windows x64 build
+name: ReTri EOWA v5 Stable Horse Dash + Categorized Menu
 on:
   workflow_dispatch:
   push:
     branches:
-      - build/eowa-v5-inspect
+      - build/eowa-v5-stable-dash-categorized-menu
 permissions:
   contents: read
 jobs:
@@ -70,7 +70,7 @@ jobs:
           ls -lah build/dist
       - uses: actions/upload-artifact@v4
         with:
-          name: ReTri-EOWA-v5-No-Horse-Cooldown-Windows-x64
+          name: ReTri-EOWA-v5-Stable-Dash-Categorized-Menu-Windows-x64
           path: ${{ runner.temp }}/ReTri-v5-src/ReTri-nightly-EOWA-cheats/build/dist/*-windows-x64.zip
           if-no-files-found: error
           compression-level: 0
