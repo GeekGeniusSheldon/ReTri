@@ -1,0 +1,44 @@
+name: Extract original EOWA sources
+on:
+  push:
+    branches:
+      - feature/eowa-assist-package-win
+    paths:
+      - .github/workflows/extract-original-eowa.yml
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and extract release package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 'https://github.com/GeekGeniusSheldon/ReTri/releases/download/nightly/default.7z' -o default.7z
+          echo "SHA256:"
+          sha256sum default.7z
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq p7zip-full
+          mkdir extracted
+          7z x default.7z -oextracted -y >/dev/null
+          mkdir bundle
+          cp -a extracted/eow_assist_other-fixed.c bundle/ 2>/dev/null || true
+          cp -a extracted/EOWA-review-findings.md bundle/ 2>/dev/null || true
+          cp -a extracted/EOWA-screenshot-reference.md bundle/ 2>/dev/null || true
+          cp -a extracted/EOWA-cheats-reviewed.patch bundle/ 2>/dev/null || true
+          cp -a extracted/EOWA-cheats.patch bundle/ 2>/dev/null || true
+          cp -a extracted/EOWA-followup-fixes.patch bundle/ 2>/dev/null || true
+          cp -a extracted/EOWA-screenshot-ice-toggle.patch bundle/ 2>/dev/null || true
+          cp -a extracted/EOWA-screenshot-reference-update bundle/ 2>/dev/null || true
+          cp -a extracted/大气层实机MOD bundle/ 2>/dev/null || true
+          cp -a extracted/ReTri-nightly/runtime/hle/eow_assist_other.c bundle/current-eow-assist.c 2>/dev/null || true
+          cp -a extracted/ReTri-nightly/runtime/gen/patches.cpp bundle/current-patches.cpp 2>/dev/null || true
+          cp -a extracted/ReTri-nightly/runtime/game_addresses/eow_v1_1_0.h bundle/current-eow-v1_1_0.h 2>/dev/null || true
+          find bundle -type f -printf '%p %s bytes\n' | sort
+          tar -czf original-eowa-sources.tar.gz -C bundle .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: original-eowa-sources
+          path: original-eowa-sources.tar.gz
+          retention-days: 7
