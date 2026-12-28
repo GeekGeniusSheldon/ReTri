@@ -45,6 +45,29 @@ jobs:
           mkdir -p build
           clang -std=c11 -Wall -Wextra -Werror tools/test_eowa_jump.c -o build/eowa-jump-test.exe
           ./build/eowa-jump-test.exe
+      - name: Extract user-uploaded original package for source comparison
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = Join-Path $env:RUNNER_TEMP 'ReTri-nightly-EOWA-cheats-v5.zip'
+          $out = Join-Path $env:RUNNER_TEMP 'eowa-original-package'
+          $seven = Join-Path $env:ProgramFiles '7-Zip\7z.exe'
+          if (!(Test-Path $seven)) { throw "7-Zip not found: $seven" }
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/GeekGeniusSheldon/ReTri/main/ReTri-nightly-EOWA-cheats-v5.zip' -OutFile $archive
+          & $seven x $archive "-o$out" 'ReTri-nightly-EOWA-cheats/runtime/*' 'ReTri-nightly-EOWA-cheats/tools/*' -y
+          if ($LASTEXITCODE -ne 0) { throw "7-Zip extraction failed: $LASTEXITCODE" }
+          $root = Join-Path $out 'ReTri-nightly-EOWA-cheats'
+          if (!(Test-Path (Join-Path $root 'runtime/hle/eow_assist_other.c'))) { throw 'Original package is missing runtime/hle/eow_assist_other.c' }
+          "EOWA_ORIGINAL_ROOT=$root" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Upload original package source reference
+        uses: actions/upload-artifact@v4
+        with:
+          name: EOWA-Original-Package-Source
+          path: |
+            ${{ runner.temp }}/eowa-original-package/ReTri-nightly-EOWA-cheats/runtime/
+            ${{ runner.temp }}/eowa-original-package/ReTri-nightly-EOWA-cheats/tools/
+          if-no-files-found: error
+          retention-days: 7
       - name: Extract the original EOW v1.1.0 main NSO
         shell: pwsh
         run: |
