@@ -18,7 +18,7 @@ for token in ("opt_split();", "opt_split_end();", "cheats_draw_other(scale)", "g
 if "EOWA literal UI CJK glyphs" not in i18n:
     raise SystemExit("CJK glyph extension was not injected into i18n.mm")
 start = i18n.find('R"CJK(')
-end = i18n.find(')CJK";  // EOWA literal UI CJK glyphs', start)
+end = i18n.find(')CJK");  // EOWA literal UI CJK glyphs', start)
 if start < 0 or end < 0:
     raise SystemExit("Could not read the injected CJK glyph block")
 glyphs = set(i18n[start + len('R"CJK('):end])
