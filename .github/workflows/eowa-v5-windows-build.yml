@@ -33,6 +33,20 @@ jobs:
           Get-Item (Join-Path $root "runtime/hle/eow_assist_other.c") | Format-List FullName,Length
           Write-Host "=== v5 game address header ==="
           Get-Item (Join-Path $root "runtime/game_addresses/eow_v1_1_0.h") | Format-List FullName,Length
+      - name: Export v5 runtime sources for menu review
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP "ReTri-v5-src/ReTri-nightly-EOWA-cheats"
+          $out = Join-Path $env:RUNNER_TEMP "v5-runtime-review"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          Copy-Item (Join-Path $root "runtime") (Join-Path $out "runtime") -Recurse -Force
+          Get-ChildItem $out -Recurse -File | Select-Object FullName,Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EOWA-v5-runtime-source-review
+          path: ${{ runner.temp }}/v5-runtime-review/runtime
+          if-no-files-found: error
+          compression-level: 6
       - name: Apply V5 categorized cheats menu and remove obsolete options
         shell: pwsh
         run: |
