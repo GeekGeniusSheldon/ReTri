@@ -88,11 +88,24 @@ jobs:
           make lasgen
           MAIN_NSO="$(cygpath -u "$EOW_MAIN_NSO")"
           build/lasgen.exe main "$MAIN_NSO" 0x7000000000 build/eow-hook-check --game eow --simd c
-          for SITE in 11 12 42 43 44 45; do
+          mkdir -p build/eowa-horse-sites
+          for SITE in 11 12 42 43 44 45 49 50 51; do
             CHUNK="$(grep -rl "EOW-Assist site $SITE" build/eow-hook-check | head -n 1)"
             test -n "$CHUNK"
             clang -std=gnu11 -fsyntax-only -Iruntime "$CHUNK"
+            if [ "$SITE" -ge 49 ]; then
+              echo "=== generated EOWA horse site $SITE ==="
+              grep -n -B 2 -A 4 "EOW-Assist site $SITE" "$CHUNK"
+              cp "$CHUNK" "build/eowa-horse-sites/site$SITE.c"
+            fi
           done
+      - name: Upload generated horse hook code
+        uses: actions/upload-artifact@v4
+        with:
+          name: EOWA-Horse-Hook-Code
+          path: build/eowa-horse-sites/*.c
+          if-no-files-found: error
+          retention-days: 7
       - name: Build LGPL Windows dependencies
         run: make deps-windows
       - name: Fetch the bundled game-code compiler

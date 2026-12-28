@@ -19,9 +19,10 @@
 #include <string.h>
 
 // ---- the mod's scratch block (offsets are the mod's own, relative to +0xc00)
-static uint8_t ea[0x200];  // (settings word / byte from g_settings.eowa; the rest: the mod's own state)
-#define EA_W (*(uint32_t *)(void *)ea)         // settings word (mod +0xc00)
-#define EA_B (ea[0x0e])                        // settings byte (mod +0xc0e)
+static uint32_t ea_word;               // the original mod's aligned u32 settings word (+0xc00)
+static uint8_t ea[0x200];                   // the mod's remaining scratch/state bytes
+#define EA_W (ea_word)
+#define EA_B (ea[0x0e])
 
 // The options, into the mod's bit layout (the same bits its settings word holds)
 static void ea_sync(void) {
@@ -101,6 +102,25 @@ static void eowa_trace_site(Cpu *c, int n) {
             n, (EA_W >> 16) & 3u, EA_B & 1u, (double)vf(c, 0), (double)vf(c, 1),
             (unsigned long long)c->x[19], (unsigned long long)c->x[20],
             (unsigned long long)c->x[8], (unsigned long long)c->x[9]);
+}
+
+// Horse cooldown sites: opt-in one-shot trace for verifying that the three generated patches execute.
+static void eowa_trace_ride(int n, uint64_t base, uint64_t a, uint64_t b, uint64_t adjusted, uint32_t level) {
+    static bool env_init, enabled;
+    if (!env_init) {
+        env_init = true;
+        const char *trace = getenv("EOWA_TRACE_SITES");
+        enabled = trace && *trace && strcmp(trace, "0");
+    }
+    if (!enabled) return;
+    static uint8_t seen[3];
+    uint8_t mask = (uint8_t)(1u << (level & 3u));
+    if (__atomic_fetch_or(&seen[n - 49], mask, __ATOMIC_RELAXED) & mask) return;
+    fprintf(stderr,
+            "[EOWA-RIDE] site=%d cfg=%u packed=%u base=%llx a=%llx b=%llx out=%llx\\n",
+            n, (unsigned)(g_settings.eowa.ride_cooldown & 3u), level,
+            (unsigned long long)base, (unsigned long long)a, (unsigned long long)b,
+            (unsigned long long)adjusted);
 }
 
 static inline uint32_t coin_use(uint32_t v) {
@@ -388,25 +408,34 @@ int rt_eowa_site(Cpu *c, int n) {
     // In particular, do not clamp the second loaded value when the cheat is off:
     // the game may legitimately use a pair where the second value is below the first.
     case 49: {  // ldp x10, x11, [x11, #8]
-        uint64_t a = LD64(c->x[11] + 8), b = LD64(c->x[11] + 16);
-        uint64_t adjusted = b - ((uint64_t)((EA_W >> 20) & 3) << 5);
+        uint64_t base = c->x[11];
+        uint64_t a = LD64(base + 8), b = LD64(base + 16);
+        uint32_t level = (EA_W >> 20) & 3u;
+        uint64_t adjusted = b - ((uint64_t)level << 5);
         // Match subsdk2 exactly: SUB x17, adjusted, a; TBZ x17, #63, skip.
         // This is a wrapping 64-bit subtraction, not a signed C comparison.
         if ((adjusted - a) & (UINT64_C(1) << 63)) adjusted = a;
+        eowa_trace_ride(n, base, a, b, adjusted, level);
         c->x[10] = a, c->x[11] = adjusted;
         return 0;
     }
     case 50: {  // ldp x8, x9, [x9, #8]
-        uint64_t a = LD64(c->x[9] + 8), b = LD64(c->x[9] + 16);
-        uint64_t adjusted = b - ((uint64_t)((EA_W >> 20) & 3) << 5);
+        uint64_t base = c->x[9];
+        uint64_t a = LD64(base + 8), b = LD64(base + 16);
+        uint32_t level = (EA_W >> 20) & 3u;
+        uint64_t adjusted = b - ((uint64_t)level << 5);
         if ((adjusted - a) & (UINT64_C(1) << 63)) adjusted = a;
+        eowa_trace_ride(n, base, a, b, adjusted, level);
         c->x[8] = a, c->x[9] = adjusted;
         return 0;
     }
     case 51: {  // ldp x8, x9, [x0, #8]
-        uint64_t a = LD64(c->x[0] + 8), b = LD64(c->x[0] + 16);
-        uint64_t adjusted = b - ((uint64_t)((EA_W >> 20) & 3) << 5);
+        uint64_t base = c->x[0];
+        uint64_t a = LD64(base + 8), b = LD64(base + 16);
+        uint32_t level = (EA_W >> 20) & 3u;
+        uint64_t adjusted = b - ((uint64_t)level << 5);
         if ((adjusted - a) & (UINT64_C(1) << 63)) adjusted = a;
+        eowa_trace_ride(n, base, a, b, adjusted, level);
         c->x[8] = a, c->x[9] = adjusted;
         return 0;
     }
