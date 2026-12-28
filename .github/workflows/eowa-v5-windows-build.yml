@@ -1,9 +1,10 @@
-name: ReTri EOWA v5 Windows x64 build
+name: ReTri EOWA v6 Windows x64 build
 on:
   workflow_dispatch:
   push:
     branches:
       - build/eowa-v5-inspect
+      - build/eowa-v6-ui-verified
 permissions:
   contents: read
 jobs:
@@ -44,6 +45,8 @@ jobs:
           Write-Host "=== Confirm removed features ==="
           $bad = Get-ChildItem (Join-Path $root "runtime") -Recurse -File -Include *.c,*.h,*.mm,*.cpp | Select-String -Pattern 'EOWA_UNDER_|eowa_under|offsetof\(EowAssist, jump\)|offsetof\(EowAssist, underwater\)|e\.jump|e\.underwater|ride_cooldown|骑马冲刺冷却|Ride dash cooldown'
           if ($bad) { $bad | Format-Table; throw "Obsolete jump/oxygen code remains" }
+          python scripts/verify_eowa_ui.py "$root"
+          if ($LASTEXITCODE -ne 0) { throw "EOWA UI/font verification failed" }
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -70,9 +73,9 @@ jobs:
           ls -lah build/dist
       - uses: actions/upload-artifact@v4
         with:
-          name: ReTri-EOWA-v5-No-Horse-Cooldown-Windows-x64
+          name: ReTri-EOWA-v6-UI-Verified-Windows-x64
           path: ${{ runner.temp }}/ReTri-v5-src/ReTri-nightly-EOWA-cheats/build/dist/*-windows-x64.zip
           if-no-files-found: error
           compression-level: 0
 
-# Rebuild with known-good horse dash register flow; cooldown UI removed.
+# Preserve verified horse dash logic; verify categorized UI and CJK glyphs before building.
