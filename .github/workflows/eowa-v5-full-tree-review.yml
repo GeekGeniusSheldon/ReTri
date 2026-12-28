@@ -79,3 +79,5 @@ jobs:
           path: ${{ runner.temp }}/full-tree-review.zip
           if-no-files-found: error
           compression-level: 0
+
+# Trigger full source comparison.
