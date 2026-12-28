@@ -106,6 +106,7 @@ static void cheats_eowa_rows(int category) {
     static const char *const normal_2_3_4_5[] = {"正常", "2倍", "3倍", "4倍", "5倍"};
     static const char *const guard[] = {"正常", "受到一半伤害", "不受伤害", "不受伤害和击退"};
     static const char *const bed[] = {"正常", "2倍", "4倍"};
+    static const char *const ride[] = {"正常", "减少32", "减少64", "减少96"};
     static const char *const charge[] = {"正常", "蓄力时间减半", "瞬间蓄力"};
     static const char *const arrows[] = {"正常", "双发", "三连发"};
     switch (category) {
@@ -124,6 +125,7 @@ static void cheats_eowa_rows(int category) {
         eowa_choice("游泳速度", e.swim_speed, normal_15, 2, "提高基础游泳速度。");
         eowa_toggle("更快游泳", e.swim_fast, "游泳速度提高到1.75倍。");
         eowa_toggle("更快携带", e.carry_fast, "搬运物品速度提高到10倍。");
+        eowa_choice("骑马冲刺冷却", e.ride_cooldown, ride, 4, "缩短马匹冲刺冷却时间。");
         eowa_toggle("马匹加速", e.horse_fast, "提高马匹奔跑速度。");
         eowa_toggle("冰面不打滑", e.ice_no_slip, "在冰面上移动时不会打滑。");
         break;
