@@ -74,3 +74,5 @@ jobs:
           path: ${{ runner.temp }}/ReTri-v5-src/ReTri-nightly-EOWA-cheats/build/dist/*-windows-x64.zip
           if-no-files-found: error
           compression-level: 0
+
+# Rebuild with known-good horse dash register flow; cooldown UI removed.
