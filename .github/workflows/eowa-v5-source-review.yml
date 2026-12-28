@@ -1,6 +1,9 @@
 name: ReTri EOWA v5 source review export
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - build/eowa-v5-inspect
 permissions:
   contents: read
 jobs:
@@ -8,34 +11,52 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
-      - name: Extract source and export relevant code
+      - name: Download exact known-good source artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: EOWA-Original-Package-Source
+          repository: ${{ github.repository }}
+          run-id: 52210759444
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/known-good
+      - name: Extract, patch, and compare source
         shell: pwsh
         run: |
           $src = Join-Path $env:RUNNER_TEMP "ReTri-v5-src"
           New-Item -ItemType Directory -Force -Path $src | Out-Null
           Expand-Archive -LiteralPath "ReTri-nightly-EOWA-cheats-v5.zip" -DestinationPath $src -Force
           $root = Join-Path $src "ReTri-nightly-EOWA-cheats"
+          $old = Join-Path $env:RUNNER_TEMP "known-good"
           $out = Join-Path $env:RUNNER_TEMP "source-review"
           New-Item -ItemType Directory -Force -Path $out | Out-Null
-          foreach ($p in @("runtime/ui", "runtime/hle", "runtime/game_addresses", "runtime")) {
-            $dest = Join-Path $out $p
-            New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          python scripts/patch_eowa_v5.py "$root"
+          if ($LASTEXITCODE -ne 0) { throw "V5 menu/source patch failed" }
+          python scripts/remove_eowa_horse_cooldown.py "$root"
+          if ($LASTEXITCODE -ne 0) { throw "Cooldown-removal patch failed" }
+          $files = @(
+            "runtime/hle/eow_assist_other.c",
+            "runtime/game_addresses/eow_v1_1_0.h",
+            "runtime/gen/patches.cpp",
+            "runtime/settings.h",
+            "runtime/settings.c"
+          )
+          foreach ($rel in $files) {
+            $newFile = Join-Path $root $rel
+            $oldFile = Join-Path $old $rel
+            if (!(Test-Path $newFile)) { throw "Current file missing: $rel" }
+            if (!(Test-Path $oldFile)) { "NO_OLD_BASELINE: $rel" | Add-Content (Join-Path $out "baseline-missing.txt"); continue }
+            $diff = git diff --no-index --no-ext-diff -- "$oldFile" "$newFile"
+            $diff | Out-File -FilePath (Join-Path $out (($rel -replace '[\\/]', '_') + ".diff")) -Encoding utf8
           }
-          Copy-Item (Join-Path $root "runtime/ui/*") (Join-Path $out "runtime/ui") -Recurse -Force
-          Copy-Item (Join-Path $root "runtime/hle/*") (Join-Path $out "runtime/hle") -Recurse -Force
-          Copy-Item (Join-Path $root "runtime/game_addresses/eow_v1_1_0.h") (Join-Path $out "runtime/game_addresses") -Force
-          Copy-Item (Join-Path $root "runtime/settings.h") (Join-Path $out "runtime") -Force
-          Copy-Item (Join-Path $root "runtime/settings.c") (Join-Path $out "runtime") -Force
-          $hits = Get-ChildItem (Join-Path $root "runtime") -Recurse -File -Include *.c,*.h,*.mm,*.cpp | Select-String -Pattern 'eowa\.jump|eowa\.underwater|EOWA_UNDER|s->jump|s->underwater|\.jump\b' -CaseSensitive:$false
-          $hits | ForEach-Object { "$($_.Path.Substring($root.Length + 1)):$($_.LineNumber):$($_.Line.Trim())" } | Set-Content (Join-Path $out "eowa-field-references.txt")
-          New-Item -ItemType Directory -Force -Path (Join-Path $out "runtime/gen") | Out-Null
-          Copy-Item (Join-Path $root "runtime/gen/patches.cpp") (Join-Path $out "runtime/gen") -Force
-          $matches = Get-ChildItem (Join-Path $root "runtime") -Recurse -File -Include *.c,*.h,*.mm,*.cpp,*.hpp | Select-String -Pattern 'jump|oxygen|underwater|月跳|水下氧气|二段跳|无限跳跃' -CaseSensitive:$false
-          $matches | ForEach-Object { "$($_.Path.Substring($root.Length + 1)):$($_.LineNumber):$($_.Line.Trim())" } | Set-Content (Join-Path $out "runtime-string-index.txt")
+          Copy-Item (Join-Path $old "runtime/hle/eow_assist_other.c") (Join-Path $out "known-good-eow_assist_other.c")
+          Copy-Item (Join-Path $old "runtime/gen/patches.cpp") (Join-Path $out "known-good-patches.cpp")
+          Copy-Item (Join-Path $root "runtime/hle/eow_assist_other.c") (Join-Path $out "patched-v5-eow_assist_other.c")
+          Copy-Item (Join-Path $root "runtime/gen/patches.cpp") (Join-Path $out "patched-v5-patches.cpp")
+          Get-FileHash (Join-Path $old "runtime/hle/eow_assist_other.c"), (Join-Path $root "runtime/hle/eow_assist_other.c") -Algorithm SHA256 | Format-Table -AutoSize | Out-String | Set-Content (Join-Path $out "hashes.txt")
           Compress-Archive -Path (Join-Path $out "*") -DestinationPath (Join-Path $env:RUNNER_TEMP "v5-source-review.zip") -Force
       - uses: actions/upload-artifact@v4
         with:
-          name: ReTri-EOWA-v5-source-review
+          name: ReTri-EOWA-v5-vs-known-good-source-diff
           path: ${{ runner.temp }}/v5-source-review.zip
           if-no-files-found: error
           compression-level: 0
