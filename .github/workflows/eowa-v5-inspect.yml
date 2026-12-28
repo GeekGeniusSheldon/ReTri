@@ -1,8 +1,6 @@
 name: Inspect EOWA v5 archive
 on:
-  push:
-    branches:
-      - build/eowa-v5-inspect
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

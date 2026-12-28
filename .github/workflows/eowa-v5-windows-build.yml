@@ -33,30 +33,6 @@ jobs:
           Get-Item (Join-Path $root "runtime/hle/eow_assist_other.c") | Format-List FullName,Length
           Write-Host "=== v5 game address header ==="
           Get-Item (Join-Path $root "runtime/game_addresses/eow_v1_1_0.h") | Format-List FullName,Length
-      - name: Inspect original horse cooldown implementation
-        shell: pwsh
-        run: |
-          @'
-          import os, pathlib, re
-          root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "ReTri-v5-src/ReTri-nightly-EOWA-cheats"
-          targets = ["runtime/settings.h", "runtime/settings.c", "runtime/hle/eow_assist_other.c", "runtime/gen/patches.cpp", "runtime/game_addresses/eow_v1_1_0.h", "runtime/game_addresses/patches_v1_0_1.h"]
-          pats = re.compile(r"ride|cooldown|horse|冲刺|0x020bd830|0x020beef4|0x021d4f7c|case\\s+49|case\\s+50|case\\s+51", re.I)
-          for rel in targets:
-              p = root / rel
-              if not p.exists():
-                  print(f"\\n===== MISSING {rel} =====")
-                  continue
-              lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
-              hits = [i for i, line in enumerate(lines) if pats.search(line)]
-              print(f"\\n===== {rel}: {len(hits)} matching lines =====")
-              shown = set()
-              for i in hits:
-                  for j in range(max(0, i-3), min(len(lines), i+5)):
-                      if j not in shown:
-                          print(f"{j+1}: {lines[j]}")
-                          shown.add(j)
-          '@ | Set-Content -Encoding utf8 (Join-Path $env:RUNNER_TEMP "inspect_horse.py")
-          python (Join-Path $env:RUNNER_TEMP "inspect_horse.py")
       - name: Apply V5 categorized cheats menu and remove obsolete options
         shell: pwsh
         run: |
@@ -64,8 +40,10 @@ jobs:
           python scripts/patch_eowa_v5.py "$root"
           if ($LASTEXITCODE -ne 0) { throw "V5 source patch failed" }
           Write-Host "=== Confirm removed features ==="
-          $bad = Get-ChildItem (Join-Path $root "runtime") -Recurse -File -Include *.c,*.h,*.mm,*.cpp | Select-String -Pattern 'EOWA_UNDER_|eowa_under|offsetof\(EowAssist, jump\)|offsetof\(EowAssist, underwater\)|e\.jump|e\.underwater'
+          $bad = Get-ChildItem (Join-Path $root "runtime") -Recurse -File -Include *.c,*.h,*.mm,*.cpp | Select-String -Pattern 'EOWA_UNDER_|eowa_under|offsetof\(EowAssist, jump\)|offsetof\(EowAssist, underwater\)|e\.jump|e\.underwater|ride_cooldown|骑马冲刺冷却|Ride dash cooldown'
           if ($bad) { $bad | Format-Table; throw "Obsolete jump/oxygen code remains" }
+          python scripts/remove_eowa_horse_cooldown.py "$root"
+          if ($LASTEXITCODE -ne 0) { throw "Horse cooldown removal failed" }
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -92,7 +70,7 @@ jobs:
           ls -lah build/dist
       - uses: actions/upload-artifact@v4
         with:
-          name: ReTri-EOWA-v5-Categorized-CJK-Windows-x64
+          name: ReTri-EOWA-v5-No-Horse-Cooldown-Windows-x64
           path: ${{ runner.temp }}/ReTri-v5-src/ReTri-nightly-EOWA-cheats/build/dist/*-windows-x64.zip
           if-no-files-found: error
           compression-level: 0

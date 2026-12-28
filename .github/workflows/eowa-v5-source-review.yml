@@ -1,8 +1,6 @@
 name: ReTri EOWA v5 source review export
 on:
-  push:
-    branches:
-      - build/eowa-v5-inspect
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
