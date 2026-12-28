@@ -18,6 +18,7 @@ def edit(rel, fn):
 
 # Keep the user-facing ride_cooldown setting and its packed settings-word write.
 def runtime(s):
+    s2 = s
     if len(re.findall(r"^\s*w\s*\|=\s*\(uint32_t\)\(s->ride_cooldown\s*&\s*3\)\s*<<\s*20;\s*$", s, re.M)) != 1:
         raise SystemExit("Expected the ride_cooldown settings-word write to remain exactly once")
 
@@ -72,7 +73,7 @@ static void eowa_trace_ride(int n, uint64_t base, uint64_t a, uint64_t b,
     if start < 0 or end < 0:
         raise SystemExit("Could not find complete EOWA site 49-51 block")
     horse_block = """    // Horse dash sites 49-51: exact ARM64 SUB/TBZ semantics from the working build.
-    // The cooldown setting is removed, so level is always zero; native dash timing is preserved.
+    // Apply the selected ride_cooldown level while preserving native dash timing.
     case 49: {
         uint64_t base = c->x[11];
         uint64_t a = LD64(base + 8), b = LD64(base + 16);
