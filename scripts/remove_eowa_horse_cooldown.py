@@ -146,11 +146,15 @@ print("VERIFIED: EOWA sites 49-51 remain enabled")
 
 # Remove the now-obsolete cooldown selector from the V5 categorized menu.
 def remove_ui_cooldown(s):
-    s2, n1 = re.subn(r'^\\s*static const char \\*const ride\\[\\]\\s*=.*\\n', "", s, flags=re.M)
-    s2, n2 = re.subn(r'^\\s*eowa_choice\\("骑马冲刺冷却".*\\n', "", s2, flags=re.M)
-    if n1 != 1 or n2 != 1:
-        raise SystemExit(f"Expected one cooldown menu array and row, found array={n1}, row={n2}")
-    return s2
+    lines = s.splitlines()
+    arrays = [line for line in lines if "static const char *const ride[]" in line]
+    rows = [line for line in lines if 'eowa_choice("骑马冲刺冷却"' in line]
+    if len(arrays) != 1 or len(rows) != 1:
+        raise SystemExit(f"Expected one cooldown menu array and row, found array={len(arrays)}, row={len(rows)}")
+    lines = [line for line in lines
+             if "static const char *const ride[]" not in line
+             and 'eowa_choice("骑马冲刺冷却"' not in line]
+    return "\n".join(lines) + "\n"
 edit("runtime/ui/cheats.mm", remove_ui_cooldown)
 
 # Remove stale translations for the removed cooldown option.
