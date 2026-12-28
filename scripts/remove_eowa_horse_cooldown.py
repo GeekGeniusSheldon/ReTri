@@ -12,26 +12,26 @@ def edit(rel, fn):
     new = fn(old)
     if new == old:
         raise SystemExit(f"No change made to required target: {rel}")
-    p.write_text(new, encoding="utf-8", newline="\\n")
+    p.write_text(new, encoding="utf-8", newline="\n")
     print(f"UPDATED {rel}")
     return new
 
 def settings_h(s):
-    s2, n = re.subn(r"^\\s*uint8_t\\s+ride_cooldown\\s*;[^\\n]*(?:\\n|$)", "", s, flags=re.M)
+    s2, n = re.subn(r"^\s*uint8_t\s+ride_cooldown\s*;[^\n]*(?:\n|$)", "", s, flags=re.M)
     if n != 1:
         raise SystemExit(f"Expected one EowAssist ride_cooldown field, found {n}")
     return s2
 edit("runtime/settings.h", settings_h)
 
 def settings_c(s):
-    s2, n = re.subn(r'^\\s*\\{\\s*"ride_cooldown"\\s*,[^\\n]*\\n', "", s, flags=re.M)
+    s2, n = re.subn(r'^\s*\{\s*"ride_cooldown"\s*,[^\n]*\n', "", s, flags=re.M)
     if n != 1:
         raise SystemExit(f"Expected one ride_cooldown INI key, found {n}")
     return s2
 edit("runtime/settings.c", settings_c)
 
 def eowa_runtime(s):
-    s2, n = re.subn(r"^\\s*w\\s*\\|=\\s*\\(uint32_t\\)\\(s->ride_cooldown\\s*&\\s*3\\)\\s*<<\\s*20;\\s*\\n", "", s, flags=re.M)
+    s2, n = re.subn(r"^\s*w\s*\|=\s*\(uint32_t\)\(s->ride_cooldown\s*&\s*3\)\s*<<\s*20;\s*\n", "", s, flags=re.M)
     if n != 1:
         raise SystemExit(f"Expected one ride_cooldown packed-bit write, found {n}")
     a = s2.find("    // ---- 骑马冲刺冷却 (w bits 20-21) ----")
@@ -60,9 +60,9 @@ for p in (root / "runtime/ui/lang").glob("*.inc"):
     old = p.read_text(encoding="utf-8")
     lines = [line for line in old.splitlines()
              if '"Ride dash cooldown"' not in line
-             and '"How much shorter the horse\\'s dash cooldown is."' not in line]
+             and '"How much shorter the horse\'s dash cooldown is."' not in line]
     if len(lines) != len(old.splitlines()):
-        p.write_text("\\n".join(lines) + "\\n", encoding="utf-8", newline="\\n")
+        p.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
         print(f"UPDATED {p.relative_to(root)}")
 
 # The v5 categorized menu must not reintroduce the removed option.
@@ -80,11 +80,11 @@ for rel in checks:
 
 addr = (root / "runtime/game_addresses/eow_v1_1_0.h").read_text(encoding="utf-8")
 for n, expected in ((49, "0x70020bd830"), (50, "0x70020beef4"), (51, "0x70021d4f7c")):
-    if not re.search(rf"OTHER_ADDR\\(EOWA_SITE_{n},\\s*{expected}\\)", addr, re.I):
+    if not re.search(rf"OTHER_ADDR\(EOWA_SITE_{n},\s*{expected}\)", addr, re.I):
         raise SystemExit(f"EOWA_SITE_{n} original hook address was not preserved")
 
 gen = (root / "runtime/gen/patches.cpp").read_text(encoding="utf-8")
-m = re.search(r"static const uint32_t eowa_words\\[62\\]\\s*=\\s*\\{(.*?)\\};", gen, re.S)
+m = re.search(r"static const uint32_t eowa_words\[62\]\s*=\s*\{(.*?)\};", gen, re.S)
 if not m:
     raise SystemExit("Could not locate original EOWA instruction table")
 words = re.findall(r"0x[0-9a-fA-F]+", m.group(1))
