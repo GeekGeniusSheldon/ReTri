@@ -124,6 +124,8 @@ static void cheats_eowa_rows(int category) {
         eowa_choice("游泳速度", e.swim_speed, normal_15, 2, "提高基础游泳速度。");
         eowa_toggle("更快游泳", e.swim_fast, "游泳速度提高到1.75倍。");
         eowa_toggle("更快携带", e.carry_fast, "搬运物品速度提高到10倍。");
+        static const char *const ride[] = {"正常", "减少32", "减少64", "减少96"};
+        eowa_choice("骑马冲刺冷却", e.ride_cooldown, ride, 4, "缩短马匹冲刺的冷却时间。");
         eowa_toggle("马匹加速", e.horse_fast, "提高马匹奔跑速度。");
         eowa_toggle("冰面不打滑", e.ice_no_slip, "在冰面上移动时不会打滑。");
         break;
