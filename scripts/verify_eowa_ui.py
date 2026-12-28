@@ -2,6 +2,9 @@ from pathlib import Path
 import re
 import sys
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 root = Path(sys.argv[1])
 cheats = (root / "runtime/ui/cheats.mm").read_text(encoding="utf-8")
 i18n = (root / "runtime/ui/i18n.mm").read_text(encoding="utf-8")
