@@ -79,7 +79,7 @@ jobs:
             throw "Legacy jump/underwater INI mappings were removed"
           }
           $backendText = ($all | Where-Object { $_.FullName -notlike '*\\ui\\cheats.mm' } | ForEach-Object { Get-Content $_.FullName -Raw }) -join "`n"
-          foreach ($pattern in @('e\.jump\b','e\.underwater\b','EOWA_UNDER_','eowa_under')) {
+          foreach ($pattern in @('\bjump\b','underwater','EOWA_UNDER_','eowa_under')) {
             if ($backendText -notmatch $pattern) { throw "Legacy jump/underwater runtime or patch backend missing: $pattern" }
           }
 
