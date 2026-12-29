@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - build/eowa-v5-inspect
+      - build/eowa-v5-exact-5be9fe5
 permissions:
   contents: read
 jobs:
