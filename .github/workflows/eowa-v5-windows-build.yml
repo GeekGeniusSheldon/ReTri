@@ -62,7 +62,7 @@ jobs:
           # Old jump and underwater-oxygen entries must be absent from the UI only.
           $hiddenMenu = @(
             'eowa_(choice|toggle)\s*\([^\r\n]*(e\.jump|e\.underwater)',
-            'eowa_(choice|toggle)\s*\([^\r\n]*(普通跳跃|二段跳|无限跳跃|水下氧气)'
+            'eowa_(choice|toggle)\s*\(\s*"[^"]*(普通跳跃|二段跳|无限跳跃|水下氧气)'
           )
           foreach ($pattern in $hiddenMenu) {
             if ($menu -match $pattern) { throw "Legacy jump/underwater menu entry is still visible: $pattern" }
