@@ -33,7 +33,7 @@ jobs:
           Get-Item (Join-Path $root "runtime/hle/eow_assist_other.c") | Format-List FullName,Length
           Write-Host "=== v5 game address header ==="
           Get-Item (Join-Path $root "runtime/game_addresses/eow_v1_1_0.h") | Format-List FullName,Length
-      - name: Export v5 runtime sources for menu review
+      - name: Export v5 runtime sources before patch
         shell: pwsh
         run: |
           $root = Join-Path $env:RUNNER_TEMP "ReTri-v5-src/ReTri-nightly-EOWA-cheats"
@@ -43,23 +43,68 @@ jobs:
           Get-ChildItem $out -Recurse -File | Select-Object FullName,Length
       - uses: actions/upload-artifact@v4
         with:
-          name: EOWA-v5-runtime-source-review
+          name: EOWA-v5-runtime-source-review-original
           path: ${{ runner.temp }}/v5-runtime-review/runtime
           if-no-files-found: error
           compression-level: 6
-      - name: Apply V5 categorized cheats menu and remove obsolete options
+      - name: Apply categorized menu while preserving legacy backends
         shell: pwsh
         run: |
           $root = Join-Path $env:RUNNER_TEMP "ReTri-v5-src/ReTri-nightly-EOWA-cheats"
           python scripts/patch_eowa_v5.py "$root"
           if ($LASTEXITCODE -ne 0) { throw "V5 source patch failed" }
-          python scripts/fix_eowa_horse_cooldown.py "$root"
-          if ($LASTEXITCODE -ne 0) { throw "Horse cooldown hook restoration failed" }
-          Write-Host "=== Confirm hidden features and retained cooldown ==="
-          $bad = Get-ChildItem (Join-Path $root "runtime") -Recurse -File -Include *.c,*.h,*.mm,*.cpp | Select-String -Pattern 'EOWA_UNDER_|eowa_under|offsetof\(EowAssist, jump\)|offsetof\(EowAssist, underwater\)|e\.jump|e\.underwater'
-          if ($bad) { $bad | Format-Table; throw "Obsolete jump/oxygen code remains" }
-          $ride = Select-String -Path (Join-Path $root "runtime/ui/cheats.mm") -Pattern '骑马冲刺冷却'
-          if (!$ride) { throw "Ride cooldown option missing from categorized menu" }
+
+          $runtime = Join-Path $root "runtime"
+          $all = @(Get-ChildItem $runtime -Recurse -File -Include *.c,*.h,*.mm,*.cpp,*.inc)
+          $menuPath = Join-Path $runtime "ui/cheats.mm"
+          $menu = Get-Content $menuPath -Raw
+
+          # Old jump and underwater-oxygen entries must be absent from the UI only.
+          $hiddenMenu = @(
+            'eowa_(choice|toggle)\s*\([^\r\n]*(e\.jump|e\.underwater)',
+            'eowa_(choice|toggle)\s*\([^\r\n]*(普通跳跃|二段跳|无限跳跃|水下氧气)'
+          )
+          foreach ($pattern in $hiddenMenu) {
+            if ($menu -match $pattern) { throw "Legacy jump/underwater menu entry is still visible: $pattern" }
+          }
+
+          # The legacy backend is intentionally retained: settings fields/mappings,
+          # runtime handlers, generated patches and address symbols must still exist.
+          $settingsHeader = @(Get-ChildItem $runtime -Recurse -File -Filter settings.h)
+          $settingsSource = @(Get-ChildItem $runtime -Recurse -File -Filter settings.c)
+          if (!$settingsHeader -or !(Select-String -Path $settingsHeader.FullName -Pattern '\bjump\b' -Quiet) -or !(Select-String -Path $settingsHeader.FullName -Pattern '\bunderwater\b' -Quiet)) {
+            throw "Legacy jump/underwater settings fields were removed"
+          }
+          if (!$settingsSource -or !(Select-String -Path $settingsSource.FullName -Pattern 'offsetof\(EowAssist,\s*jump\)' -Quiet) -or !(Select-String -Path $settingsSource.FullName -Pattern 'offsetof\(EowAssist,\s*underwater\)' -Quiet)) {
+            throw "Legacy jump/underwater INI mappings were removed"
+          }
+          $backendText = ($all | Where-Object { $_.FullName -notlike '*\\ui\\cheats.mm' } | ForEach-Object { Get-Content $_.FullName -Raw }) -join "`n"
+          foreach ($pattern in @('e\.jump\b','e\.underwater\b','EOWA_UNDER_','eowa_under')) {
+            if ($backendText -notmatch $pattern) { throw "Legacy jump/underwater runtime or patch backend missing: $pattern" }
+          }
+
+          # Ride cooldown stays hidden in the UI, but its setting and backend hook
+          # must remain in the v5 runtime. No separate fix script is invoked: that
+          # script is not present in this branch, and the menu patch does not touch HLE.
+          if ($menu -match 'eowa_choice\s*\(\s*"骑马冲刺冷却"') {
+            throw "Ride cooldown menu entry is still active"
+          }
+          $rideBackend = ($all | Where-Object { $_.FullName -notlike '*\\ui\\cheats.mm' } | ForEach-Object { Get-Content $_.FullName -Raw }) -join "`n"
+          if ($rideBackend -notmatch 'ride_cooldown') {
+            throw "Ride cooldown setting/backend hook is missing from v5 runtime"
+          }
+          Write-Host "Verified: legacy jump/underwater backends retained; all three menu entries hidden; ride cooldown backend retained."
+
+          # Export the patched runtime as a second artifact for before/after review.
+          $out = Join-Path $env:RUNNER_TEMP "v5-runtime-review-patched"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          Copy-Item $runtime (Join-Path $out "runtime") -Recurse -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EOWA-v5-runtime-source-review-patched
+          path: ${{ runner.temp }}/v5-runtime-review-patched/runtime
+          if-no-files-found: error
+          compression-level: 6
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -91,4 +136,4 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
-# Build categorized EOWA menu; preserve ride cooldown setting with known-good horse dash register flow.
+# Build categorized EOWA menu; keep legacy jump/oxygen backends and ride cooldown hook intact.
