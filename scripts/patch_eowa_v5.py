@@ -110,23 +110,23 @@ static void cheats_eowa_rows(int category) {
     static const char *const arrows[] = {"正常", "双发", "三连发"};
     switch (category) {
     case 0: // 装备召唤
-        eowa_choice("复制品消耗", e.coin_use, normal_minus_half_none, 4, "调整召唤复制品时的能量消耗。");
+        eowa_choice("复制品能量消耗", e.coin_use, normal_minus_half_none, 4, "调整召唤复制品时的能量消耗。");
         eowa_choice("复制品召唤数量", e.summon, normal_15_2, 3, "增加同时存在的复制品数量。");
         eowa_toggle("机关耐久", e.mechanism, "机关和装置不会损耗耐久。");
-        eowa_toggle("饰品装备数量", e.accessory, "允许同时装备更多饰品。");
+        eowa_toggle("多饰品同时装备", e.accessory, "允许同时装备更多饰品。");
         eowa_choice("同步抓取距离", e.grab_dist, normal_2_3, 3, "增加同步抓取物品的距离。");
         break;
     case 1: // 方便赶路
         eowa_choice("移动速度", e.move_speed, normal_13_2, 3, "提高角色移动速度。");
-        eowa_toggle("高跳", e.high_jump, "提高普通跳跃高度。");
-        eowa_toggle("月跳", e.moon_jump, "按住手柄B键持续向上弹射。");
-        eowa_toggle("水之呼吸", e.water_breath, "水下呼吸时间保持最大值。");
-        eowa_choice("游泳速度", e.swim_speed, normal_15, 2, "提高基础游泳速度。");
-        eowa_toggle("更快游泳", e.swim_fast, "游泳速度提高到1.75倍。");
-        eowa_toggle("更快携带", e.carry_fast, "搬运物品速度提高到10倍。");
+        eowa_toggle("跳得高", e.high_jump, "提高普通跳跃高度。");
+        eowa_toggle("我会飞", e.moon_jump, "连按手柄B键持续飞，失效重启游戏恢复。");
+        eowa_toggle("水之呼吸", e.water_breath, "可以一直在水里自由自在。");
+        eowa_choice("游泳倍速", e.swim_speed, normal_15, 2, "提高基础游泳速度。");
+        eowa_toggle("叠加游速", e.swim_fast, "游泳速度提高到1.75倍。");
+        eowa_toggle("方便搬运", e.carry_fast, "搬运物品更方便。");
         static const char *const ride[] = {"正常", "减少32", "减少64", "减少96"};
         eowa_choice("骑马冲刺冷却", e.ride_cooldown, ride, 4, "缩短马匹冲刺的冷却时间。");
-        eowa_toggle("马匹加速", e.horse_fast, "提高马匹奔跑速度。");
+        eowa_toggle("马匹加速", e.horse_fast, "马匹持续奔跑越来越快。");
         eowa_toggle("冰面不打滑", e.ice_no_slip, "在冰面上移动时不会打滑。");
         break;
     case 2: // 资源生存
@@ -135,14 +135,14 @@ static void cheats_eowa_rows(int category) {
         eowa_choice("床上回复", e.bed_heal, bed, 3, "提高床铺恢复的生命值。");
         eowa_choice("道具获取倍率", e.item_mult, normal_2_3_4_5, 5, "提高获得道具的数量。");
         eowa_toggle("限时挑战计时", e.timer_pause, "暂停限时挑战的倒计时。");
-        eowa_toggle("购物免费", e.shop_free, "商店购买物品不消耗卢比。");
-        eowa_toggle("冰沙免费", e.smoothie_free, "制作冰沙不消耗卢比。");
+        eowa_toggle("免费购物", e.shop_free, "商店购买物品不消耗卢比。");
+        eowa_toggle("免费冰沙", e.smoothie_free, "制作冰沙不消耗材料反而变成99。");
         eowa_toggle("物品数量99", e.item_99, "获得或使用物品时数量保持为99。");
         eowa_toggle("物品不减少", e.item_keep, "使用物品时数量不会减少。");
         break;
     case 3: // 极客专属
-        eowa_toggle("力量水晶增加", e.crystal_add, "力量水晶拾取时增加数量，不再扣除。");
-        eowa_toggle("伙伴初始三级", e.triforce_lv3, "伙伴的剑初始等级设为三级。");
+        eowa_toggle("力量水晶增加", e.crystal_add, "力量水晶数量不再扣除。");
+        eowa_toggle("伙伴初始三级", e.triforce_lv3, "三角力量伙伴初始等级设为三级。");
         eowa_toggle("地图全显示", e.map_show_all, "地图显示所有可解锁内容。");
         eowa_toggle("解锁所有回响", e.unlock_echoes, "解锁全部回响。");
         eowa_toggle("无限回响", e.infinite_echoes, "使用回响不会消耗数量。");
