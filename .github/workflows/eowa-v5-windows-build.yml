@@ -93,6 +93,11 @@ jobs:
           if ($rideBackend -notmatch 'ride_cooldown') {
             throw "Ride cooldown setting/backend hook is missing from v5 runtime"
           }
+          $eowaHle = Get-Content (Join-Path $runtime "hle/eow_assist_other.c") -Raw
+          $rideHookSites = [regex]::Matches($eowaHle, '\(\(EA_W\s*>>\s*20\)\s*&\s*3\)\s*<<\s*5').Count
+          if ($rideHookSites -lt 3) {
+            throw "Expected all three horse dash cooldown hook sites; found $rideHookSites"
+          }
           Write-Host "Verified: legacy jump/underwater backends retained; all three menu entries hidden; ride cooldown backend retained."
 
           # Export the patched runtime as a second artifact for before/after review.
