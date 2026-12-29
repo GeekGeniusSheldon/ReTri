@@ -88,7 +88,7 @@ static void cheats_eowa_rows(int category) {
         eowa_toggle("物品不减少", e.item_keep, "使用物品时数量不会减少。");
         break;
     case 3: // 极客专属
-        eowa_toggle("力量水晶增加", e.crystal_add, "力量水晶数量不再扣除。");
+        eowa_toggle("力量水晶数量", e.crystal_add, "力量水晶数量不再扣除。");
         eowa_toggle("伙伴初始三级", e.triforce_lv3, "三角力量伙伴初始等级设为三级。");
         eowa_toggle("地图全显示", e.map_show_all, "地图显示所有可解锁内容。");
         eowa_toggle("解锁所有回响", e.unlock_echoes, "解锁全部回响。");
