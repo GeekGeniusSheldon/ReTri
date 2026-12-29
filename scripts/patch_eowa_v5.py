@@ -5,64 +5,10 @@ root = Path(sys.argv[1])
 def read(p): return (root/p).read_text(encoding="utf-8")
 def write(p, s): (root/p).write_text(s, encoding="utf-8", newline="\n")
 
-# Remove obsolete double/infinite-jump and underwater-oxygen settings.
-p = "runtime/settings.h"
-s = read(p)
-s = s.replace("    uint8_t jump;           // 0 normal, 1 double jump, 2 infinite\n", "")
-s = s.replace("    uint8_t underwater;     // 1: oxygen doesn't drop\n", "")
-if "uint8_t jump;" in s or "uint8_t underwater;" in s:
-    raise SystemExit("Obsolete EowAssist fields remain in settings.h")
-write(p, s)
-
-p = "runtime/settings.c"
-s = read(p)
-s = s.replace('    {"jump", offsetof(EowAssist, jump), 2},\n', "")
-s = s.replace('    {"underwater", offsetof(EowAssist, underwater), 1},\n', "")
-if "offsetof(EowAssist, jump)" in s or "offsetof(EowAssist, underwater)" in s:
-    raise SystemExit("Obsolete EowAssist ini keys remain")
-write(p, s)
-
-# Remove the jump bit and underwater-oxygen handling from the EOW-Assist runtime.
-p = "runtime/hle/eow_assist_other.c"
-s = read(p)
-s = s.replace("    w |= (uint32_t)(s->jump & 3) << 16;\n", "")
-s = s.replace("    b |= (uint8_t)((s->underwater & 1) << 0);\n", "")
-a = s.find("    // ---- 水下氧气 (c0e bit0):")
-b = s.find("    // ---- 满血剑气", a)
-if a >= 0 and b >= 0:
-    s = s[:a] + s[b:]
-elif a >= 0 or "case 100:  // str s0, [x20, #0x1014]" in s:
-    raise SystemExit("Could not safely remove the complete oxygen handler block")
-write(p, s)
-
-# Remove generator patches for the deleted oxygen cheat; original game stores run normally.
-p = "runtime/gen/patches.cpp"
-s = read(p)
-a = s.find("// (EOW-Assist, oxygen):")
-if a >= 0:
-    b = s.find("// (extra cheats:", a)
-    if b < 0:
-        raise SystemExit("Could not locate end of EOWA oxygen patch")
-    s = s[:a] + s[b:]
-s = s.replace('        if (T("EOWA_UNDER_1")) P[T("EOWA_UNDER_1")] = eowa_under;\n', "")
-s = s.replace('        if (T("EOWA_UNDER_2")) P[T("EOWA_UNDER_2")] = eowa_under;\n', "")
-if "eowa_under" in s or "EOWA_UNDER_" in s:
-    raise SystemExit("Obsolete oxygen generator patch remains")
-write(p, s)
-
-# Drop obsolete address symbols from all EoW address tables.
-for p in (root / "runtime/game_addresses").glob("eow_v*.h"):
-    s = p.read_text(encoding="utf-8")
-    s = "\n".join(line for line in s.splitlines()
-                  if "EOWA_UNDER_1" not in line and "EOWA_UNDER_2" not in line) + "\n"
-    p.write_text(s, encoding="utf-8", newline="\n")
-
-# Remove the unused oxygen-only tooltip translations (water breathing remains).
-for p in (root / "runtime/ui/lang").glob("*.inc"):
-    s = p.read_text(encoding="utf-8")
-    s = "\n".join(line for line in s.splitlines()
-                  if "The underwater oxygen gauge never goes down." not in line) + "\n"
-    p.write_text(s, encoding="utf-8", newline="\n")
+# Keep legacy double/infinite-jump and underwater-oxygen backend support intact.
+# The legacy jump/underwater options are intentionally omitted from the new menu below.
+# Preserve settings fields, INI mappings, runtime handlers, generated patches,
+# game address symbols, and their tooltip translations.
 
 # Replace the flat EoW cheats list with the native two-pane Settings-style category menu.
 p = "runtime/ui/cheats.mm"
@@ -124,8 +70,9 @@ static void cheats_eowa_rows(int category) {
         eowa_choice("游泳倍速", e.swim_speed, normal_15, 2, "提高基础游泳速度。");
         eowa_toggle("叠加游速", e.swim_fast, "游泳速度提高到1.75倍。");
         eowa_toggle("方便搬运", e.carry_fast, "搬运物品更方便。");
-        static const char *const ride[] = {"正常", "减少32", "减少64", "减少96"};
-        eowa_choice("骑马冲刺冷却", e.ride_cooldown, ride, 4, "缩短马匹冲刺的冷却时间。");
+        // 隐藏菜单项；保留 ride_cooldown 的配置、地址和底层 Hook。
+        // static const char *const ride[] = {"正常", "减少32", "减少64", "减少96"};
+        // eowa_choice("骑马冲刺冷却", e.ride_cooldown, ride, 4, "缩短马匹冲刺的冷却时间。");
         eowa_toggle("马匹加速", e.horse_fast, "马匹持续奔跑越来越快。");
         eowa_toggle("冰面不打滑", e.ice_no_slip, "在冰面上移动时不会打滑。");
         break;
