@@ -86,7 +86,7 @@ jobs:
           # Ride cooldown stays hidden in the UI, but its setting and backend hook
           # must remain in the v5 runtime. No separate fix script is invoked: that
           # script is not present in this branch, and the menu patch does not touch HLE.
-          if ($menu -match 'eowa_choice\s*\(\s*"骑马冲刺冷却"') {
+          if ($menu -match '(?m)^\s*eowa_choice\s*\(\s*"骑马冲刺冷却"') {
             throw "Ride cooldown menu entry is still active"
           }
           $rideBackend = ($all | Where-Object { $_.FullName -notlike '*\\ui\\cheats.mm' } | ForEach-Object { Get-Content $_.FullName -Raw }) -join "`n"
